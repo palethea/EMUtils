@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,7 +17,8 @@ import net.minecraft.resources.Identifier;
 public final class WaypointRenderer {
 	private static final int BEACON_HEIGHT = 256;
 	private static final double BEACON_WIDTH = 0.08;
-	private static final Identifier BEAM_TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/beacon/beacon_beam.png");
+	// Vanilla's own beam texture: its path differs between Minecraft versions.
+	private static final Identifier BEAM_TEXTURE = BeaconRenderer.BEAM_LOCATION;
 	/** How much the beam's color is dimmed with a shader pack on, which makes it glow (#265). */
 	private static final float SHADER_BEAM_DIM = 0.5F;
 	private static final Identifier LABEL_HUD_ID = Identifier.fromNamespaceAndPath("emutils", "waypoint_labels");

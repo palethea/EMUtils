@@ -21,10 +21,14 @@ public final class VersionedRenderTypes {
 	 * the lightmap leaves the digit colors unchanged.
 	 */
 	public static RenderType lightLevelNumbers(Identifier texture) {
-		RenderPipeline pipeline = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.TEXT_SNIPPET)
+		// Built like 1.21.11's TEXT pipeline: its TEXT_SNIPPET has no samplers or fog, so without them the digits
+		// sample whatever texture is still bound, the block atlas.
+		RenderPipeline pipeline = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.TEXT_SNIPPET, RenderPipelines.FOG_SNIPPET)
 			.withLocation("pipeline/emutils_light_level_numbers")
 			.withVertexShader("core/rendertype_text")
 			.withFragmentShader("core/rendertype_text")
+			.withSampler("Sampler0")
+			.withSampler("Sampler2")
 			.withBlend(BlendFunction.TRANSLUCENT)
 			.withCull(false)
 			.build());
