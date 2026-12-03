@@ -1,0 +1,12 @@
+version:4671
+key_key.emutils.zoom:key.keyboard.v
+key_key.emutils.freelook:key.keyboard.right.alt
+key_key.emutils.open_settings_hub:key.keyboard.h
+key_key.emutils.open_waypoints:key.keyboard.j
+key_key.emutils.add_waypoint:key.keyboard.b
+key_key.emutils.open_gallery:key.keyboard.u
+key_key.emutils.open_script_manager:key.keyboard.y
+key_key.emutils.open_hud_layout_editor:key.keyboard.k
+key_key.emutils.slot_lock:key.keyboard.l
+key_key.emutils.slot_bind:key.keyboard.n
+key_key.emutils.debug_dump_gui:key.keyboard.f10

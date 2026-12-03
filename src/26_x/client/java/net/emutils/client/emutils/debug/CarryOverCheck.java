@@ -123,7 +123,10 @@ public final class CarryOverCheck {
 		Path data = fixture.resolve("config/emutils");
 		// Read again by the stores, so what they make of the files is checked, not just that the files are there.
 		contains("command shortcuts", GSON.toJsonTree(CommandShortcutStore.load()), read(data.resolve("command-shortcuts.json")), "", problems);
-		contains("mass drop", GSON.toJsonTree(MassDropStore.load()), read(data.resolve("mass-drop.json")), "", problems);
+		// Mass Drop came after 0.13.49, the last 1.21.11 release from legacy/1.21.x, so its fixture has no file for it.
+		if (Files.exists(data.resolve("mass-drop.json"))) {
+			contains("mass drop", GSON.toJsonTree(MassDropStore.load()), read(data.resolve("mass-drop.json")), "", problems);
+		}
 		contains("Minescript keybinds", GSON.toJsonTree(MinescriptKeybindStore.load()), read(data.resolve("minescript-keybinds.json")), "", problems);
 		JsonObject scopes = read(data.resolve("inventory-tools.json")).getAsJsonObject().getAsJsonObject("scopes");
 		for (String scope : scopes.keySet()) {
