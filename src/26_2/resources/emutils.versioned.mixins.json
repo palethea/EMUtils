@@ -3,6 +3,8 @@
 	"package": "net.emutils.client.versioned.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"BackgroundWindowMixin",
+		"BackgroundWindowShowMixin",
 		"CameraRenderStateMixin",
 		"ChatAddMessageMixin",
 		"FireOverlayAccessor",
@@ -15,6 +17,7 @@
 		"MinecraftClientMixin",
 		"MinecraftPickAccessor",
 		"MouseCursorMixin",
+		"PauseScreenSettingsIconMixin",
 		"RenderPipelinesAccessor",
 		"TitleScreenMixin",
 		"UnderwaterOverlayMixin",

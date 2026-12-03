@@ -15,6 +15,7 @@
 		"MinecraftClientMixin",
 		"MinecraftPickAccessor",
 		"MouseCursorMixin",
+		"PauseScreenSettingsIconMixin",
 		"TitleScreenMixin",
 		"UnderwaterOverlayMixin",
 		"WeatherTickMixin",

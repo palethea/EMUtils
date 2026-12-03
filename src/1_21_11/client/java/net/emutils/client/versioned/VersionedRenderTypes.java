@@ -23,8 +23,8 @@ public final class VersionedRenderTypes {
 	public static RenderType lightLevelNumbers(Identifier texture) {
 		RenderPipeline pipeline = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.TEXT_SNIPPET)
 			.withLocation("pipeline/emutils_light_level_numbers")
-			.withVertexShader("core/text")
-			.withFragmentShader("core/text")
+			.withVertexShader("core/rendertype_text")
+			.withFragmentShader("core/rendertype_text")
 			.withBlend(BlendFunction.TRANSLUCENT)
 			.withCull(false)
 			.build());

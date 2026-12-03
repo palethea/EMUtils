@@ -3,6 +3,7 @@
 	"package": "net.emutils.client.versioned.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"BackgroundWindowMixin",
 		"ChatAddMessageMixin",
 		"ChunkPosCoordinatesMixin",
 		"ClientLevelClockMixin",
@@ -22,6 +23,7 @@
 		"LocalPlayerMessagesMixin",
 		"MinecraftClientMixin",
 		"MouseCursorMixin",
+		"PauseScreenSettingsIconMixin",
 		"TitleScreenMixin",
 		"UnderwaterOverlayMixin",
 		"WeatherTickMixin",

@@ -1,8 +1,6 @@
 package net.emutils.client.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import net.emutils.client.EMUtilsClient;
-import net.emutils.client.emutils.gui.settings.SettingsIconButton;
 import net.emutils.client.emutils.spotify.gui.SpotifyPlayerOverlay;
 import net.emutils.client.emutils.spotify.SpotifyTrackState;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,7 +8,6 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -36,18 +33,6 @@ public abstract class GameMenuScreenMixin extends Screen {
 	 * Opens the EMUtils settings from the row of small icon buttons, as its first icon, left of the bug
 	 * report one (#160). The row is laid out and its buttons added to the screen by the menu itself.
 	 */
-	@Inject(
-		method = "createPauseMenu",
-		at = @At(
-			value = "INVOKE",
-			target = "Lnet/minecraft/client/gui/layouts/LinearLayout;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;",
-			ordinal = 0
-		)
-	)
-	private void emutils$addSettingsIcon(CallbackInfo ci, @Local LinearLayout iconButtonRow) {
-		iconButtonRow.addChild(SettingsIconButton.create(this));
-	}
-
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void emutils$tick(CallbackInfo ci) {
 		if (emutils$spotifyOverlay != null) {
