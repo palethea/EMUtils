@@ -5,13 +5,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedLevelRender;
 import net.emutils.client.versioned.VersionedRenderTypes;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -65,7 +63,7 @@ public final class LightLevelOverlayRenderer {
 		// Custom geometry must be collected during extraction. Submitting it from a
 		// drawing event leaves it queued until a later frame, making the overlay lag
 		// behind the camera and occasionally disappear.
-		LevelRenderEvents.COLLECT_SUBMITS.register(LightLevelOverlayRenderer::render);
+		VersionedLevelRender.collectSubmits(LightLevelOverlayRenderer::render);
 	}
 
 	public static void setKeyMapping(KeyMapping binding) {
@@ -227,21 +225,20 @@ public final class LightLevelOverlayRenderer {
 		lines.add(new WorldLines.Line(x1, y1, z1, x2, y2, z2, color, width));
 	}
 
-	private static void render(LevelRenderContext context) {
+	private static void render(LevelDraw context) {
 		if (!EMUtilsClient.config().lightLevelOverlay() || (cachedLines.isEmpty() && cachedNumbers.isEmpty())) {
 			return;
 		}
 		Vec3 cameraPosition = context.levelState().cameraRenderState.pos;
 		PoseStack matrices = context.poseStack();
-		SubmitNodeCollector collector = context.submitNodeCollector();
 		WorldLines.Batch lines = LINES.prepare(cachedLines, context.levelState().cameraRenderState);
 		if (!lines.isEmpty()) {
-			collector.submitCustomGeometry(matrices, RenderTypes.lines(), lines::render);
+			context.submitCustomGeometry(matrices, RenderTypes.lines(), lines::render);
 		}
 		matrices.pushPose();
 		try {
 			matrices.translate(-cameraPosition.x, -cameraPosition.y, -cameraPosition.z);
-			collector.submitCustomGeometry(matrices, NUMBER_RENDER_TYPE, (pose, buffer) -> {
+			context.submitCustomGeometry(matrices, NUMBER_RENDER_TYPE, (pose, buffer) -> {
 				for (NumberQuad number : cachedNumbers) {
 					number.render(buffer, pose);
 				}

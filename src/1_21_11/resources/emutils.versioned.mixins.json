@@ -4,9 +4,15 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"CameraRenderStateMixin",
+		"ChunkPosCoordinatesMixin",
+		"ClientLevelClockMixin",
+		"ConnectionOnlineModeMixin",
+		"ContainerContentsCopiesMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
 		"HotbarDropMixin",
+		"HudScreensMixin",
+		"LocalPlayerMessagesMixin",
 		"MouseCursorMixin",
 		"UnderwaterOverlayMixin"
 	],

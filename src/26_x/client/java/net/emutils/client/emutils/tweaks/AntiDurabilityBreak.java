@@ -3,6 +3,7 @@ package net.emutils.client.emutils.tweaks;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.config.EMUtilsConfig;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -74,7 +75,7 @@ public final class AntiDurabilityBreak {
 		int remaining = stack.getMaxDamage() - stack.getDamageValue();
 		Component message = Component.translatable(EMUtilsTexts.ANTI_DURABILITY_WARNING, stack.getHoverName(), remaining)
 			.withStyle(ChatFormatting.GOLD);
-		client.gui.hud.setOverlayMessage(message, false);
+		VersionedScreens.hud(client).setOverlayMessage(message, false);
 		client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), 0.8F, 0.6F));
 	}
 

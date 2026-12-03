@@ -10,6 +10,8 @@ import net.emutils.client.emutils.profile.Profile;
 import net.emutils.client.emutils.text.EmUtilsChatPrefix;
 import net.emutils.client.emutils.util.DataFiles;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedFabric;
+import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.network.chat.Component;
 import net.emutils.client.emutils.profile.ProfileManager;
 import net.emutils.client.emutils.debug.DebugGuiDumpTrigger;
@@ -72,8 +74,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.emutils.client.emutils.tweaks.ShulkerTooltipComponent;
 import net.emutils.client.emutils.tweaks.ShulkerTooltipData;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -230,7 +230,7 @@ public class EMUtilsClient implements ClientModInitializer {
 	}
 
 	private static void registerTooltipComponents() {
-		ClientTooltipComponentCallback.EVENT.register(data -> {
+		VersionedFabric.registerTooltipComponents(data -> {
 			if (data instanceof ShulkerTooltipData shulkerData) {
 				return new ShulkerTooltipComponent(shulkerData);
 			}
@@ -259,154 +259,154 @@ public class EMUtilsClient implements ClientModInitializer {
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, effects -> (context, tickCounter) -> {
 			EMUtilsConfig config = config();
 			if (config == null || !config.hideHudEffects()) {
-				effects.extractRenderState(context, tickCounter);
+				VersionedFabric.drawHudElement(effects, context, tickCounter);
 			}
 		});
 	}
 
 	private static void registerKeyMappings() {
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "general"));
-		zoomManager.setKeyMapping(KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		zoomManager.setKeyMapping(VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.zoom",
 			VersionedInput.keyboardType(),
 			InputConstants.KEY_C,
 			category
 		)));
-		KeyMapping freelookKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping freelookKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.freelook",
 			VersionedInput.keyboardType(),
 			InputConstants.KEY_LALT,
 			category
 		));
-		openSettingsHubKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		openSettingsHubKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.open_settings_hub",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		openWaypointsKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		openWaypointsKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.open_waypoints",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		addWaypointKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		addWaypointKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.add_waypoint",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		addWaypointAtCrosshairKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		addWaypointAtCrosshairKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.add_waypoint_at_crosshair",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		copyCoordinatesKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		copyCoordinatesKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.copy_coordinates",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		openGalleryKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		openGalleryKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.open_gallery",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		openScriptManagerKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		openScriptManagerKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.open_script_manager",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		openHudLayoutEditorKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		openHudLayoutEditorKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.open_hud_layout_editor",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping slotLockKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping slotLockKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.slot_lock",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping slotBindKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping slotBindKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.slot_bind",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping quickStackKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping quickStackKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.quick_stack",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping placeBelowKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping placeBelowKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.place_below",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping lockedYPlacementKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping lockedYPlacementKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.locked_y_placement",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping freeCameraKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping freeCameraKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.free_camera",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping beaconRadiusKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping beaconRadiusKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.beacon_radius_outline",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping lightLevelOverlayKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping lightLevelOverlayKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.light_level_overlay",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		KeyMapping minimapZoomInKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping minimapZoomInKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.minimap_zoom_in",
 			VersionedInput.keyboardType(),
 			InputConstants.KEY_EQUALS,
 			category
 		));
-		KeyMapping minimapZoomOutKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		KeyMapping minimapZoomOutKey = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.minimap_zoom_out",
 			VersionedInput.keyboardType(),
 			InputConstants.KEY_MINUS,
 			category
 		));
 		// M, like most map mods; left unbound beside Xaero's World Map, which uses M too.
-		worldMapKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		worldMapKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.world_map",
 			VersionedInput.keyboardType(),
 			XaeroMapIntegration.worldMapLoaded() ? InputConstants.UNKNOWN.getValue() : InputConstants.KEY_M,
 			category
 		));
-		mapCavesKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		mapCavesKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.map_caves",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
-		massDropKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		massDropKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.mass_drop",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
 			category
 		));
 
-		nextProfileKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		nextProfileKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.next_profile",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
@@ -414,7 +414,7 @@ public class EMUtilsClient implements ClientModInitializer {
 		));
 
 		KeyMapping.Category debugCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "debug"));
-		debugDumpGuiKeyMapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		debugDumpGuiKeyMapping = VersionedFabric.registerKeyMapping(new KeyMapping(
 			"key.emutils.debug_dump_gui",
 			VersionedInput.keyboardType(),
 			InputConstants.UNKNOWN.getValue(),
@@ -473,14 +473,14 @@ public class EMUtilsClient implements ClientModInitializer {
 			// Like Xaero's manual cave mode: the cave view on wherever you are, or back to switching by itself.
 			if (!net.emutils.client.emutils.map.MapManager.cavesAllowed()) {
 				if (net.emutils.client.emutils.map.MapManager.cavesOffByServer()) {
-					client.gui.hud.setOverlayMessage(Component.translatable(EMUtilsTexts.UI_SERVER_OFF_MESSAGE, Component.translatable(EMUtilsTexts.OPTION_MAP_CAVES)), false);
+					VersionedScreens.hud(client).setOverlayMessage(Component.translatable(EMUtilsTexts.UI_SERVER_OFF_MESSAGE, Component.translatable(EMUtilsTexts.OPTION_MAP_CAVES)), false);
 				} else {
 					net.emutils.client.emutils.util.UnfairFeatures.tellOff(client, Component.translatable(EMUtilsTexts.OPTION_MAP_CAVES));
 				}
 				continue;
 			}
 			boolean forced = net.emutils.client.emutils.map.MapManager.toggleManualCaves();
-			client.gui.hud.setOverlayMessage(Component.translatable(forced ? EMUtilsTexts.MAP_CAVES_FORCED : EMUtilsTexts.MAP_CAVES_AUTO), false);
+			VersionedScreens.hud(client).setOverlayMessage(Component.translatable(forced ? EMUtilsTexts.MAP_CAVES_FORCED : EMUtilsTexts.MAP_CAVES_AUTO), false);
 		}
 		while (addWaypointKeyMapping != null && addWaypointKeyMapping.consumeClick()) {
 			Screen current = net.emutils.client.emutils.compat.MinecraftClientCompat.screen(client);

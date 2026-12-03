@@ -1,0 +1,77 @@
+package net.emutils.client.versioned;
+
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.C2SPlayChannelEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Fabric API calls whose names differ between versions. Every supported version provides this class with the same
+ * method signatures.
+ */
+public final class VersionedFabric {
+	private VersionedFabric() {
+	}
+
+	public static KeyMapping registerKeyMapping(KeyMapping keyMapping) {
+		return KeyBindingHelper.registerKeyBinding(keyMapping);
+	}
+
+	public static LiteralArgumentBuilder<FabricClientCommandSource> literal(String name) {
+		return ClientCommandManager.literal(name);
+	}
+
+	public static <T> RequiredArgumentBuilder<FabricClientCommandSource, T> argument(String name, ArgumentType<T> type) {
+		return ClientCommandManager.argument(name, type);
+	}
+
+	/** Turns tooltip data into the component that draws it; the factory returns null for data it doesn't handle. */
+	public static void registerTooltipComponents(Function<TooltipComponent, @Nullable ClientTooltipComponent> factory) {
+		TooltipComponentCallback.EVENT.register(factory::apply);
+	}
+
+	/** Draws over {@code screen} after it has drawn itself, until the screen is initialized again. */
+	public static void afterScreenDrawn(Screen screen, BiConsumer<Screen, GuiGraphicsExtractor> drawer) {
+		ScreenEvents.afterRender(screen).register((shown, context, mouseX, mouseY, delta) -> drawer.accept(shown, context));
+	}
+
+	/** Draws a HUD element, such as the vanilla one an EMUtils replacement wraps. */
+	public static void drawHudElement(HudElement element, GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+		element.render(context, tickCounter);
+	}
+
+	public static <T extends CustomPacketPayload> void registerServerboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+		PayloadTypeRegistry.playC2S().register(type, codec);
+	}
+
+	public static <T extends CustomPacketPayload> void registerClientboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+		PayloadTypeRegistry.playS2C().register(type, codec);
+	}
+
+	/** Runs when the server says which channels it takes packets on. */
+	public static void onServerboundChannelsRegistered(Consumer<List<Identifier>> listener) {
+		C2SPlayChannelEvents.REGISTER.register((handler, sender, client, channels) -> listener.accept(channels));
+	}
+}

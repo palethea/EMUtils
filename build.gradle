@@ -158,10 +158,24 @@ repositories {
 	}
 }
 
+// Interface injection (#279): a version folder's injected-interfaces.json adds 26.x methods to that version's
+// classes (keys starting with "_" are comments). Loom reads them from fabric.mod.json, so it gets a copy of the
+// shared one with them added; the jar ships the shared one, as the injection only matters at compile time.
+def loomFabricModJson = file("${selectedMc.resourcePath}/fabric.mod.json")
+def injectedInterfaces = file("${versionPath}/injected-interfaces.json")
+if (mcFamily == "26.x" && injectedInterfaces.isFile()) {
+	def modJson = new groovy.json.JsonSlurper().parse(loomFabricModJson)
+	def injected = new groovy.json.JsonSlurper().parse(injectedInterfaces).findAll { !it.key.startsWith("_") }
+	modJson.custom = (modJson.custom ?: [:]) + ["loom:injected_interfaces": injected]
+	loomFabricModJson = layout.buildDirectory.file("loom-fabric-mod-json/${selected26Version}/fabric.mod.json").get().asFile
+	loomFabricModJson.parentFile.mkdirs()
+	loomFabricModJson.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
+}
+
 loom {
 	splitEnvironmentSourceSets()
 	accessWidenerPath = file("${selectedMc.resourcePath}/emutils.accesswidener")
-	fabricModJsonPath = file("${selectedMc.resourcePath}/fabric.mod.json")
+	fabricModJsonPath = loomFabricModJson
 
 	if (selectedMc.mappingNamespace == "mojang") {
 		noIntermediateMappings()

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.compat.MinecraftClientCompat;
+import net.emutils.client.versioned.VersionedFabric;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
@@ -31,7 +32,7 @@ public final class UiClosingScreens {
 		// Fabric recreates a screen's events whenever it's initialized again, such as on a window resize,
 		// so the hook that draws fades over a screen is added every time, not once when the fade starts.
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) ->
-			ScreenEvents.afterExtract(screen).register((shown, context, mouseX, mouseY, delta) -> renderOver(shown, context))
+			VersionedFabric.afterScreenDrawn(screen, UiClosingScreens::renderOver)
 		);
 	}
 

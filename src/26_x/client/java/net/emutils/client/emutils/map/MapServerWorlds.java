@@ -2,10 +2,9 @@ package net.emutils.client.emutils.map;
 
 import java.nio.charset.StandardCharsets;
 import net.emutils.client.emutils.compat.XaeroMapIntegration;
+import net.emutils.client.versioned.VersionedFabric;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.networking.v1.ServerboundPlayChannelEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -61,7 +60,7 @@ public final class MapServerWorlds {
 		FabricLoader loader = FabricLoader.getInstance();
 		boolean worldIdTaken = loader.isModLoaded("journeymap") || loader.isModLoaded("voxelmap");
 		if (!worldIdTaken) {
-			PayloadTypeRegistry.serverboundPlay().register(WORLD_ID, codec(WORLD_ID));
+			VersionedFabric.registerServerboundPayload(WORLD_ID, codec(WORLD_ID));
 			listen(WORLD_ID, MapServerWorlds::readWorldId);
 		}
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
@@ -69,7 +68,7 @@ public final class MapServerWorlds {
 			ask(worldIdTaken);
 		});
 		// The server may say it takes the request only after you joined; it's asked as soon as it does.
-		ServerboundPlayChannelEvents.REGISTER.register((handler, sender, client, channels) -> {
+		VersionedFabric.onServerboundChannelsRegistered(channels -> {
 			if (channels.contains(WORLD_ID.id())) {
 				ask(worldIdTaken);
 			}
@@ -78,7 +77,7 @@ public final class MapServerWorlds {
 	}
 
 	private static void listen(CustomPacketPayload.Type<Raw> type, java.util.function.Function<byte[], @Nullable String> reader) {
-		PayloadTypeRegistry.clientboundPlay().register(type, codec(type));
+		VersionedFabric.registerClientboundPayload(type, codec(type));
 		ClientPlayNetworking.registerGlobalReceiver(type, (payload, context) -> {
 			String id = reader.apply(payload.data());
 			if (id != null) {

@@ -50,6 +50,39 @@ c	gfd$a	net/minecraft/client/GuiMessageTag$Icon
 	m	(Lgir;II)V	a	extractRenderState
 c	gfn$i	net/minecraft/client/OptionInstance$OptionInstanceSliderButton
 	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	giq	net/minecraft/client/gui/Hud
+	m	(Lgir;)V	a	extractDebugOverlay
+	m	(Lgir;F)V	a	extractSpyglassOverlay
+	m	(Lgir;IILgez;Lddm;Ldlt;I)V	a	extractSlot
+	m	(Lgir;Lamo;F)V	a	extractTextureOverlay
+	m	(Lgir;Lcgk;)V	a	extractVignette
+	m	(Lgir;Lddm;II)V	a	extractFood
+	m	(Lgir;Lddm;III)V	a	extractAirBubbles
+	m	(Lgir;Lddm;IIII)V	a	extractArmor
+	m	(Lgir;Lddm;IIIIFIIIZ)V	a	extractHearts
+	m	(Lgir;Lgez;)V	a	extractRenderState
+	m	(Lgir;Lgiq$c;IIZZZ)V	a	extractHeart
+	m	(Lgir;Z)V	a	extractSubtitleOverlay
+	m	()V	b	extractDeferredSubtitles
+	m	(Lgir;)V	b	extractSelectedItemName
+	m	(Lgir;F)V	b	extractPortalOverlay
+	m	(Lgir;Lgez;)V	b	extractSavingIndicator
+	m	(Lgir;)V	c	extractPlayerHealth
+	m	(Lgir;F)V	c	extractConfusionOverlay
+	m	(Lgir;Lgez;)V	c	extractBossOverlay
+	m	(Lgir;)V	d	extractVehicleHealth
+	m	(Lgir;Lgez;)V	d	extractCameraOverlays
+	m	(Lgir;Lgez;)V	e	extractSleepOverlay
+	m	(Lgir;Lgez;)V	f	extractOverlayMessage
+	m	(Lgir;Lgez;)V	g	extractTitle
+	m	(Lgir;Lgez;)V	h	extractChat
+	m	(Lgir;Lgez;)V	i	extractScoreboardSidebar
+	m	(Lgir;Lgez;)V	j	extractTabList
+	m	(Lgir;Lgez;)V	k	extractCrosshair
+	m	(Lgir;Lgez;)V	l	extractEffects
+	m	(Lgir;Lgez;)V	m	extractHotbarAndDecorations
+	m	(Lgir;Lgez;)V	n	extractItemHotbar
+	m	(Lgir;Lgez;)V	o	extractDemoOverlay
 c	gir	net/minecraft/client/gui/GuiGraphicsExtractor
 	m	(Lchl;Ldlt;III)V	a	item
 	m	(Lchl;Ldwo;Ldlt;III)V	a	item
@@ -392,6 +425,7 @@ c	hob	net/minecraft/client/renderer/GameRenderer
 c	hqa	net/minecraft/client/resources/model/geometry/BakedQuad
 c	hqh	net/minecraft/client/renderer/block/dispatch/BlockStateModel
 c	ikp	net/minecraft/client/renderer/state/level/CameraRenderState
+c	ikq	net/minecraft/client/renderer/state/level/LevelRenderState
 c	ikw	net/minecraft/client/renderer/state/level/WeatherRenderState
 c	isb	net/minecraft/realms/RealmsLabel
 	m	(Lgir;IIF)V	a	extractRenderState

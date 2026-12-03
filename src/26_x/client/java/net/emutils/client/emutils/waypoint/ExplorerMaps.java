@@ -5,6 +5,7 @@ import java.util.Locale;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.map.MapManager;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -76,7 +77,7 @@ public final class ExplorerMaps {
 			return false;
 		}
 		if (manager.hasWaypointAt(client, null, target.x(), null, target.z())) {
-			client.gui.hud.setOverlayMessage(Component.translatable(EMUtilsTexts.WAYPOINT_EXPLORER_MAP_EXISTS, target.name()), false);
+			VersionedScreens.hud(client).setOverlayMessage(Component.translatable(EMUtilsTexts.WAYPOINT_EXPLORER_MAP_EXISTS, target.name()), false);
 			return true;
 		}
 		client.gui.setScreen(net.emutils.client.emutils.waypoint.gui.WaypointsScreen.addShared(null, target.shared(client)));

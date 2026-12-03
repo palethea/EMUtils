@@ -9,15 +9,13 @@ import java.util.Optional;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.compat.XaeroMapIntegration;
 import net.emutils.client.mixin.BeaconBlockEntityAccessor;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.emutils.client.versioned.VersionedLevelRender;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.BeaconScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -67,7 +65,7 @@ public final class BeaconRadiusRenderer {
 	}
 
 	public static void register() {
-		LevelRenderEvents.COLLECT_SUBMITS.register(BeaconRadiusRenderer::render);
+		VersionedLevelRender.collectSubmits(BeaconRadiusRenderer::render);
 	}
 
 	public static void setKeyMapping(KeyMapping binding) {
@@ -205,7 +203,7 @@ public final class BeaconRadiusRenderer {
 		return beaconCount;
 	}
 
-	private static void render(LevelRenderContext context) {
+	private static void render(LevelDraw context) {
 		if (!EMUtilsClient.config().beaconRadiusOutline() || cachedLines.isEmpty()) {
 			return;
 		}
@@ -215,8 +213,7 @@ public final class BeaconRadiusRenderer {
 			return;
 		}
 		PoseStack matrices = context.poseStack();
-		SubmitNodeCollector collector = context.submitNodeCollector();
-		collector.submitCustomGeometry(matrices, RenderTypes.lines(), batch::render);
+		context.submitCustomGeometry(matrices, RenderTypes.lines(), batch::render);
 	}
 
 	/** A beacon's effect area, if it has a pyramid and an unblocked beam. */

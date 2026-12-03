@@ -24,6 +24,42 @@ class  net.minecraft.client.renderer.state.WeatherRenderState  net.minecraft.cli
 class  net.minecraft.world.inventory.ClickType  net.minecraft.world.inventory.ContainerInput
 class  net.minecraft.world.level.BlockAndTintGetter  net.minecraft.client.renderer.block.BlockAndTintGetter
 
+# HUD: 26.x split 1.21.11's Gui into Hud (drawing the HUD, this class) and a new Gui that manages screens.
+# The screen methods 26.x's Gui has are added to this class by interface injection (src/1_21_11).
+class  net.minecraft.client.gui.Gui  net.minecraft.client.gui.Hud
+method net.minecraft.client.gui.Gui  render  extractRenderState
+method net.minecraft.client.gui.Gui  renderAirBubbles  extractAirBubbles
+method net.minecraft.client.gui.Gui  renderArmor  extractArmor
+method net.minecraft.client.gui.Gui  renderBossOverlay  extractBossOverlay
+method net.minecraft.client.gui.Gui  renderCameraOverlays  extractCameraOverlays
+method net.minecraft.client.gui.Gui  renderChat  extractChat
+method net.minecraft.client.gui.Gui  renderConfusionOverlay  extractConfusionOverlay
+method net.minecraft.client.gui.Gui  renderCrosshair  extractCrosshair
+method net.minecraft.client.gui.Gui  renderDebugOverlay  extractDebugOverlay
+method net.minecraft.client.gui.Gui  renderDeferredSubtitles  extractDeferredSubtitles
+method net.minecraft.client.gui.Gui  renderDemoOverlay  extractDemoOverlay
+method net.minecraft.client.gui.Gui  renderEffects  extractEffects
+method net.minecraft.client.gui.Gui  renderFood  extractFood
+method net.minecraft.client.gui.Gui  renderHeart  extractHeart
+method net.minecraft.client.gui.Gui  renderHearts  extractHearts
+method net.minecraft.client.gui.Gui  renderHotbarAndDecorations  extractHotbarAndDecorations
+method net.minecraft.client.gui.Gui  renderItemHotbar  extractItemHotbar
+method net.minecraft.client.gui.Gui  renderOverlayMessage  extractOverlayMessage
+method net.minecraft.client.gui.Gui  renderPlayerHealth  extractPlayerHealth
+method net.minecraft.client.gui.Gui  renderPortalOverlay  extractPortalOverlay
+method net.minecraft.client.gui.Gui  renderSavingIndicator  extractSavingIndicator
+method net.minecraft.client.gui.Gui  renderScoreboardSidebar  extractScoreboardSidebar
+method net.minecraft.client.gui.Gui  renderSelectedItemName  extractSelectedItemName
+method net.minecraft.client.gui.Gui  renderSleepOverlay  extractSleepOverlay
+method net.minecraft.client.gui.Gui  renderSlot  extractSlot
+method net.minecraft.client.gui.Gui  renderSpyglassOverlay  extractSpyglassOverlay
+method net.minecraft.client.gui.Gui  renderSubtitleOverlay  extractSubtitleOverlay
+method net.minecraft.client.gui.Gui  renderTabList  extractTabList
+method net.minecraft.client.gui.Gui  renderTextureOverlay  extractTextureOverlay
+method net.minecraft.client.gui.Gui  renderTitle  extractTitle
+method net.minecraft.client.gui.Gui  renderVehicleHealth  extractVehicleHealth
+method net.minecraft.client.gui.Gui  renderVignette  extractVignette
+
 # GUI drawing: 26.x extracts render state instead of rendering, so render* methods that take GuiGraphics became extract*.
 method net.minecraft.client.gui.GuiGraphics  drawString  text
 method net.minecraft.client.gui.GuiGraphics  drawCenteredString  centeredText
@@ -200,3 +236,6 @@ method net.minecraft.client.gui.components.ChatComponent  addMessage(Lnet/minecr
 # Chunk positions.
 method net.minecraft.world.level.ChunkPos  toLong  pack
 method net.minecraft.world.level.ChunkPos  asLong  pack
+
+# Level rendering state.
+class  net.minecraft.client.renderer.state.LevelRenderState  net.minecraft.client.renderer.state.level.LevelRenderState
