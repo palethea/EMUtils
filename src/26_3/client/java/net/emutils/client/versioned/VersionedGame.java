@@ -2,6 +2,7 @@ package net.emutils.client.versioned;
 
 import java.util.Optional;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.util.LightCoordsUtil;
@@ -36,5 +37,10 @@ public final class VersionedGame {
 	public static @Nullable DisplaySlot teamSidebar(PlayerTeam team) {
 		Optional<TeamColor> color = team.getColor();
 		return color.map(TeamColor::displaySlot).orElse(null);
+	}
+
+	/** The field of view the camera renders with this frame, in degrees. */
+	public static float cameraFov(Minecraft client) {
+		return client.gameRenderer.mainCamera().getFov();
 	}
 }

@@ -1,6 +1,8 @@
 package net.emutils.client.versioned;
 
+import net.emutils.client.versioned.mixin.GameRendererFovAccessor;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ChunkMap;
@@ -34,5 +36,10 @@ public final class VersionedGame {
 	public static @Nullable DisplaySlot teamSidebar(PlayerTeam team) {
 		ChatFormatting color = team.getColor();
 		return DisplaySlot.teamColorToSlot(color);
+	}
+
+	/** The field of view the camera renders with this frame, in degrees. On 1.21.11 the game renderer works it out. */
+	public static float cameraFov(Minecraft client) {
+		return ((GameRendererFovAccessor) client.gameRenderer).emutils$getFov(client.gameRenderer.mainCamera(), client.getDeltaTracker().getGameTimeDeltaPartialTick(true), true);
 	}
 }

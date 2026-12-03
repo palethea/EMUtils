@@ -244,3 +244,6 @@ class  net.minecraft.client.renderer.state.LevelRenderState  net.minecraft.clien
 # Player faces.
 class  net.minecraft.client.gui.components.PlayerFaceRenderer  net.minecraft.client.gui.components.PlayerFaceExtractor
 method net.minecraft.client.gui.components.PlayerFaceRenderer  draw  extractRenderState
+
+# Snapshot tooling: 26.x renamed resizeDisplay.
+method net.minecraft.client.Minecraft  resizeDisplay  resizeGui

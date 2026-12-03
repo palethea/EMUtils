@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import java.nio.FloatBuffer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLMouse;
@@ -81,5 +82,10 @@ public final class VersionedInput {
 	 */
 	public static int shortcutKey(KeyEvent input) {
 		return input.shortcutKey();
+	}
+
+	/** A typed character with no modifier keys held. */
+	public static CharacterEvent characterEvent(int codepoint) {
+		return new CharacterEvent(codepoint);
 	}
 }

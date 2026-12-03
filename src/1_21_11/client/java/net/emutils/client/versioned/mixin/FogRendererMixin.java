@@ -1,7 +1,7 @@
 package net.emutils.client.versioned.mixin;
 
-import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import net.emutils.client.EMUtilsClient;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;

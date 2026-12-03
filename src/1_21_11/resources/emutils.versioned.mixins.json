@@ -3,7 +3,6 @@
 	"package": "net.emutils.client.versioned.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"CameraRenderStateMixin",
 		"ChatAddMessageMixin",
 		"ChunkPosCoordinatesMixin",
 		"ClientLevelClockMixin",
@@ -11,6 +10,9 @@
 		"ContainerContentsCopiesMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
+		"FreeCameraCullingMixin",
+		"GameRendererFovAccessor",
+		"GameRendererTargetsMixin",
 		"HotbarDropMixin",
 		"HudScreensMixin",
 		"LightTextureMixin",

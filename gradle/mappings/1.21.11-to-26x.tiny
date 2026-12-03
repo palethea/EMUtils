@@ -5,6 +5,8 @@ c	dvu	net/minecraft/world/level/ChunkPos
 	m	(Lis;)J	a	pack
 	m	()J	b	pack
 	m	(II)J	d	pack
+c	fyl	com/mojang/blaze3d/platform/WindowEventHandler
+	m	()V	a	resizeGui
 c	fzu	com/mojang/realmsclient/RealmsMainScreen
 	m	(Lgir;IIF)V	a	extractRenderState
 c	fzu$e	com/mojang/realmsclient/RealmsMainScreen$NotificationButton
@@ -49,6 +51,8 @@ c	gfc$a	net/minecraft/client/multiplayer/chat/GuiMessage$Line
 c	gfd	net/minecraft/client/multiplayer/chat/GuiMessageTag
 c	gfd$a	net/minecraft/client/multiplayer/chat/GuiMessageTag$Icon
 	m	(Lgir;II)V	a	extractRenderState
+c	gfj	net/minecraft/client/Minecraft
+	m	()V	a	resizeGui
 c	gfn$i	net/minecraft/client/OptionInstance$OptionInstanceSliderButton
 	m	(Lgir;IIF)V	a_	extractWidgetRenderState
 c	giq	net/minecraft/client/gui/Hud

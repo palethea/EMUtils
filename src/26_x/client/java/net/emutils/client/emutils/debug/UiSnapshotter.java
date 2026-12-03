@@ -110,6 +110,8 @@ import net.emutils.client.emutils.tweaks.FreelookManager;
 import net.emutils.client.emutils.tweaks.SkyFlashAccess;
 import net.emutils.client.emutils.waypoint.ExplorerMaps;
 import net.emutils.client.emutils.waypoint.Waypoint;
+import net.emutils.client.versioned.VersionedGame;
+import net.emutils.client.versioned.VersionedInput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.emutils.client.emutils.compat.XaeroMapIntegration;
 import net.emutils.client.emutils.render.MapLineClip;
@@ -161,7 +163,6 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.BeaconScreen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -564,7 +565,7 @@ public final class UiSnapshotter {
 					screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
 					screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
 					screen.keyPressed(new KeyEvent(InputConstants.KEY_END, 0, 0));
-					" # edited".codePoints().forEach(codepoint -> screen.charTyped(new CharacterEvent(codepoint)));
+					" # edited".codePoints().forEach(codepoint -> screen.charTyped(VersionedInput.characterEvent(codepoint)));
 					screen.keyPressed(new KeyEvent(InputConstants.KEY_UP, 0, InputConstants.MOD_SHIFT));
 				}
 				next();
@@ -3146,7 +3147,7 @@ public final class UiSnapshotter {
 					EMUtilsClient.tweaks().freeCamera().placeForSnapshot(freeCameraStart.x - 12, freeCameraStart.y + 4, freeCameraStart.z, -90.0F, 10.0F);
 				}
 				if (stepTicks == 20) {
-					float fov = client.gameRenderer.mainCamera().getFov();
+					float fov = VersionedGame.cameraFov(client);
 					check(Math.abs(fov - 30.0F) < 0.5F, "with Camera FOV at 30, the detached camera's field of view is 30 (" + fov + ")");
 				}
 				captureAfter(client, 30, "free camera with a 30 degree field of view, looking at the wall");
@@ -5733,7 +5734,7 @@ public final class UiSnapshotter {
 	}
 
 	private static void type(Screen screen, String text) {
-		text.codePoints().forEach(codepoint -> screen.charTyped(new CharacterEvent(codepoint)));
+		text.codePoints().forEach(codepoint -> screen.charTyped(VersionedInput.characterEvent(codepoint)));
 	}
 
 	/**
@@ -5774,7 +5775,7 @@ public final class UiSnapshotter {
 		field.setFocused(true);
 		field.setText("a" + emoji + "b");
 		field.select(2, 2);
-		field.charTyped(new CharacterEvent('X'), () -> {
+		field.charTyped(VersionedInput.characterEvent('X'), () -> {
 		});
 		check(field.text().equals("aX" + emoji + "b"), "a caret placed inside an emoji moves before it");
 		field.select(5, 5);

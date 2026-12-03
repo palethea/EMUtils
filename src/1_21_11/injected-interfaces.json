@@ -17,5 +17,8 @@
 	],
 	"net/minecraft/world/item/component/ItemContainerContents": [
 		"net/emutils/client/versioned/inject/ContainerContentsCopies"
+	],
+	"net/minecraft/client/renderer/GameRenderer": [
+		"net/emutils/client/versioned/inject/GameRendererTargets"
 	]
 }

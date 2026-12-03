@@ -2,9 +2,9 @@ package net.emutils.client.versioned.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.emutils.client.EMUtilsClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,22 +14,18 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ScreenEffectRenderer.class)
 public abstract class UnderwaterOverlayMixin {
 	@Shadow
-	private static void submitWater(
-		PlayerRenderState.WaterOverlay waterOverlay,
-		PoseStack poseStack,
-		SubmitNodeCollector submitNodeCollector
-	) {
+	private static void submitWater(Minecraft client, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
 	}
 
 	@Redirect(
 		method = "submit",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"
+			target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"
 		)
 	)
 	private static void emutils$skipUnderwaterOverlay(
-		PlayerRenderState.WaterOverlay waterOverlay,
+		Minecraft client,
 		PoseStack poseStack,
 		SubmitNodeCollector submitNodeCollector
 	) {
@@ -37,6 +33,6 @@ public abstract class UnderwaterOverlayMixin {
 			return;
 		}
 
-		submitWater(waterOverlay, poseStack, submitNodeCollector);
+		submitWater(client, poseStack, submitNodeCollector);
 	}
 }

@@ -16,19 +16,19 @@ public abstract class MouseCursorMixin {
 		method = "releaseMouse",
 		at = @At(
 			value = "INVOKE",
-			target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"
+			target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"
 		)
 	)
-	private void emutils$unlockCursorWithPreservedPosition(Window window, double x, double y) {
+	private void emutils$unlockCursorWithPreservedPosition(Window window, int mode, double x, double y) {
 		@Nullable double[] coords = EMUtilsClient.inventoryTools().cursor().peekRestoreCoords();
 		if (coords != null) {
 			MouseAccess mouse = (MouseAccess) this;
 			mouse.emutils$setX(coords[0]);
 			mouse.emutils$setY(coords[1]);
-			InputConstants.releaseMouse(window, coords[0], coords[1]);
+			InputConstants.grabOrReleaseMouse(window, mode, coords[0], coords[1]);
 			return;
 		}
 
-		InputConstants.releaseMouse(window, x, y);
+		InputConstants.grabOrReleaseMouse(window, mode, x, y);
 	}
 }

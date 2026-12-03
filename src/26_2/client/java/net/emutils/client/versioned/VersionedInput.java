@@ -3,6 +3,7 @@ package net.emutils.client.versioned;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -65,5 +66,10 @@ public final class VersionedInput {
 	 */
 	public static int shortcutKey(KeyEvent input) {
 		return input.key();
+	}
+
+	/** A typed character with no modifier keys held. */
+	public static CharacterEvent characterEvent(int codepoint) {
+		return new CharacterEvent(codepoint);
 	}
 }
