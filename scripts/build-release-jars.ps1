@@ -10,8 +10,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$env:JAVA_HOME = 'C:\Users\matti\.jdks\jdk-25.0.3+9'
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+. (Join-Path $PSScriptRoot 'jdk.ps1')
+Use-Jdk25
 
 . (Join-Path $PSScriptRoot 'mc-versions.ps1')
 if (-not $Versions -or $Versions.Count -eq 0) {
@@ -52,7 +52,8 @@ try {
         $expected = if ($Release) { $modVersion } else { "$modVersion+dev." }
         $versionOk = if ($Release) { $meta.version -eq $modVersion } else { $meta.version.StartsWith($expected) }
         if (-not $versionOk) { throw "Unexpected mod version in ${jar}: $($meta.version), expected $expected" }
-        if ($meta.depends.minecraft -notmatch [regex]::Escape(">=$mcVersion-")) {
+        # 26.x pins ">=26.2- <26.3-", 1.21.11 ">=1.21.11 <1.21.12-": either way, pinned to this version.
+        if ($meta.depends.minecraft -notmatch ('^>=' + [regex]::Escape($mcVersion) + '-? ')) {
             throw "Unexpected Minecraft dependency in ${jar}: $($meta.depends.minecraft)"
         }
 

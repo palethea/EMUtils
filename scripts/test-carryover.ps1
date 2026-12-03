@@ -11,8 +11,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$env:JAVA_HOME = 'C:\Users\matti\.jdks\jdk-25.0.3+9'
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+. (Join-Path $PSScriptRoot 'jdk.ps1')
+Use-Jdk25
 
 . (Join-Path $PSScriptRoot 'mc-versions.ps1')
 if (-not $Versions -or $Versions.Count -eq 0) {
