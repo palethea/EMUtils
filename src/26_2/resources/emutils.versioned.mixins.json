@@ -3,6 +3,8 @@
 	"package": "net.emutils.client.versioned.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"BackgroundWindowMixin",
+		"BackgroundWindowShowMixin",
 		"CameraRenderStateMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
