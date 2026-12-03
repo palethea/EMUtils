@@ -1,0 +1,397 @@
+tiny	2	0	official	named
+c	dhu	net/minecraft/world/inventory/ContainerInput
+c	dvq	net/minecraft/client/renderer/block/BlockAndTintGetter
+c	dvu	net/minecraft/world/level/ChunkPos
+	m	(Lis;)J	a	pack
+	m	()J	b	pack
+	m	(II)J	d	pack
+c	fzu	com/mojang/realmsclient/RealmsMainScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	fzu$e	com/mojang/realmsclient/RealmsMainScreen$NotificationButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gck	com/mojang/realmsclient/gui/RealmsWorldSlotButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gcm	com/mojang/realmsclient/gui/screens/AddRealmPopupScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gcn	com/mojang/realmsclient/gui/screens/RealmsBrokenWorldScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gcp	com/mojang/realmsclient/gui/screens/RealmsConfirmScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gcr	com/mojang/realmsclient/gui/screens/RealmsDownloadLatestWorldScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gcs	com/mojang/realmsclient/gui/screens/RealmsGenericErrorScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gcv	com/mojang/realmsclient/gui/screens/RealmsNotificationsScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gcx	com/mojang/realmsclient/gui/screens/RealmsPendingInvitesScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gcz$a	com/mojang/realmsclient/gui/screens/RealmsResetWorldScreen$FrameButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gdb	com/mojang/realmsclient/gui/screens/RealmsSelectWorldTemplateScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gdc	com/mojang/realmsclient/gui/screens/RealmsTermsScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gdd	com/mojang/realmsclient/gui/screens/RealmsUploadScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gdg	com/mojang/realmsclient/gui/screens/configuration/RealmsBackupScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gdi	com/mojang/realmsclient/gui/screens/configuration/RealmsConfigureWorldScreen
+	m	(Lgir;)V	a	extractMenuBackground
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gdj	com/mojang/realmsclient/gui/screens/configuration/RealmsInviteScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gdn	com/mojang/realmsclient/gui/screens/configuration/RealmsSlotOptionsScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gfc	net/minecraft/client/multiplayer/chat/GuiMessage
+c	gfd	net/minecraft/client/multiplayer/chat/GuiMessageTag
+c	gfd$a	net/minecraft/client/GuiMessageTag$Icon
+	m	(Lgir;II)V	a	extractRenderState
+c	gfn$i	net/minecraft/client/OptionInstance$OptionInstanceSliderButton
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gir	net/minecraft/client/gui/GuiGraphicsExtractor
+	m	(Lchl;Ldlt;III)V	a	item
+	m	(Lchl;Ldwo;Ldlt;III)V	a	item
+	m	(Ldlt;II)V	a	item
+	m	(Ldlt;III)V	a	item
+	m	(Lgio;Lbfr;III)V	a	centeredText
+	m	(Lgio;Lbfr;IIIZ)V	a	text
+	m	(Lgio;Ldlt;II)V	a	itemDecorations
+	m	(Lgio;Ldlt;IILjava/lang/String;)V	a	itemDecorations
+	m	(Lgio;Ljava/lang/String;III)V	a	centeredText
+	m	(Lgio;Ljava/lang/String;IIIZ)V	a	text
+	m	(Lgio;Lyh;III)V	a	centeredText
+	m	(Lgio;Lyh;IIIZ)V	a	text
+	m	(IIIII)V	b	outline
+	m	(Lgio;Lbfr;III)V	b	text
+	m	(Lgio;Ljava/lang/String;III)V	b	text
+	m	(Lgio;Lyh;III)V	b	text
+c	giu	net/minecraft/client/gui/components/AbstractButton
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+	m	(Lgir;IIF)V	b	extractContents
+c	giy	net/minecraft/client/gui/components/AbstractSelectionList
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	giz	net/minecraft/client/gui/components/AbstractSliderButton
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gja	net/minecraft/client/gui/components/AbstractStringWidget
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gjb	net/minecraft/client/gui/components/AbstractTextAreaWidget
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+	m	(Lgir;)V	b	extractBackground
+	m	(Lgir;IIF)V	c	extractContents
+c	gjc	net/minecraft/client/gui/components/AbstractWidget
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gjd	net/minecraft/client/gui/components/BossHealthOverlay
+	m	(Lgir;)V	a	extractRenderState
+c	gje$d	net/minecraft/client/gui/components/Button$Plain
+	m	(Lgir;IIF)V	b	extractContents
+c	gjf	net/minecraft/client/gui/components/ChatComponent
+	m	(Lyh;)V	a	addClientSystemMessage
+	m	(Lyh;Lyu;Lgfd;)V	a	addPlayerMessage
+c	gjg	net/minecraft/client/gui/components/Checkbox
+	m	(Lgir;IIF)V	b	extractContents
+c	gjh	net/minecraft/client/gui/components/CommandSuggestions
+	m	(Lgir;II)V	a	extractRenderState
+c	gjh$a	net/minecraft/client/gui/components/CommandSuggestions$SuggestionsList
+	m	(Lgir;II)V	a	extractRenderState
+c	gjl	net/minecraft/client/gui/components/CycleButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gjm	net/minecraft/client/gui/components/DebugScreenOverlay
+	m	(Lgir;)V	a	extractRenderState
+c	gjn	net/minecraft/client/gui/components/EditBox
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gjo	net/minecraft/client/gui/components/FittingMultiLineTextWidget
+	m	(Lgir;)V	b	extractBackground
+	m	(Lgir;IIF)V	c	extractContents
+c	gjp	net/minecraft/client/gui/components/FocusableTextWidget
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gjq	net/minecraft/client/gui/components/ImageButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gjr$a	net/minecraft/client/gui/components/ImageWidget$Sprite
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gjr$b	net/minecraft/client/gui/components/ImageWidget$Texture
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gjs	net/minecraft/client/gui/components/ItemDisplayWidget
+	m	(Lgir;II)V	a	extractTooltip
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gju	net/minecraft/client/gui/components/LoadingDotsWidget
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gjv	net/minecraft/client/gui/components/LockIconButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gjx	net/minecraft/client/gui/components/MultiLineEditBox
+	m	(Lgir;IIF)V	c	extractContents
+c	gkd	net/minecraft/client/gui/components/PlainTextButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gkf	net/minecraft/client/gui/components/PlayerSkinWidget
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gkg	net/minecraft/client/gui/components/PlayerTabOverlay
+	m	(Lgir;ILfur;Lfuj;)V	a	extractRenderState
+c	gkh	net/minecraft/client/gui/components/PopupScreen
+	m	(Lgir;IIF)V	b	extractBackground
+c	gki	net/minecraft/client/gui/components/Renderable
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gkk$a	net/minecraft/client/gui/components/ScrollableLayout$Container
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gkm	net/minecraft/client/gui/components/SplashRenderer
+	m	(Lgir;ILgio;F)V	a	extractRenderState
+c	gkn$b	net/minecraft/client/gui/components/SpriteIconButton$CenteredIcon
+	m	(Lgir;IIF)V	b	extractContents
+c	gkn$c	net/minecraft/client/gui/components/SpriteIconButton$TextAndIcon
+	m	(Lgir;IIF)V	b	extractContents
+c	gkp	net/minecraft/client/gui/components/SubtitleOverlay
+	m	(Lgir;)V	a	extractRenderState
+c	gkq	net/minecraft/client/gui/components/TabButton
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gmp	net/minecraft/client/gui/components/spectator/SpectatorGui
+	m	(Lgir;IIFFLgyr;)V	a	extractSlot
+c	gmv	net/minecraft/client/gui/components/tabs/TabNavigationBar
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gmx	net/minecraft/client/gui/components/toasts/AdvancementToast
+	m	(Lgir;Lgio;J)V	a	extractRenderState
+c	gmy	net/minecraft/client/gui/components/toasts/NowPlayingToast
+	m	(Lgir;Lgio;J)V	a	extractRenderState
+c	gmz	net/minecraft/client/gui/components/toasts/RecipeToast
+	m	(Lgir;Lgio;J)V	a	extractRenderState
+c	gna	net/minecraft/client/gui/components/toasts/SystemToast
+	m	(Lgir;Lgio;J)V	a	extractRenderState
+c	gnb	net/minecraft/client/gui/components/toasts/Toast
+	m	(Lgir;Lgio;J)V	a	extractRenderState
+c	gnc	net/minecraft/client/gui/components/toasts/ToastManager
+	m	(Lgir;)V	a	extractRenderState
+c	gnc$a	net/minecraft/client/gui/components/toasts/ToastManager$ToastInstance
+	m	(Lgir;I)V	a	extractRenderState
+c	gnd	net/minecraft/client/gui/components/toasts/TutorialToast
+	m	(Lgir;Lgio;J)V	a	extractRenderState
+c	gnd$a	net/minecraft/client/gui/components/toasts/TutorialToast$Icons
+	m	(Lgir;II)V	a	extractRenderState
+c	gqb	net/minecraft/client/renderer/state/gui/BlitRenderState
+c	gqc	net/minecraft/client/renderer/state/gui/ColoredRectangleRenderState
+c	gqe	net/minecraft/client/renderer/state/gui/GuiElementRenderState
+c	gqf	net/minecraft/client/renderer/state/gui/GuiItemRenderState
+c	gqg	net/minecraft/client/renderer/state/gui/GuiRenderState
+	m	(Lgqb;)V	a	addBlitToCurrentLayer
+	m	(Lgqe;)V	a	addGuiElement
+	m	(Lgqf;)V	a	addItem
+	m	(Lgqh;)V	a	addText
+	m	(Lgqs;)V	a	addPicturesInPictureState
+	m	(Lgqe;)V	b	addGlyphToCurrentLayer
+c	gqh	net/minecraft/client/renderer/state/gui/GuiTextRenderState
+c	gqj	net/minecraft/client/renderer/state/gui/TiledBlitRenderState
+c	gqu	net/minecraft/client/gui/screens/AccessibilityOnboardingScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gqv	net/minecraft/client/gui/screens/AlertScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gqw	net/minecraft/client/gui/screens/BackupConfirmScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gqy	net/minecraft/client/gui/screens/ChatScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	grb	net/minecraft/client/gui/screens/ConnectScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	grf	net/minecraft/client/gui/screens/DatapackLoadFailureScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	grg	net/minecraft/client/gui/screens/DeathScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	grg$a	net/minecraft/client/gui/screens/DeathScreen$TitleConfirmScreen
+	m	(Lgir;IIF)V	b	extractBackground
+c	grh	net/minecraft/client/gui/screens/DemoIntroScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gri	net/minecraft/client/gui/screens/DirectJoinServerScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	grk	net/minecraft/client/gui/screens/ErrorScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	grm	net/minecraft/client/gui/screens/GenericMessageScreen
+	m	(Lgir;IIF)V	b	extractBackground
+c	grn	net/minecraft/client/gui/screens/GenericWaitingScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gro	net/minecraft/client/gui/screens/InBedChatScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	grp	net/minecraft/client/gui/screens/LevelLoadingScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	grr	net/minecraft/client/gui/screens/LoadingOverlay
+	m	(Lgir;IIF)V	a	extractRenderState
+c	grs	net/minecraft/client/gui/screens/ManageServerScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	grx	net/minecraft/client/gui/screens/PauseScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gry	net/minecraft/client/gui/screens/PresetFlatWorldScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	grz	net/minecraft/client/gui/screens/ProgressScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gsb	net/minecraft/client/gui/screens/Screen
+	m	(Lgir;)V	a	extractMenuBackground
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIII)V	a	extractMenuBackground
+	m	(Lgir;IIF)V	b	extractBackground
+	m	(Lgir;IIF)V	c	extractRenderStateWithTooltipAndSubtitles
+c	gsc	net/minecraft/client/gui/screens/ShareToLanScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gsd	net/minecraft/client/gui/screens/TitleScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gse	net/minecraft/client/gui/screens/WinScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIII)V	a	extractMenuBackground
+	m	(Lgir;IIF)V	b	extractBackground
+c	gsf	net/minecraft/client/gui/screens/achievement/StatsScreen
+	m	(Lgir;)V	a	extractMenuBackground
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gsf$b$b$a	net/minecraft/client/gui/screens/achievement/StatsScreen$ItemStatisticsList$HeaderEntry$StatSortButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gsf$b$c$a	net/minecraft/client/gui/screens/achievement/StatsScreen$ItemStatisticsList$ItemRow$ItemRowWidget
+	m	(Lgir;II)V	a	extractTooltip
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gsh	net/minecraft/client/gui/screens/advancements/AdvancementTab
+	m	(Lgir;II)V	b	extractContents
+c	gsl	net/minecraft/client/gui/screens/advancements/AdvancementsScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gsn$d	net/minecraft/client/gui/screens/debug/DebugOptionsScreen$OptionList
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gso	net/minecraft/client/gui/screens/debug/GameModeSwitcherScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gso$b	net/minecraft/client/gui/screens/debug/GameModeSwitcherScreen$GameModeSlot
+	m	(Lgir;)V	a	extractSlot
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gth	net/minecraft/client/gui/screens/inventory/AbstractCommandBlockEditScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gti	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;Ldji;II)V	a	extractSlot
+	m	(Lgir;IIF)V	b	extractBackground
+	m	(Lgir;II)V	c	extractTooltip
+	m	(Lgir;IIF)V	d	extractContents
+c	gtk	net/minecraft/client/gui/screens/inventory/AbstractMountInventoryScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;II)V	e	extractSlot
+c	gtl	net/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gtm	net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gto	net/minecraft/client/gui/screens/inventory/BeaconScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gto$e	net/minecraft/client/gui/screens/inventory/BeaconScreen$BeaconScreenButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gtq	net/minecraft/client/gui/screens/inventory/BookEditScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gtr	net/minecraft/client/gui/screens/inventory/BookSignScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gts	net/minecraft/client/gui/screens/inventory/BookViewScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gtt	net/minecraft/client/gui/screens/inventory/BrewingStandScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gtu	net/minecraft/client/gui/screens/inventory/CartographyTableScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gtw	net/minecraft/client/gui/screens/inventory/ContainerScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gtx	net/minecraft/client/gui/screens/inventory/CrafterScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;Ldji;II)V	a	extractSlot
+c	gua	net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gub	net/minecraft/client/gui/screens/inventory/CyclingSlotBackground
+	m	(Ldhi;Lgir;FII)V	a	extractRenderState
+c	guc	net/minecraft/client/gui/screens/inventory/DispenserScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gud	net/minecraft/client/gui/screens/inventory/EffectsInInventory
+	m	(Lgir;II)V	a	extractRenderState
+	m	(Lgir;Lgio;Lyh;Lyh;IIZI)I	a	extractBackground
+c	guf	net/minecraft/client/gui/screens/inventory/EnchantmentScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	guh	net/minecraft/client/gui/screens/inventory/GrindstoneScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	guj	net/minecraft/client/gui/screens/inventory/HopperScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gul	net/minecraft/client/gui/screens/inventory/InventoryScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gum	net/minecraft/client/gui/screens/inventory/ItemCombinerScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gun	net/minecraft/client/gui/screens/inventory/JigsawBlockEditScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gup	net/minecraft/client/gui/screens/inventory/LoomScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gur	net/minecraft/client/gui/screens/inventory/MerchantScreen
+	m	(Lgir;IIF)V	d	extractContents
+c	guu	net/minecraft/client/gui/screens/inventory/PageButton
+	m	(Lgir;IIF)V	b	extractContents
+c	guv	net/minecraft/client/gui/screens/inventory/ShulkerBoxScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gux	net/minecraft/client/gui/screens/inventory/SmithingScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	guz	net/minecraft/client/gui/screens/inventory/StonecutterScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;II)V	c	extractTooltip
+c	gva	net/minecraft/client/gui/screens/inventory/StructureBlockEditScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gvb	net/minecraft/client/gui/screens/inventory/TestBlockEditScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gvc	net/minecraft/client/gui/screens/inventory/TestInstanceBlockEditScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gvf	net/minecraft/client/gui/screens/inventory/tooltip/ClientActivePlayersTooltip
+	m	(Lgio;IIIILgir;)V	a	extractImage
+c	gvg	net/minecraft/client/gui/screens/inventory/tooltip/ClientBundleTooltip
+	m	(IIILjava/util/List;ILgio;Lgir;)V	a	extractSlot
+	m	(Lgio;IIIILgir;)V	a	extractImage
+c	gvi	net/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent
+	m	(Lgio;IIIILgir;)V	a	extractImage
+c	gwf	net/minecraft/client/gui/screens/options/UnsupportedGraphicsWarningScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gwj	net/minecraft/client/gui/screens/options/controls/KeyBindsScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gwt	net/minecraft/client/gui/screens/recipebook/GhostSlots
+	m	(Lgir;Lgfj;IILdji;)V	a	extractTooltip
+	m	(Lgir;Lgfj;Z)V	a	extractRenderState
+c	gwu	net/minecraft/client/gui/screens/recipebook/OverlayRecipeComponent
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gwu$b	net/minecraft/client/gui/screens/recipebook/OverlayRecipeComponent$OverlayRecipeButton
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gwv	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IILdji;)V	a	extractTooltip
+c	gww	net/minecraft/client/gui/screens/recipebook/RecipeBookPage
+	m	(Lgir;II)V	a	extractTooltip
+	m	(Lgir;IIIIF)V	a	extractRenderState
+c	gwx	net/minecraft/client/gui/screens/recipebook/RecipeBookTabButton
+	m	(Lgir;IIF)V	b	extractContents
+c	gwy	net/minecraft/client/gui/screens/recipebook/RecipeButton
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gxh	net/minecraft/client/gui/screens/reporting/ChatSelectionScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gxk	net/minecraft/client/gui/screens/reporting/ReportReasonSelectionScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gxq	net/minecraft/client/gui/screens/social/SocialInteractionsScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+	m	(Lgir;IIF)V	b	extractBackground
+c	gxs	net/minecraft/client/gui/screens/telemetry/TelemetryEventWidget
+	m	(Lgir;IIF)V	c	extractContents
+c	gxx	net/minecraft/client/gui/screens/worldselection/CreateWorldScreen
+	m	(Lgir;)V	a	extractMenuBackground
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gxz$g	net/minecraft/client/gui/screens/worldselection/EditGameRulesScreen$RuleList
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	gya	net/minecraft/client/gui/screens/worldselection/EditWorldScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gyd	net/minecraft/client/gui/screens/worldselection/OptimizeWorldScreen
+	m	(Lgir;IIF)V	a	extractRenderState
+c	gyl	net/minecraft/client/gui/screens/worldselection/WorldSelectionList
+	m	(Lgir;IIF)V	a_	extractWidgetRenderState
+c	hio	net/minecraft/client/multiplayer/MultiPlayerGameMode
+	m	(IIILdhu;Lddm;)V	a	handleContainerInput
+c	hob	net/minecraft/client/renderer/GameRenderer
+	m	()Lger;	p	mainCamera
+c	hqa	net/minecraft/client/resources/model/geometry/BakedQuad
+c	hqh	net/minecraft/client/renderer/block/dispatch/BlockStateModel
+c	ikp	net/minecraft/client/renderer/state/level/CameraRenderState
+c	ikw	net/minecraft/client/renderer/state/level/WeatherRenderState
+c	isb	net/minecraft/realms/RealmsLabel
+	m	(Lgir;IIF)V	a	extractRenderState

@@ -1,0 +1,202 @@
+# 1.21.11 -> 26.x renames (#279). Each line gives a 1.21.11 class or member, by its Mojang name, the name it has
+# in 26.x, so the shared code compiles against 1.21.11 unchanged. Only pure renames belong here: same meaning,
+# same signature. Run scripts\gen-rename-layer.ps1 after editing to regenerate 1.21.11-to-26x.tiny.
+#
+#   class  <old class>  <new class>
+#   method <owner>  <name>[(descriptor)]  <new name>    without a descriptor, every overload is renamed
+#   field  <owner>  <name>  <new name>
+
+# Classes that moved package (inner classes follow their outer class).
+class  net.minecraft.client.GuiMessage  net.minecraft.client.multiplayer.chat.GuiMessage
+class  net.minecraft.client.GuiMessageTag  net.minecraft.client.multiplayer.chat.GuiMessageTag
+class  net.minecraft.client.gui.GuiGraphics  net.minecraft.client.gui.GuiGraphicsExtractor
+class  net.minecraft.client.gui.render.state.BlitRenderState  net.minecraft.client.renderer.state.gui.BlitRenderState
+class  net.minecraft.client.gui.render.state.ColoredRectangleRenderState  net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState
+class  net.minecraft.client.gui.render.state.GuiElementRenderState  net.minecraft.client.renderer.state.gui.GuiElementRenderState
+class  net.minecraft.client.gui.render.state.GuiItemRenderState  net.minecraft.client.renderer.state.gui.GuiItemRenderState
+class  net.minecraft.client.gui.render.state.GuiRenderState  net.minecraft.client.renderer.state.gui.GuiRenderState
+class  net.minecraft.client.gui.render.state.GuiTextRenderState  net.minecraft.client.renderer.state.gui.GuiTextRenderState
+class  net.minecraft.client.gui.render.state.TiledBlitRenderState  net.minecraft.client.renderer.state.gui.TiledBlitRenderState
+class  net.minecraft.client.renderer.block.model.BakedQuad  net.minecraft.client.resources.model.geometry.BakedQuad
+class  net.minecraft.client.renderer.block.model.BlockStateModel  net.minecraft.client.renderer.block.dispatch.BlockStateModel
+class  net.minecraft.client.renderer.state.CameraRenderState  net.minecraft.client.renderer.state.level.CameraRenderState
+class  net.minecraft.client.renderer.state.WeatherRenderState  net.minecraft.client.renderer.state.level.WeatherRenderState
+class  net.minecraft.world.inventory.ClickType  net.minecraft.world.inventory.ContainerInput
+class  net.minecraft.world.level.BlockAndTintGetter  net.minecraft.client.renderer.block.BlockAndTintGetter
+
+# GUI drawing: 26.x extracts render state instead of rendering, so render* methods that take GuiGraphics became extract*.
+method net.minecraft.client.gui.GuiGraphics  drawString  text
+method net.minecraft.client.gui.GuiGraphics  drawCenteredString  centeredText
+method net.minecraft.client.gui.GuiGraphics  renderItem  item
+method net.minecraft.client.gui.GuiGraphics  renderItemDecorations  itemDecorations
+method net.minecraft.client.gui.GuiGraphics  renderOutline  outline
+method net.minecraft.client.gui.render.state.GuiRenderState  submitItem  addItem
+method net.minecraft.client.gui.render.state.GuiRenderState  submitText  addText
+method net.minecraft.client.gui.render.state.GuiRenderState  submitGuiElement  addGuiElement
+method net.minecraft.client.gui.render.state.GuiRenderState  submitPicturesInPictureState  addPicturesInPictureState
+method net.minecraft.client.gui.render.state.GuiRenderState  submitBlitToCurrentLayer  addBlitToCurrentLayer
+method net.minecraft.client.gui.render.state.GuiRenderState  submitGlyphToCurrentLayer  addGlyphToCurrentLayer
+method net.minecraft.client.GuiMessageTag$Icon  draw  extractRenderState
+method net.minecraft.client.gui.components.AbstractWidget  renderWidget  extractWidgetRenderState
+method net.minecraft.client.gui.screens.Screen  renderWithTooltipAndSubtitles  extractRenderStateWithTooltipAndSubtitles
+method com.mojang.realmsclient.RealmsMainScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.RealmsWorldSlotButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method com.mojang.realmsclient.gui.screens.RealmsBrokenWorldScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.RealmsConfirmScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.RealmsDownloadLatestWorldScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method com.mojang.realmsclient.gui.screens.RealmsPendingInvitesScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.RealmsResetWorldScreen$FrameButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method com.mojang.realmsclient.gui.screens.RealmsSelectWorldTemplateScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.RealmsTermsScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.RealmsUploadScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.configuration.RealmsBackupScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.configuration.RealmsConfigureWorldScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method com.mojang.realmsclient.gui.screens.configuration.RealmsConfigureWorldScreen  renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;)V  extractMenuBackground
+method com.mojang.realmsclient.gui.screens.configuration.RealmsInviteScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.components.AbstractButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.AbstractTextAreaWidget  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;)V  extractBackground
+method net.minecraft.client.gui.components.AbstractTextAreaWidget  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.AbstractWidget  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.components.BossHealthOverlay  render(Lnet/minecraft/client/gui/GuiGraphics;)V  extractRenderState
+method net.minecraft.client.gui.components.Button$Plain  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.Checkbox  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.CommandSuggestions  render(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractRenderState
+method net.minecraft.client.gui.components.CommandSuggestions$SuggestionsList  render(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractRenderState
+method net.minecraft.client.gui.components.CycleButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.DebugScreenOverlay  render(Lnet/minecraft/client/gui/GuiGraphics;)V  extractRenderState
+method net.minecraft.client.gui.components.FittingMultiLineTextWidget  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;)V  extractBackground
+method net.minecraft.client.gui.components.FittingMultiLineTextWidget  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.ImageButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.ItemDisplayWidget  renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractTooltip
+method net.minecraft.client.gui.components.LockIconButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.MultiLineEditBox  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.PlainTextButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.PlayerTabOverlay  render(Lnet/minecraft/client/gui/GuiGraphics;ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)V  extractRenderState
+method net.minecraft.client.gui.components.PopupScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.components.Renderable  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.components.SplashRenderer  render(Lnet/minecraft/client/gui/GuiGraphics;ILnet/minecraft/client/gui/Font;F)V  extractRenderState
+method net.minecraft.client.gui.components.SpriteIconButton$CenteredIcon  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.SpriteIconButton$TextAndIcon  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.components.SubtitleOverlay  render(Lnet/minecraft/client/gui/GuiGraphics;)V  extractRenderState
+method net.minecraft.client.gui.components.spectator.SpectatorGui  renderSlot(Lnet/minecraft/client/gui/GuiGraphics;IIFFLnet/minecraft/client/gui/spectator/SpectatorMenuItem;)V  extractSlot
+method net.minecraft.client.gui.components.toasts.AdvancementToast  render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;J)V  extractRenderState
+method net.minecraft.client.gui.components.toasts.NowPlayingToast  render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;J)V  extractRenderState
+method net.minecraft.client.gui.components.toasts.RecipeToast  render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;J)V  extractRenderState
+method net.minecraft.client.gui.components.toasts.SystemToast  render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;J)V  extractRenderState
+method net.minecraft.client.gui.components.toasts.Toast  render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;J)V  extractRenderState
+method net.minecraft.client.gui.components.toasts.ToastManager  render(Lnet/minecraft/client/gui/GuiGraphics;)V  extractRenderState
+method net.minecraft.client.gui.components.toasts.ToastManager$ToastInstance  render(Lnet/minecraft/client/gui/GuiGraphics;I)V  extractRenderState
+method net.minecraft.client.gui.components.toasts.TutorialToast  render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;J)V  extractRenderState
+method net.minecraft.client.gui.components.toasts.TutorialToast$Icons  render(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractRenderState
+method net.minecraft.client.gui.screens.AccessibilityOnboardingScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.AlertScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.BackupConfirmScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.ChatScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.ChatScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.ConnectScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.DatapackLoadFailureScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.DeathScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.DeathScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.DeathScreen$TitleConfirmScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.DirectJoinServerScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.ErrorScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.ErrorScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.GenericMessageScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.GenericWaitingScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.LevelLoadingScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.LevelLoadingScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.LoadingOverlay  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.ManageServerScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.PauseScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.PauseScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.PresetFlatWorldScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.ProgressScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.Screen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.Screen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.Screen  renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;)V  extractMenuBackground
+method net.minecraft.client.gui.screens.Screen  renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;IIII)V  extractMenuBackground
+method net.minecraft.client.gui.screens.TitleScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.TitleScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.WinScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.WinScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.WinScreen  renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;IIII)V  extractMenuBackground
+method net.minecraft.client.gui.screens.achievement.StatsScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.achievement.StatsScreen  renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;)V  extractMenuBackground
+method net.minecraft.client.gui.screens.achievement.StatsScreen$ItemStatisticsList$HeaderEntry$StatSortButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.screens.achievement.StatsScreen$ItemStatisticsList$ItemRow$ItemRowWidget  renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractTooltip
+method net.minecraft.client.gui.screens.advancements.AdvancementTab  drawContents(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractContents
+method net.minecraft.client.gui.screens.advancements.AdvancementsScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen$GameModeSlot  drawSlot(Lnet/minecraft/client/gui/GuiGraphics;)V  extractSlot
+method net.minecraft.client.gui.screens.inventory.AbstractCommandBlockEditScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.AbstractContainerScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.AbstractContainerScreen  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.screens.inventory.AbstractContainerScreen  renderSlot(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;II)V  extractSlot
+method net.minecraft.client.gui.screens.inventory.AbstractContainerScreen  renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractTooltip
+method net.minecraft.client.gui.screens.inventory.AbstractMountInventoryScreen  drawSlot(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractSlot
+method net.minecraft.client.gui.screens.inventory.AbstractMountInventoryScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.BeaconScreen$BeaconScreenButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.screens.inventory.BookEditScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.BookEditScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.inventory.BookSignScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.BookSignScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.inventory.BookViewScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.BookViewScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.inventory.CrafterScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.CrafterScreen  renderSlot(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;II)V  extractSlot
+method net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.CyclingSlotBackground  render(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/client/gui/GuiGraphics;FII)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.EffectsInInventory  render(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.EffectsInInventory  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;IIZI)I  extractBackground
+method net.minecraft.client.gui.screens.inventory.EnchantmentScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.JigsawBlockEditScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.MerchantScreen  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.screens.inventory.PageButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.screens.inventory.SmithingScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.StonecutterScreen  renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractTooltip
+method net.minecraft.client.gui.screens.inventory.StructureBlockEditScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.TestBlockEditScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.TestInstanceBlockEditScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.inventory.tooltip.ClientActivePlayersTooltip  renderImage(Lnet/minecraft/client/gui/Font;IIIILnet/minecraft/client/gui/GuiGraphics;)V  extractImage
+method net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip  renderImage(Lnet/minecraft/client/gui/Font;IIIILnet/minecraft/client/gui/GuiGraphics;)V  extractImage
+method net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip  renderSlot(IIILjava/util/List;ILnet/minecraft/client/gui/Font;Lnet/minecraft/client/gui/GuiGraphics;)V  extractSlot
+method net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent  renderImage(Lnet/minecraft/client/gui/Font;IIIILnet/minecraft/client/gui/GuiGraphics;)V  extractImage
+method net.minecraft.client.gui.screens.options.UnsupportedGraphicsWarningScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.options.controls.KeyBindsScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.recipebook.GhostSlots  render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/Minecraft;Z)V  extractRenderState
+method net.minecraft.client.gui.screens.recipebook.GhostSlots  renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/Minecraft;IILnet/minecraft/world/inventory/Slot;)V  extractTooltip
+method net.minecraft.client.gui.screens.recipebook.OverlayRecipeComponent  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.recipebook.RecipeBookComponent  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.recipebook.RecipeBookComponent  renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/world/inventory/Slot;)V  extractTooltip
+method net.minecraft.client.gui.screens.recipebook.RecipeBookPage  render(Lnet/minecraft/client/gui/GuiGraphics;IIIIF)V  extractRenderState
+method net.minecraft.client.gui.screens.recipebook.RecipeBookPage  renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V  extractTooltip
+method net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.screens.reporting.ChatSelectionScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.reporting.ReportReasonSelectionScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.social.SocialInteractionsScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.social.SocialInteractionsScreen  renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractBackground
+method net.minecraft.client.gui.screens.telemetry.TelemetryEventWidget  renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractContents
+method net.minecraft.client.gui.screens.worldselection.CreateWorldScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.worldselection.CreateWorldScreen  renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;)V  extractMenuBackground
+method net.minecraft.client.gui.screens.worldselection.EditWorldScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+method net.minecraft.client.gui.screens.worldselection.OptimizeWorldScreen  render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V  extractRenderState
+
+# Inventory clicks.
+method net.minecraft.client.multiplayer.MultiPlayerGameMode  handleInventoryMouseClick  handleContainerInput
+
+# Rendering.
+method net.minecraft.client.renderer.GameRenderer  getMainCamera  mainCamera
+
+# Chat.
+method net.minecraft.client.gui.components.ChatComponent  addMessage(Lnet/minecraft/network/chat/Component;)V  addClientSystemMessage
+method net.minecraft.client.gui.components.ChatComponent  addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V  addPlayerMessage
+
+# Chunk positions.
+method net.minecraft.world.level.ChunkPos  toLong  pack
+method net.minecraft.world.level.ChunkPos  asLong  pack

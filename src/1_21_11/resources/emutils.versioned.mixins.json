@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "net.emutils.client.versioned.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"CameraRenderStateMixin",
+		"FirstPersonHeldItemMixin",
+		"FogRendererMixin",
+		"HotbarDropMixin",
+		"MouseCursorMixin",
+		"UnderwaterOverlayMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
