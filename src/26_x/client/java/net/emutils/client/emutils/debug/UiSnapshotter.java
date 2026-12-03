@@ -2438,6 +2438,7 @@ public final class UiSnapshotter {
 					InventorySearch.setQueryForSnapshot("");
 					searchChest = client.player.blockPosition().offset(2, 0, 0);
 					String chest = searchChest.getX() + " " + searchChest.getY() + " " + searchChest.getZ();
+					clearAbove(client, searchChest);
 					command(client, "clear @s");
 					command(client, "setblock " + chest + " minecraft:chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:5},{Slot:1b,id:\"minecraft:stone\",count:64},{Slot:2b,id:\"minecraft:oak_log\",count:12},{Slot:3b,id:\"minecraft:iron_ingot\",count:9}]}");
 					command(client, "give @s minecraft:shulker_box[minecraft:container=[{slot:0,item:{id:\"minecraft:diamond\",count:3}}]]");
@@ -2537,6 +2538,7 @@ public final class UiSnapshotter {
 					config.setSortSpeed(InventorySortSpeed.NORMAL);
 					sortChest = client.player.blockPosition().offset(2, 0, 0);
 					String chest = sortChest.getX() + " " + sortChest.getY() + " " + sortChest.getZ();
+					clearAbove(client, sortChest);
 					command(client, "setblock " + chest + " minecraft:chest{Items:[{Slot:0b,id:\"minecraft:stone\",count:8},{Slot:1b,id:\"minecraft:apple\",count:3},{Slot:2b,id:\"minecraft:diamond\",count:2}]}");
 				}
 				if (stepTicks == 15) {
@@ -4832,10 +4834,13 @@ public final class UiSnapshotter {
 		for (GuiEventListener child : screen.children()) {
 			if (SettingsIconButton.is(child)) {
 				emutils = (AbstractWidget) child;
-			} else if (child instanceof SpriteIconButton icon) {
-				others.add(icon);
-			} else if (child instanceof AbstractWidget widget && widget.getX() < 20 && widget.getY() < 20) {
-				cornerButton = true;
+			} else if (child instanceof AbstractWidget widget) {
+				// The row is every widget at the icon's height, not only icons: 1.21.11's pause menu has no
+				// icon row, so there the icon starts the Options button's row.
+				others.add(widget);
+				if (!(widget instanceof SpriteIconButton) && widget.getX() < 20 && widget.getY() < 20) {
+					cornerButton = true;
+				}
 			}
 		}
 		AbstractWidget icon = emutils;
@@ -5727,6 +5732,12 @@ public final class UiSnapshotter {
 		if (client.getConnection() != null) {
 			client.getConnection().handleSystemChat(new net.minecraft.network.protocol.game.ClientboundSystemChatPacket(Component.literal(text), false));
 		}
+	}
+
+	/** A chest with something solid above it won't open, and the terrain differs between Minecraft versions. */
+	private static void clearAbove(Minecraft client, BlockPos pos) {
+		BlockPos above = pos.above();
+		command(client, "setblock " + above.getX() + " " + above.getY() + " " + above.getZ() + " minecraft:air");
 	}
 
 	private static void press(Screen screen, int key, int modifiers) {
