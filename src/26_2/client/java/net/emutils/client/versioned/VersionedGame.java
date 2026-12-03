@@ -1,6 +1,7 @@
 package net.emutils.client.versioned;
 
 import java.util.Optional;
+import net.emutils.client.versioned.mixin.MinecraftPickAccessor;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
@@ -42,5 +43,10 @@ public final class VersionedGame {
 	/** The field of view the camera renders with this frame, in degrees. */
 	public static float cameraFov(Minecraft client) {
 		return client.gameRenderer.mainCamera().getFov();
+	}
+
+	/** Reruns the crosshair pick, as Free Camera does from the player. */
+	public static void pick(Minecraft client, float partialTick) {
+		((MinecraftPickAccessor) client).emutils$pick(partialTick);
 	}
 }

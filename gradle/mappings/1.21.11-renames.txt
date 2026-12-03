@@ -247,3 +247,11 @@ method net.minecraft.client.gui.components.PlayerFaceRenderer  draw  extractRend
 
 # Snapshot tooling: 26.x renamed resizeDisplay.
 method net.minecraft.client.Minecraft  resizeDisplay  resizeGui
+
+# Mixin targets: same methods under their 26.x names.
+method net.minecraft.client.Minecraft  pickBlock  pickBlockOrEntity
+method net.minecraft.client.gui.render.state.GuiRenderState$Node  submitItem  addItem
+method net.minecraft.client.gui.render.state.GuiRenderState$Node  submitText  addText
+method net.minecraft.client.gui.render.state.GuiRenderState$Node  submitPicturesInPictureState  addPicturesInPictureState
+method net.minecraft.client.gui.render.state.GuiRenderState$Node  submitGuiElement  addGuiElement
+method net.minecraft.client.gui.render.state.GuiRenderState$Node  submitGlyph  addGlyph

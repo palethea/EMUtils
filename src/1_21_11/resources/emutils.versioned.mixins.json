@@ -8,19 +8,24 @@
 		"ClientLevelClockMixin",
 		"ConnectionOnlineModeMixin",
 		"ContainerContentsCopiesMixin",
+		"FireOverlayAccessor",
+		"FireOverlayMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
 		"FreeCameraCullingMixin",
 		"GameRendererFovAccessor",
 		"GameRendererTargetsMixin",
 		"HotbarDropMixin",
+		"HudHiddenWhileZoomingMixin",
 		"HudScreensMixin",
 		"LightTextureMixin",
 		"LocalPlayerMessagesMixin",
 		"MinecraftClientMixin",
 		"MouseCursorMixin",
 		"TitleScreenMixin",
-		"UnderwaterOverlayMixin"
+		"UnderwaterOverlayMixin",
+		"WeatherTickMixin",
+		"ZoomFovMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

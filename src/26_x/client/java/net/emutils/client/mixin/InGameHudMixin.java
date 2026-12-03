@@ -1,6 +1,5 @@
 package net.emutils.client.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Optional;
 import net.emutils.client.EMUtilsClient;
@@ -97,35 +96,5 @@ public abstract class InGameHudMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("RETURN"))
 	private void emutils$endVanillaHudDimForLayoutEditor(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
 		HudLayoutEditorContext.endVanillaHudDim();
-	}
-
-	@ModifyExpressionValue(
-		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-		at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Hud;isHidden:Z", ordinal = 0)
-	)
-	private boolean emutils$hideHudWhileZoomingRenderState(boolean hidden) {
-		return EMUtilsClient.zoom() == null
-			? hidden
-			: EMUtilsClient.zoom().shouldHideHudWhileZooming(hidden);
-	}
-
-	@ModifyExpressionValue(
-		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-		at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Hud;isHidden:Z", ordinal = 1)
-	)
-	private boolean emutils$hideHudWhileZoomingFirstGate(boolean hidden) {
-		return EMUtilsClient.zoom() == null
-			? hidden
-			: EMUtilsClient.zoom().shouldHideHudWhileZooming(hidden);
-	}
-
-	@ModifyExpressionValue(
-		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-		at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Hud;isHidden:Z", ordinal = 2)
-	)
-	private boolean emutils$hideHudWhileZoomingSecondGate(boolean hidden) {
-		return EMUtilsClient.zoom() == null
-			? hidden
-			: EMUtilsClient.zoom().shouldHideHudWhileZooming(hidden);
 	}
 }

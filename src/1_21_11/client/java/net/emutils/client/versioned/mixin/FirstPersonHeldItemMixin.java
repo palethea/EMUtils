@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.Mixin;
 /** Low Shield and Low Totem (#193): moves the hand that holds a raised shield, or a totem, down. Minecraft 26.2's first-person renderer. */
 @Mixin(ItemInHandRenderer.class)
 public abstract class FirstPersonHeldItemMixin {
-	@WrapMethod(method = "submitArmWithItem")
+	@WrapMethod(method = "renderArmWithItem")
 	private void emutils$lowerShield(
 		AbstractClientPlayer player,
 		float frameInterp,

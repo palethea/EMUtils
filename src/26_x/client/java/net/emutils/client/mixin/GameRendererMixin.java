@@ -2,6 +2,7 @@ package net.emutils.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedMixinTargets;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,7 +24,7 @@ public abstract class GameRendererMixin {
 	// Free Camera hides the hand through emutils$hideHandsDuringFreeCamera above.
 	@ModifyExpressionValue(
 		method = "renderItemInHand",
-		at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/gui/GuiRenderState;isHudHidden:Z")
+		at = @At(value = "FIELD", target = VersionedMixinTargets.HAND_HIDDEN_FIELD)
 	)
 	private boolean emutils$hideHandWhileZooming(boolean hidden) {
 		return EMUtilsClient.zoom() == null

@@ -42,4 +42,9 @@ public final class VersionedGame {
 	public static float cameraFov(Minecraft client) {
 		return ((GameRendererFovAccessor) client.gameRenderer).emutils$getFov(client.gameRenderer.mainCamera(), client.getDeltaTracker().getGameTimeDeltaPartialTick(true), true);
 	}
+
+	/** Reruns the crosshair pick, as Free Camera does from the player. On 1.21.11 the game renderer picks. */
+	public static void pick(Minecraft client, float partialTick) {
+		client.gameRenderer.pick(partialTick);
+	}
 }

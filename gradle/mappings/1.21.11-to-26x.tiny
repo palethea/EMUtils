@@ -53,6 +53,7 @@ c	gfd$a	net/minecraft/client/multiplayer/chat/GuiMessageTag$Icon
 	m	(Lgir;II)V	a	extractRenderState
 c	gfj	net/minecraft/client/Minecraft
 	m	()V	a	resizeGui
+	m	()V	bB	pickBlockOrEntity
 c	gfn$i	net/minecraft/client/OptionInstance$OptionInstanceSliderButton
 	m	(Lgir;IIF)V	a_	extractWidgetRenderState
 c	giq	net/minecraft/client/gui/Hud
@@ -227,6 +228,11 @@ c	gqg	net/minecraft/client/renderer/state/gui/GuiRenderState
 	m	(Lgqs;)V	a	addPicturesInPictureState
 	m	(Lgqe;)V	b	addGlyphToCurrentLayer
 c	gqg$a	net/minecraft/client/renderer/state/gui/GuiRenderState$Node
+	m	(Lgqe;)V	a	addGuiElement
+	m	(Lgqf;)V	a	addItem
+	m	(Lgqh;)V	a	addText
+	m	(Lgqs;)V	a	addPicturesInPictureState
+	m	(Lgqe;)V	b	addGlyph
 c	gqg$b	net/minecraft/client/renderer/state/gui/GuiRenderState$TraverseRange
 c	gqh	net/minecraft/client/renderer/state/gui/GuiTextRenderState
 c	gqj	net/minecraft/client/renderer/state/gui/TiledBlitRenderState

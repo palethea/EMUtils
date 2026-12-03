@@ -5,14 +5,20 @@
 	"client": [
 		"CameraRenderStateMixin",
 		"ChatAddMessageMixin",
+		"FireOverlayAccessor",
+		"FireOverlayMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
 		"HotbarDropMixin",
+		"HudHiddenWhileZoomingMixin",
 		"LightmapRenderStateExtractorMixin",
 		"MinecraftClientMixin",
+		"MinecraftPickAccessor",
 		"MouseCursorMixin",
 		"TitleScreenMixin",
-		"UnderwaterOverlayMixin"
+		"UnderwaterOverlayMixin",
+		"WeatherTickMixin",
+		"ZoomFovMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

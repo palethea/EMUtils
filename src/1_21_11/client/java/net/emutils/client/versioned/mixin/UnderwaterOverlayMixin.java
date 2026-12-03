@@ -3,36 +3,32 @@ package net.emutils.client.versioned.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.emutils.client.EMUtilsClient;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Clear Underwater: skips the first-person underwater overlay. */
+/** Clear Underwater: skips the underwater screen overlay. */
 @Mixin(ScreenEffectRenderer.class)
 public abstract class UnderwaterOverlayMixin {
 	@Shadow
-	private static void submitWater(Minecraft client, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+	private static void renderWater(Minecraft client, PoseStack poseStack, MultiBufferSource bufferSource) {
 	}
 
 	@Redirect(
-		method = "submit",
+		method = "renderScreenEffect",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"
+			target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"
 		)
 	)
-	private static void emutils$skipUnderwaterOverlay(
-		Minecraft client,
-		PoseStack poseStack,
-		SubmitNodeCollector submitNodeCollector
-	) {
+	private static void emutils$skipUnderwaterOverlay(Minecraft client, PoseStack poseStack, MultiBufferSource bufferSource) {
 		if (EMUtilsClient.config().tweakClearUnderwater()) {
 			return;
 		}
 
-		submitWater(client, poseStack, submitNodeCollector);
+		renderWater(client, poseStack, bufferSource);
 	}
 }
