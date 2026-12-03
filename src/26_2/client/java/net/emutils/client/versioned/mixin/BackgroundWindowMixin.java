@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Automated test launches open their window in the background, without taking focus from what the user is
- * doing. 26.3+ does this through SDL's hint in build.gradle; on GLFW the window stays hidden.
+ * doing. On GLFW the window stays hidden (26.3+ creates its SDL window hidden instead).
  */
 @Mixin(Window.class)
 public abstract class BackgroundWindowMixin {
