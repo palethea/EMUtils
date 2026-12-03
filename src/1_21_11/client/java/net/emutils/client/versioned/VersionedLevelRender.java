@@ -8,13 +8,18 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /**
  * Fabric's 1.21.11 world render events, as {@link LevelDraw}. Every supported version provides this class with the
  * same method signatures.
  */
 public final class VersionedLevelRender {
+	private static final ThreadLocal<Quaternionf> QUATERNION = ThreadLocal.withInitial(Quaternionf::new);
+
 	private VersionedLevelRender() {
 	}
 
@@ -32,6 +37,12 @@ public final class VersionedLevelRender {
 	 */
 	public static void afterTranslucentTerrain(Consumer<LevelDraw> listener) {
 		WorldRenderEvents.END_MAIN.register(context -> listener.accept(new Immediate(context)));
+	}
+
+	/** The camera's view rotation, the matrix that turns camera-relative positions into view space, into {@code dest}. */
+	public static Matrix4f viewRotation(CameraRenderState camera, Matrix4f dest) {
+		// 26.x keeps this matrix in the camera state; 1.21.11 builds it the same way in GameRenderer.
+		return dest.rotation(QUATERNION.get().set(camera.orientation).conjugate());
 	}
 
 	private record Queued(WorldRenderContext context) implements LevelDraw {

@@ -3,6 +3,7 @@ package net.emutils.client.mixin;
 import java.util.List;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.chat.ChatDisplayFormatter;
+import net.emutils.client.emutils.chat.ChatAddMessageHooks;
 import net.emutils.client.emutils.chat.ChatHudAccess;
 import net.emutils.client.emutils.chat.ChatMentionAlerts;
 import net.emutils.client.emutils.chat.ChatMentionDetector;
@@ -13,11 +14,11 @@ import net.emutils.client.emutils.chat.EMUtilsChatMessages;
 import net.emutils.client.emutils.chat.SmartChatFilter;
 import net.emutils.client.emutils.config.EMUtilsConfig;
 import net.emutils.client.emutils.waypoint.WaypointChatAccess;
+import net.emutils.client.versioned.VersionedChat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.Component;
@@ -35,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatComponent.class)
-public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess {
+public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess, ChatAddMessageHooks {
 	@Unique
 	private final SmartChatFilter emutils$smartChatFilter = new SmartChatFilter();
  
@@ -97,30 +98,31 @@ public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess 
 		throw new AssertionError();
 	}
  
-	@Inject(
-		method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
-		at = @At("HEAD"),
-		cancellable = true
-	)
+	@Override
+	public void emutils$beforeAddMessage(Component message, @Nullable MessageSignature signatureData, @Nullable GuiMessageTag indicator, CallbackInfo ci) {
+		emutils$handleMentionAlerts(message, signatureData, indicator, ci);
+		emutils$processChatFeatures(message, signatureData, indicator, ci);
+	}
+
+	@Override
+	public void emutils$afterAddMessage(Component message, @Nullable MessageSignature signatureData, @Nullable GuiMessageTag indicator, CallbackInfo ci) {
+		emutils$trackVanillaChatMessage(message, signatureData, indicator, ci);
+	}
+
+	@Unique
 	private void emutils$handleMentionAlerts(
 		Component message,
 		@Nullable MessageSignature signatureData,
-		@Nullable GuiMessageSource source,
 		@Nullable GuiMessageTag indicator,
 		CallbackInfo ci
 	) {
 		ChatMentionAlerts.handle(minecraft, message);
 	}
  
-	@Inject(
-		method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
-		at = @At("HEAD"),
-		cancellable = true
-	)
+	@Unique
 	private void emutils$processChatFeatures(
 		Component message,
 		@Nullable MessageSignature signatureData,
-		@Nullable GuiMessageSource source,
 		@Nullable GuiMessageTag indicator,
 		CallbackInfo ci
 	) {
@@ -176,14 +178,10 @@ public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess 
 		}
 	}
  
-	@Inject(
-		method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
-		at = @At("TAIL")
-	)
+	@Unique
 	private void emutils$trackVanillaChatMessage(
 		Component message,
 		@Nullable MessageSignature signatureData,
-		@Nullable GuiMessageSource source,
 		@Nullable GuiMessageTag indicator,
 		CallbackInfo ci
 	) {
@@ -266,7 +264,7 @@ public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess 
 				continue;
 			}
  
-			GuiMessage updatedLine = new GuiMessage(line.addedTime(), displayMessage, line.signature(), line.source(), line.tag());
+			GuiMessage updatedLine = VersionedChat.withContent(line, displayMessage);
 			allMessages.set(index, updatedLine);
 			emutils$messageTracker.replaceLine(line, updatedLine);
 			changed = true;
@@ -370,7 +368,7 @@ public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess 
 			return;
 		}
  
-		GuiMessage updatedLine = new GuiMessage(line.addedTime(), displayMessage, line.signature(), line.source(), line.tag());
+		GuiMessage updatedLine = VersionedChat.withContent(line, displayMessage);
 		allMessages.set(index, updatedLine);
 		emutils$messageTracker.replaceLine(line, updatedLine);
 		emutils$invokeRefresh();
@@ -381,7 +379,7 @@ public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess 
 		@Nullable MessageSignature signatureData,
 		@Nullable GuiMessageTag indicator
 	) {
-		GuiMessage line = new GuiMessage(net.emutils.client.emutils.compat.MinecraftClientCompat.guiTicks(minecraft), message, signatureData, GuiMessageSource.SYSTEM_CLIENT, indicator);
+		GuiMessage line = VersionedChat.clientMessage(net.emutils.client.emutils.compat.MinecraftClientCompat.guiTicks(minecraft), message, signatureData, indicator);
 		emutils$invokeLogChatMessage(line);
 		emutils$invokeAddVisibleMessage(line);
 		emutils$invokeStoreMessage(line);

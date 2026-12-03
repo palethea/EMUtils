@@ -1,6 +1,5 @@
 package net.emutils.client.emutils.map;
 
-import net.minecraft.client.color.block.BlockTintSource;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -25,7 +24,7 @@ public final class MapBlockLook {
 	private final Kind kind;
 	private final Layer top;
 	private final @Nullable Layer side;
-	private final @Nullable BlockTintSource tint;
+	private final @Nullable MapTint tint;
 	private final boolean solid;
 	private final Part part;
 
@@ -36,11 +35,11 @@ public final class MapBlockLook {
 		CANOPY
 	}
 
-	MapBlockLook(Kind kind, Layer top, @Nullable Layer side, @Nullable BlockTintSource tint, boolean solid) {
+	MapBlockLook(Kind kind, Layer top, @Nullable Layer side, @Nullable MapTint tint, boolean solid) {
 		this(kind, top, side, tint, solid, Part.BLOCK);
 	}
 
-	MapBlockLook(Kind kind, Layer top, @Nullable Layer side, @Nullable BlockTintSource tint, boolean solid, Part part) {
+	MapBlockLook(Kind kind, Layer top, @Nullable Layer side, @Nullable MapTint tint, boolean solid, Part part) {
 		this.kind = kind;
 		this.top = top;
 		this.side = side;
@@ -67,7 +66,7 @@ public final class MapBlockLook {
 	}
 
 	/** Where the tinted pixels get their color from (grass, foliage, water), or null when nothing is tinted. */
-	public @Nullable BlockTintSource tint() {
+	public @Nullable MapTint tint() {
 		return tint;
 	}
 

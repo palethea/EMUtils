@@ -1,4 +1,4 @@
-package net.emutils.client.mixin;
+package net.emutils.client.versioned.mixin;
 
 import net.emutils.client.emutils.gui.settings.SettingsIconButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

@@ -1,10 +1,8 @@
 package net.emutils.client.emutils.map;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.client.color.block.BlockTintSource;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.emutils.client.versioned.VersionedBlockModels;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -494,7 +492,7 @@ final class MapTileBaker {
 	 * Block tint sources ask it for colors as if it were the level, so every block, modded ones too, gets
 	 * its own tint.
 	 */
-	private static final class Tints implements BlockAndTintGetter {
+	private static final class Tints extends VersionedBlockModels.TintLevel {
 		private final MapWorld world;
 		private final Grid grid;
 		private final Int2ObjectOpenHashMap<Biome> biomes = new Int2ObjectOpenHashMap<>();
@@ -508,7 +506,7 @@ final class MapTileBaker {
 
 		/** The tint of a block at a grid column, or white when it has none. */
 		int color(MapBlockLook look, int stateId, int g) {
-			BlockTintSource source = look.tint();
+			MapTint source = look.tint();
 			if (source == null) {
 				return 0xFFFFFFFF;
 			}
@@ -566,11 +564,6 @@ final class MapTileBaker {
 				biomes.put(id, biome);
 			}
 			return biome;
-		}
-
-		@Override
-		public CardinalLighting cardinalLighting() {
-			return CardinalLighting.DEFAULT;
 		}
 
 		@Override

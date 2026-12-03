@@ -19,6 +19,7 @@ class  net.minecraft.client.gui.render.state.GuiTextRenderState  net.minecraft.c
 class  net.minecraft.client.gui.render.state.TiledBlitRenderState  net.minecraft.client.renderer.state.gui.TiledBlitRenderState
 class  net.minecraft.client.renderer.block.model.BakedQuad  net.minecraft.client.resources.model.geometry.BakedQuad
 class  net.minecraft.client.renderer.block.model.BlockStateModel  net.minecraft.client.renderer.block.dispatch.BlockStateModel
+class  net.minecraft.client.renderer.block.model.BlockModelPart  net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
 class  net.minecraft.client.renderer.state.CameraRenderState  net.minecraft.client.renderer.state.level.CameraRenderState
 class  net.minecraft.client.renderer.state.WeatherRenderState  net.minecraft.client.renderer.state.level.WeatherRenderState
 class  net.minecraft.world.inventory.ClickType  net.minecraft.world.inventory.ContainerInput
@@ -239,3 +240,7 @@ method net.minecraft.world.level.ChunkPos  asLong  pack
 
 # Level rendering state.
 class  net.minecraft.client.renderer.state.LevelRenderState  net.minecraft.client.renderer.state.level.LevelRenderState
+
+# Player faces.
+class  net.minecraft.client.gui.components.PlayerFaceRenderer  net.minecraft.client.gui.components.PlayerFaceExtractor
+method net.minecraft.client.gui.components.PlayerFaceRenderer  draw  extractRenderState

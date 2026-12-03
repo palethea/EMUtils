@@ -75,7 +75,6 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.emutils.client.emutils.tweaks.ShulkerTooltipComponent;
 import net.emutils.client.emutils.tweaks.ShulkerTooltipData;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -256,7 +255,7 @@ public class EMUtilsClient implements ClientModInitializer {
 		// Custom Tab List (#170): replaces the vanilla player list element while turned on.
 		HudLayoutRegistry.register(MOD_ID, new TabListHudElement());
 		// Hide Effects (#176): the vanilla effect icons in the top-right corner are skipped while hidden.
-		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, effects -> (context, tickCounter) -> {
+		HudElementRegistry.replaceElement(VersionedFabric.MOB_EFFECTS_HUD, effects -> (context, tickCounter) -> {
 			EMUtilsConfig config = config();
 			if (config == null || !config.hideHudEffects()) {
 				VersionedFabric.drawHudElement(effects, context, tickCounter);

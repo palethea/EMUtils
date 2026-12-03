@@ -45,8 +45,9 @@ c	gdj	com/mojang/realmsclient/gui/screens/configuration/RealmsInviteScreen
 c	gdn	com/mojang/realmsclient/gui/screens/configuration/RealmsSlotOptionsScreen
 	m	(Lgir;IIF)V	a	extractRenderState
 c	gfc	net/minecraft/client/multiplayer/chat/GuiMessage
+c	gfc$a	net/minecraft/client/multiplayer/chat/GuiMessage$Line
 c	gfd	net/minecraft/client/multiplayer/chat/GuiMessageTag
-c	gfd$a	net/minecraft/client/GuiMessageTag$Icon
+c	gfd$a	net/minecraft/client/multiplayer/chat/GuiMessageTag$Icon
 	m	(Lgir;II)V	a	extractRenderState
 c	gfn$i	net/minecraft/client/OptionInstance$OptionInstanceSliderButton
 	m	(Lgir;IIF)V	a_	extractWidgetRenderState
@@ -83,6 +84,10 @@ c	giq	net/minecraft/client/gui/Hud
 	m	(Lgir;Lgez;)V	m	extractHotbarAndDecorations
 	m	(Lgir;Lgez;)V	n	extractItemHotbar
 	m	(Lgir;Lgez;)V	o	extractDemoOverlay
+c	giq$a	net/minecraft/client/gui/Hud$1DisplayEntry
+c	giq$b	net/minecraft/client/gui/Hud$ContextualInfo
+c	giq$c	net/minecraft/client/gui/Hud$HeartType
+c	giq$d	net/minecraft/client/gui/Hud$RenderFunction
 c	gir	net/minecraft/client/gui/GuiGraphicsExtractor
 	m	(Lchl;Ldlt;III)V	a	item
 	m	(Lchl;Ldwo;Ldlt;III)V	a	item
@@ -100,6 +105,9 @@ c	gir	net/minecraft/client/gui/GuiGraphicsExtractor
 	m	(Lgio;Lbfr;III)V	b	text
 	m	(Lgio;Ljava/lang/String;III)V	b	text
 	m	(Lgio;Lyh;III)V	b	text
+c	gir$a	net/minecraft/client/gui/GuiGraphicsExtractor$HoveredTextEffects
+c	gir$b	net/minecraft/client/gui/GuiGraphicsExtractor$RenderingTextCollector
+c	gir$c	net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
 c	giu	net/minecraft/client/gui/components/AbstractButton
 	m	(Lgir;IIF)V	a_	extractWidgetRenderState
 	m	(Lgir;IIF)V	b	extractContents
@@ -157,6 +165,10 @@ c	gjx	net/minecraft/client/gui/components/MultiLineEditBox
 	m	(Lgir;IIF)V	c	extractContents
 c	gkd	net/minecraft/client/gui/components/PlainTextButton
 	m	(Lgir;IIF)V	b	extractContents
+c	gke	net/minecraft/client/gui/components/PlayerFaceExtractor
+	m	(Lgir;Lamo;IIIZZI)V	a	extractRenderState
+	m	(Lgir;Lddq;III)V	a	extractRenderState
+	m	(Lgir;Lddq;IIII)V	a	extractRenderState
 c	gkf	net/minecraft/client/gui/components/PlayerSkinWidget
 	m	(Lgir;IIF)V	a_	extractWidgetRenderState
 c	gkg	net/minecraft/client/gui/components/PlayerTabOverlay
@@ -210,6 +222,8 @@ c	gqg	net/minecraft/client/renderer/state/gui/GuiRenderState
 	m	(Lgqh;)V	a	addText
 	m	(Lgqs;)V	a	addPicturesInPictureState
 	m	(Lgqe;)V	b	addGlyphToCurrentLayer
+c	gqg$a	net/minecraft/client/renderer/state/gui/GuiRenderState$Node
+c	gqg$b	net/minecraft/client/renderer/state/gui/GuiRenderState$TraverseRange
 c	gqh	net/minecraft/client/renderer/state/gui/GuiTextRenderState
 c	gqj	net/minecraft/client/renderer/state/gui/TiledBlitRenderState
 c	gqu	net/minecraft/client/gui/screens/AccessibilityOnboardingScreen
@@ -423,7 +437,13 @@ c	hio	net/minecraft/client/multiplayer/MultiPlayerGameMode
 c	hob	net/minecraft/client/renderer/GameRenderer
 	m	()Lger;	p	mainCamera
 c	hqa	net/minecraft/client/resources/model/geometry/BakedQuad
+c	hqg	net/minecraft/client/renderer/block/dispatch/BlockStateModelPart
+c	hqg$a	net/minecraft/client/renderer/block/dispatch/BlockStateModelPart$Unbaked
 c	hqh	net/minecraft/client/renderer/block/dispatch/BlockStateModel
+c	hqh$a	net/minecraft/client/renderer/block/dispatch/BlockStateModel$SimpleCachedUnbakedRoot
+c	hqh$a$1	net/minecraft/client/renderer/block/dispatch/BlockStateModel$SimpleCachedUnbakedRoot$1
+c	hqh$b	net/minecraft/client/renderer/block/dispatch/BlockStateModel$Unbaked
+c	hqh$c	net/minecraft/client/renderer/block/dispatch/BlockStateModel$UnbakedRoot
 c	ikp	net/minecraft/client/renderer/state/level/CameraRenderState
 c	ikq	net/minecraft/client/renderer/state/level/LevelRenderState
 c	ikw	net/minecraft/client/renderer/state/level/WeatherRenderState

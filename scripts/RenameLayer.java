@@ -142,6 +142,21 @@ public class RenameLayer {
 			System.exit(1);
 		}
 
+		// Nested classes move with their outer class unless the list renames them itself.
+		Map<String, String> outerRenames = new TreeMap<>();
+		classRenames.forEach((official, named) -> outerRenames.put(officialToNamed.get(official), named));
+		for (Map.Entry<String, String> entry : officialToNamed.entrySet()) {
+			String named = entry.getValue();
+			int nest = named.indexOf('$');
+			if (nest < 0 || classRenames.containsKey(entry.getKey())) {
+				continue;
+			}
+			String newOuter = outerRenames.get(named.substring(0, nest));
+			if (newOuter != null) {
+				classRenames.put(entry.getKey(), newOuter + named.substring(nest));
+			}
+		}
+
 		Set<String> classes = new TreeSet<>();
 		classes.addAll(classRenames.keySet());
 		classes.addAll(methodRenames.keySet());

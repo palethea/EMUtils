@@ -13,11 +13,14 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ServerboundPlayChannelEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -32,6 +35,9 @@ import org.jspecify.annotations.Nullable;
  * method signatures.
  */
 public final class VersionedFabric {
+	/** The vanilla HUD element for the status effect icons in the top-right corner. */
+	public static final Identifier MOB_EFFECTS_HUD = VanillaHudElements.MOB_EFFECTS;
+
 	private VersionedFabric() {
 	}
 
@@ -73,5 +79,10 @@ public final class VersionedFabric {
 	/** Runs when the server says which channels it takes packets on. */
 	public static void onServerboundChannelsRegistered(Consumer<List<Identifier>> listener) {
 		ServerboundPlayChannelEvents.REGISTER.register((handler, sender, client, channels) -> listener.accept(channels));
+	}
+
+	/** The screen's widgets, which a widget can be added to after the screen is initialized. */
+	public static List<AbstractWidget> screenWidgets(Screen screen) {
+		return Screens.getWidgets(screen);
 	}
 }

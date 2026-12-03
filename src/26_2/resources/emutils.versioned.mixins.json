@@ -4,11 +4,15 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"CameraRenderStateMixin",
+		"ChatAddMessageMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
 		"HotbarDropMixin",
+		"LightmapRenderStateExtractorMixin",
+		"MinecraftClientMixin",
 		"MouseCursorMixin",
 		"RenderPipelinesAccessor",
+		"TitleScreenMixin",
 		"UnderwaterOverlayMixin"
 	],
 	"injectors": {

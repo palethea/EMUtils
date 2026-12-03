@@ -42,10 +42,8 @@
 		"KeyboardInputFreeCameraMixin",
 		"LevelExtractorFreeCameraMixin",
 		"LightningBoltRendererMixin",
-		"LightmapRenderStateExtractorMixin",
 		"LivingEntityRendererMixin",
 		"LoadingOverlayAccessor",
-		"MinecraftClientMixin",
 		"MinecraftAntiDurabilityBreakMixin",
 		"MinecraftFastPlaceMixin",
 		"MinecraftFreeCameraInputMixin",
@@ -65,7 +63,6 @@
 		"ScreenshotRecorderMixin",
 		"SodiumWorldRendererMixin",
 		"SpriteContentsAccessor",
-		"TitleScreenMixin",
 		"WeatherRenderingMixin"
 	],
 	"injectors": {

@@ -2,7 +2,7 @@ package net.emutils.client.emutils.hud;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
+import net.emutils.client.versioned.VersionedGame;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -13,7 +13,6 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
-import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,9 +41,9 @@ record ScoreboardData(Component title, List<Line> lines) {
 		Objective objective = null;
 		PlayerTeam team = scoreboard.getPlayersTeam(client.player.getScoreboardName());
 		if (team != null) {
-			Optional<TeamColor> color = team.getColor();
-			if (color.isPresent()) {
-				objective = scoreboard.getDisplayObjective(color.get().displaySlot());
+			DisplaySlot slot = VersionedGame.teamSidebar(team);
+			if (slot != null) {
+				objective = scoreboard.getDisplayObjective(slot);
 			}
 		}
 		if (objective == null) {
