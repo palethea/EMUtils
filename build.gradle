@@ -21,7 +21,11 @@ def mcTargets = [
 		sodiumVersion: "mc1.21.11-0.8.14-fabric",
 		minescriptVersion: "5.0-fabric-1.21.11",
 		irisVersion: "1.10.8+1.21.11-fabric",
-		modMenuVersion: "17.0.1"
+		modMenuVersion: "17.0.1",
+		// The second compatibility combination (#285), by Modrinth version ID: AppleSkin, JEI (with MezzConfig),
+		// ImmediatelyFast, Sodium Extra, Not Enough Animations and Mouse Tweaks.
+		popularMods: ["appleskin:59ti1rvg", "jei:EyMfb3aZ", "mezzconfig:5WczyXxZ", "immediatelyfast:4EwhsTu7",
+			"sodium-extra:efIKaD8Q", "not-enough-animations:qr1Bu9qK", "mouse-tweaks:i1duwnJl"]
 	],
 	"26.2": [
 		minecraftVersion: "26.2",
@@ -32,7 +36,11 @@ def mcTargets = [
 		sodiumVersion: "mc26.2-0.9.2-fabric",
 		minescriptVersion: "5.0-fabric-26.2",
 		irisVersion: "1.11.4+26.2-fabric",
-		modMenuVersion: "20.0.3"
+		modMenuVersion: "20.0.3",
+		// JEI and MezzConfig need a newer Fabric API than this target's; the popular runs use this one.
+		popularFabricApiVersion: "0.161.0+26.2",
+		popularMods: ["appleskin:uo5bAN1Y", "jei:j62WSkzi", "mezzconfig:635tQHQK", "immediatelyfast:pMWERcSu",
+			"sodium-extra:GJjGKm2A", "not-enough-animations:PtkLygDD", "mouse-tweaks:jOiTBIaB"]
 	],
 	"26.3": [
 		minecraftVersion: "26.3",
@@ -42,7 +50,9 @@ def mcTargets = [
 		sodiumVersion: "mc26.3-0.9.2-fabric",
 		minescriptVersion: "5.0-fabric-26.3",
 		irisVersion: "1.11.7+26.3-fabric",
-		modMenuVersion: "21.0.0"
+		modMenuVersion: "21.0.0",
+		popularMods: ["appleskin:PHjDtQay", "jei:s5IfQyC6", "mezzconfig:26GXFp06", "immediatelyfast:3MP9UR23",
+			"sodium-extra:fs5l9Q1U", "not-enough-animations:bznXVEiI", "mouse-tweaks:LeMuMhLv"]
 	]
 ]
 // The shader pack the compatibility tests turn on (#246), from Modrinth. Only downloaded into the test runs.
@@ -68,19 +78,21 @@ if (mcFamily == "26.x" && !file("${versionPath}/resources/emutils.versioned.mixi
 def showcase = mcFamily == "26.x" && findProperty("emutilsShowcase")?.toString()?.toBoolean()
 def uiSnapshot = mcFamily == "26.x" && (findProperty("emutilsUiSnapshot")?.toString()?.toBoolean() || showcase)
 // Compatibility test runs (#246): -PemutilsCompat=sodium,iris,modmenu puts those mods in the run, at the versions
-// pinned above, and "none" is the baseline without them. Each combination has its own run folder, so its options
-// and screenshots stay apart and can be compared with the baseline's.
+// pinned above, and "none" is the baseline without them. "popular" (#285) is Sodium plus the popularMods above.
+// Each combination has its own run folder, so its options and screenshots stay apart and can be compared with
+// the baseline's.
 def compatProperty = mcFamily == "26.x" ? findProperty("emutilsCompat")?.toString() : null
-def compatMods = compatProperty == null ? [] : compatProperty.split(",")*.trim().findAll { it && it != "none" }.unique().sort()
-compatMods.each { mod ->
-	if (!(mod in ["sodium", "iris", "modmenu"])) {
-		throw new GradleException("Unknown emutilsCompat mod '${mod}'. Use sodium, iris, modmenu, or none.")
+def compatNames = compatProperty == null ? [] : compatProperty.split(",")*.trim().findAll { it && it != "none" }.unique().sort()
+compatNames.each { mod ->
+	if (!(mod in ["sodium", "iris", "modmenu", "popular"])) {
+		throw new GradleException("Unknown emutilsCompat mod '${mod}'. Use sodium, iris, modmenu, popular, or none.")
 	}
 }
+def compatMods = (compatNames + ("popular" in compatNames ? ["sodium"] : [])).unique().sort()
 if ("iris" in compatMods && !("sodium" in compatMods)) {
 	throw new GradleException("Iris needs Sodium: use -PemutilsCompat=sodium,iris")
 }
-def compatName = compatProperty == null ? null : (compatMods ? compatMods.join("-") : "baseline")
+def compatName = compatProperty == null ? null : (compatNames ? compatNames.join("-") : "baseline")
 // Carry-over test runs (#267): -PemutilsCarryOver=0.14.0 starts the smoke launch with that release's settings,
 // keybinds and data files from src/test/carry-over/<version>, and checks that this build keeps all of them.
 def carryOverVersion = mcFamily == "26.x" ? findProperty("emutilsCarryOver")?.toString() : null
@@ -106,9 +118,10 @@ def mcFamilies = [
 		versionSourcePath: "${versionPath}/client/java",
 		versionResourcePath: "${versionPath}/resources",
 		minecraftVersion: selected26.minecraftVersion,
-		fabricApiVersion: selected26.fabricApiVersion,
-		// The loader the dev runs use; Minescript 5.0 needs 0.19.5 in the test runs. Players only need minLoaderVersion.
-		loaderVersion: "0.19.5",
+		fabricApiVersion: "popular" in compatMods && selected26.popularFabricApiVersion ? selected26.popularFabricApiVersion : selected26.fabricApiVersion,
+		// The loader the dev runs use; Minescript 5.0 needs 0.19.5 in the test runs, and Sodium Extra 0.20.1 in the
+		// popular compatibility runs (#285). Players only need minLoaderVersion.
+		loaderVersion: "popular" in compatMods ? "0.20.1" : "0.19.5",
 		minLoaderVersion: "0.19.3",
 		javaVersion: selected26.javaVersion ?: 25,
 		mappingNamespace: selected26.obfuscated ? "intermediary" : "mojang",
@@ -226,6 +239,12 @@ configurations {
 		canBeConsumed = false
 		transitive = false
 	}
+	// The popular mods of the compatibility test runs (#285), copied into the run's mods folder, where Fabric Loader
+	// also loads the libraries they bundle and remaps them for the dev runtime.
+	compatRunMods {
+		canBeConsumed = false
+		transitive = false
+	}
 	// The showcase run's mods (#272), copied into its mods folder: Minescript's bundled libraries only load from there.
 	showcaseMods {
 		canBeConsumed = false
@@ -272,6 +291,9 @@ dependencies {
 				}
 			}
 			compatShaders compatShaderPack
+		}
+		if ("popular" in compatMods) {
+			selected26.popularMods.each { compatRunMods "maven.modrinth:${it}" }
 		}
 		if (showcase) {
 			// The Fabric build by its version ID: the version number is shared with the other loaders' builds.
@@ -359,12 +381,26 @@ def prepareCarryOver = tasks.register("prepareCarryOver") {
 	}
 }
 
+def prepareCompatMods = tasks.register("prepareCompatMods", Sync) {
+	from configurations.compatRunMods
+	into(smokeRunDir == null ? "build/compat-mods" : "${smokeRunDir}/mods")
+}
+
 def prepareShowcaseMods = tasks.register("prepareShowcaseMods", Sync) {
 	from configurations.showcaseMods
 	into(smokeRunDir == null ? "build/showcase-mods" : "${smokeRunDir}/mods")
 }
 
 tasks.matching { it.name == "runClient" }.configureEach {
+	if (smokeRunDir != null) {
+		// Test launches are muted, new run folders included: master volume 0 in the run's options.txt.
+		doFirst {
+			def options = file("${smokeRunDir}/options.txt")
+			options.parentFile.mkdirs()
+			def lines = options.isFile() ? options.readLines().findAll { !it.startsWith("soundCategory_master:") } : []
+			options.text = (lines + "soundCategory_master:0.0").join(System.lineSeparator()) + System.lineSeparator()
+		}
+	}
 	if (showcase) {
 		dependsOn prepareShowcaseMods
 	}
@@ -377,6 +413,9 @@ tasks.matching { it.name == "runClient" }.configureEach {
 	}
 	if ("iris" in compatMods) {
 		dependsOn prepareCompatShaders
+	}
+	if ("popular" in compatMods) {
+		dependsOn prepareCompatMods
 	}
 	if (compatName != null) {
 		// Tells the snapshots which combination they run in, for the compatibility scenes (#246).

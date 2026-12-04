@@ -216,7 +216,7 @@ Take over the player list you hold Tab for, so you can restyle it and place, res
 
 ### Food HUD
 
-Show food and saturation information on the vanilla hunger bar.
+Show food and saturation information on the vanilla hunger bar. With AppleSkin installed, the Food HUD leaves the hunger bar and food tooltips to AppleSkin, which draws the same things, and its card says so.
 
 - Saturation Overlay: show saturation on the hunger bar.
 - Held Food Preview: preview the food value of the held item.

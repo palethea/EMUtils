@@ -77,10 +77,22 @@ public final class FoodHudHelper {
 		return ItemStack.EMPTY;
 	}
 
+	/**
+	 * Whether the Food HUD draws: it's on, and AppleSkin isn't installed. AppleSkin draws the same overlays on the
+	 * food bar and the same food values in tooltips, so with both, everything would be drawn twice; the Food HUD
+	 * leaves them to AppleSkin, and its card says so (#285).
+	 */
+	public static boolean active(@Nullable EMUtilsConfig config) {
+		return config != null && config.foodHud() && !APPLE_SKIN;
+	}
+
+	/** AppleSkin is installed; the Food HUD steps aside for it. */
+	public static final boolean APPLE_SKIN = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("appleskin");
+
 	@Nullable
 	public static FoodTooltipData tooltipData(ItemStack stack, @Nullable Player player) {
 		EMUtilsConfig config = EMUtilsClient.config();
-		if (config == null || !config.foodHud() || !config.foodHudTooltips()) {
+		if (!active(config) || !config.foodHudTooltips()) {
 			return null;
 		}
 		if (!config.foodHudTooltipAlways() && !shiftDown()) {

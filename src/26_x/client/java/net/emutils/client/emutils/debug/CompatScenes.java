@@ -13,6 +13,7 @@ import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.compat.IrisCompat;
 import net.emutils.client.emutils.compat.MinecraftClientCompat;
 import net.emutils.client.emutils.config.EMUtilsConfig;
+import net.emutils.client.emutils.food.FoodHudHelper;
 import net.emutils.client.emutils.gui.hub.HubFeature;
 import net.emutils.client.emutils.gui.hub.HubFeatureCatalog;
 import net.emutils.client.emutils.gui.settings.SettingsScreen;
@@ -28,14 +29,24 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.tutorial.TutorialSteps;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The visual compatibility scenes (#246), UI snapshot steps 1000 and up, run with Sodium, Iris and Mod Menu
- * ({@code -PemutilsCompat}) and without them, for the baseline. Launching isn't enough: what breaks with those
+ * The visual compatibility scenes (#246), UI snapshot steps 1000 and up, run with Sodium, Iris and Mod Menu, or
+ * with the popular mods of #285 ({@code -PemutilsCompat}), and without them, for the baseline. Launching isn't enough: what breaks with those
  * mods is usually how EMUtils draws, so each scene shows one feature off, on, and off again on a fixed stage
  * high above the world, and compares the frames. The two frames with it off say how much the picture changes
  * by itself (clouds, shader animation); the feature has to change clearly more than that. Each run writes the
@@ -74,12 +85,19 @@ final class CompatScenes {
 		// sky alone can't make this pass, as it could for No Fog (#279: 1.21.11 cleared only the sky's fog with Sodium).
 		new Scene("clear-underwater", "noon", (client, on) -> EMUtilsClient.config().setTweakClearUnderwater(on), 20),
 		new Scene("minimap", "noon", (client, on) -> EMUtilsClient.config().setMinimap(on), 40),
-		new Scene("hud-overlay", "noon", (client, on) -> EMUtilsClient.config().setHudOverlay(on), 20)
+		new Scene("hud-overlay", "noon", (client, on) -> EMUtilsClient.config().setHudOverlay(on), 20),
+		// The food bar, where AppleSkin draws its own overlays (#285). In survival, so the bar shows.
+		new Scene("food-hud", "noon", (client, on) -> EMUtilsClient.config().setFoodHud(on), 20),
+		// A shield in the off hand and a totem in the main hand, which Not Enough Animations also moves (#285).
+		new Scene("held-items", "noon", CompatScenes::heldItems, 20),
+		// A chest, with JEI's item list beside it (#285).
+		new Scene("sort-buttons", "noon", (client, on) -> EMUtilsClient.config().setSortButtonsEnabled(on), 20)
 	);
 
 	private static final int SCENES_START = 1;
 	private static final int MENUS = SCENES_START + SCENES.size();
-	private static final int SHADERS_ON = MENUS + 1;
+	private static final int HOVER_TRANSFER = MENUS + 1;
+	private static final int SHADERS_ON = HOVER_TRANSFER + 1;
 	private static final int SHADER_SCENES_START = SHADERS_ON + 1;
 	private static final int WRAP_UP = SHADER_SCENES_START + SCENES.size();
 
@@ -113,6 +131,9 @@ final class CompatScenes {
 		}
 		if (index == MENUS) {
 			return menus(client, stepTicks);
+		}
+		if (index == HOVER_TRANSFER) {
+			return hoverTransfer(client, stepTicks);
 		}
 		if (index == SHADERS_ON) {
 			return turnShadersOn(client, stepTicks);
@@ -166,6 +187,15 @@ final class CompatScenes {
 			config.setTweakFullbright(false);
 			config.setTweakNoFog(false);
 			config.setTweakClearUnderwater(false);
+			config.setFoodHud(false);
+			config.setFoodHudSaturationOverlay(true);
+			config.setFoodHudExhaustionUnderlay(true);
+			config.setTweakLowShield(false);
+			config.setLowShieldAmount(60);
+			config.setTweakSmallTotem(false);
+			config.setSmallTotemSize(50);
+			config.setInventoryToolsEnabled(true);
+			config.setSortButtonsEnabled(false);
 			config.resetBeaconRadiusDefaults();
 			// A dense grid of thick lines, so the cage covers enough of the frame to compare.
 			config.setBeaconRadiusGridSpacing(4);
@@ -180,6 +210,7 @@ final class CompatScenes {
 			// Iris keeps shaders on between launches; the first round of scenes is without them.
 			setShaders(false);
 			command(client, "difficulty peaceful");
+			command(client, "gamemode creative");
 			// Building the beacon would pop this advancement's toast into the frames.
 			command(client, "advancement grant @s only minecraft:nether/create_beacon");
 			command(client, "gamerule advance_time false");
@@ -235,6 +266,12 @@ final class CompatScenes {
 			command(client, "time set " + scene.time());
 			place(client, scene.id());
 			java.util.Arrays.fill(frames, null);
+		} else if (stepTicks == 10 && scene.id().equals("sort-buttons")) {
+			openChest(client);
+		} else if (stepTicks == 10 && scene.id().equals("food-hud")) {
+			// Full, with all of it saturated: the bar doesn't shake, and peaceful doesn't refill it.
+			client.player.getFoodData().setFoodLevel(20);
+			client.player.getFoodData().setSaturation(20.0F);
 		} else if (stepTicks == settle) {
 			grab(client, 0, scene, "off");
 		} else if (stepTicks == on) {
@@ -281,6 +318,16 @@ final class CompatScenes {
 
 	/** Where on the platform each scene looks from. */
 	private static void place(Minecraft client, String scene) {
+		// The food bar is small at the scenes' GUI scale; at 4 the saturation outlines change enough to compare.
+		int guiScale = scene.equals("food-hud") ? 4 : 2;
+		if (client.options.guiScale().get() != guiScale) {
+			client.options.guiScale().set(guiScale);
+			client.resizeGui();
+		}
+		command(client, "gamemode " + (scene.equals("food-hud") ? "survival" : "creative"));
+		command(client, "item replace entity @s weapon.mainhand with " + (scene.equals("held-items") ? "minecraft:totem_of_undying" : "minecraft:air"));
+		command(client, "item replace entity @s weapon.offhand with " + (scene.equals("held-items") ? "minecraft:shield" : "minecraft:air"));
+		command(client, "setblock " + at(2, 1, 0) + " " + (scene.equals("sort-buttons") ? CHEST : "minecraft:air"));
 		// A pool on the platform for the underwater scene, gone again for the others (flowing water included).
 		command(client, "fill " + at(-28, 1, -28) + " " + at(28, 10, 28) + " minecraft:air replace minecraft:water");
 		if (scene.equals("clear-underwater")) {
@@ -305,6 +352,69 @@ final class CompatScenes {
 			default -> at(0, 1, 0) + " 90 10";
 		};
 		command(client, "tp @s " + where);
+	}
+
+	/** A chest with a few stacks to sort, next to where the scenes stand. */
+	private static final String CHEST = "minecraft:chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:5},"
+		+ "{Slot:4b,id:\"minecraft:cobblestone\",count:32},{Slot:13b,id:\"minecraft:diamond\",count:7}]}";
+
+	private static void openChest(Minecraft client) {
+		BlockPos chest = stage.offset(2, 1, 0);
+		client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(chest), Direction.UP, chest, false));
+	}
+
+	private static void heldItems(Minecraft client, boolean on) {
+		EMUtilsClient.config().setTweakLowShield(on);
+		EMUtilsClient.config().setTweakSmallTotem(on);
+	}
+
+	/**
+	 * Hover Transfer in a chest (#284, #285): in one Shift drag, diamonds go from the chest to the inventory, back,
+	 * and out again. With JEI and Mouse Tweaks, which also handle clicks and drags in container screens.
+	 */
+	private static Outcome hoverTransfer(Minecraft client, int stepTicks) {
+		if (stepTicks == 1) {
+			client.gui.setScreen(null);
+			EMUtilsClient.config().setHoverTransferEnabled(true);
+			command(client, "clear @s");
+			command(client, "setblock " + at(2, 1, 0) + " minecraft:chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:5}]}");
+		} else if (stepTicks == 15) {
+			openChest(client);
+		} else if (stepTicks == 30 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+			UiSnapshotter.hoverDrag(screen, screen.getMenu().getSlot(0), true);
+		} else if (stepTicks == 40) {
+			ContainerScreen screen = MinecraftClientCompat.screen(client) instanceof ContainerScreen open ? open : null;
+			check(screen != null, "the Hover Transfer chest opens (" + screenName(client) + ")");
+			Slot moved = null;
+			if (screen != null) {
+				for (Slot slot : screen.getMenu().slots) {
+					if (slot.container == client.player.getInventory() && slot.getItem().is(Items.DIAMOND)) {
+						moved = slot;
+					}
+				}
+			}
+			check(moved != null && !screen.getMenu().getSlot(0).hasItem(), "Hover Transfer moves the chest's diamonds to the inventory");
+			if (moved != null) {
+				UiSnapshotter.hoverDrag(screen, moved, false);
+			}
+		} else if (stepTicks == 50 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+			check(screen.getMenu().getSlot(0).getItem().is(Items.DIAMOND), "Hover Transfer moves them back to the chest in the same drag");
+			UiSnapshotter.hoverDrag(screen, screen.getMenu().getSlot(0), false);
+		} else if (stepTicks == 60 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+			check(!screen.getMenu().getSlot(0).hasItem(), "Hover Transfer moves them out again in the same drag");
+			ScreenMouse.release(screen, new MouseButtonEvent(0, 0, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1)));
+		} else if (stepTicks >= 65) {
+			client.gui.setScreen(null);
+			command(client, "setblock " + at(2, 1, 0) + " minecraft:air");
+			command(client, "clear @s");
+			return Outcome.NEXT;
+		}
+		return Outcome.WAIT;
+	}
+
+	private static String screenName(Minecraft client) {
+		Screen screen = MinecraftClientCompat.screen(client);
+		return screen == null ? "no screen" : screen.getClass().getSimpleName();
 	}
 
 	private static void showWaypoint(Minecraft client, boolean on) {
@@ -337,6 +447,10 @@ final class CompatScenes {
 	}
 
 	private static void compare(Minecraft client, Scene scene) {
+		if (scene.id().equals("food-hud") && FoodHudHelper.APPLE_SKIN) {
+			appleSkinNote(client, scene);
+			return;
+		}
 		int[] off = frames[0];
 		int[] on = frames[1];
 		int[] offAgain = frames[2];
@@ -357,6 +471,26 @@ final class CompatScenes {
 		if (noise > 0) {
 			writeMask(client, name(scene) + "-changed-by-itself", offAgain, noiseMask);
 		}
+	}
+
+	/**
+	 * With AppleSkin, the Food HUD leaves the food bar to it (#285): turning it on changes nothing, and its card
+	 * says AppleSkin draws the food values. Not in the results, as there's nothing to compare with the baseline.
+	 */
+	private static void appleSkinNote(Minecraft client, Scene scene) {
+		int signal = Math.min(changed(frames[0], frames[1], null), changed(frames[2], frames[1], null));
+		check(signal == 0, name(scene) + ": with AppleSkin, the Food HUD draws nothing on the food bar (" + signal + " pixels changed)");
+		HubFeature foodHud = HubFeatureCatalog.all().stream().filter(feature -> feature.id().equals("food_hud")).findFirst().orElse(null);
+		check(foodHud != null && "AppleSkin".equals(foodHud.handledByOtherMod())
+				&& foodHud.descriptionKey().equals(EMUtilsTexts.HUB_FEATURE_FOOD_HUD_APPLESKIN_DESC),
+			"with AppleSkin, the Food HUD's card says AppleSkin draws the food values");
+		EMUtilsConfig config = EMUtilsClient.config();
+		config.setFoodHud(true);
+		config.setFoodHudTooltips(true);
+		config.setFoodHudTooltipAlways(true);
+		check(FoodHudHelper.tooltipData(new net.minecraft.world.item.ItemStack(Items.BREAD), client.player) == null,
+			"with AppleSkin, the Food HUD adds no food values to tooltips");
+		config.setFoodHud(false);
 	}
 
 	/** How many pixels differ between two frames; {@code mask}, when given, marks which. */
@@ -497,6 +631,10 @@ final class CompatScenes {
 			scene.toggle().accept(client, false);
 		}
 		EMUtilsClient.config().resetBeaconRadiusDefaults();
+		EMUtilsClient.config().setSortButtonsEnabled(true);
+		client.gui.setScreen(null);
+		command(client, "clear @s");
+		command(client, "setblock " + at(2, 1, 0) + " minecraft:air");
 		if (waypoint != null) {
 			EMUtilsClient.waypoint().clear(client, waypoint.id());
 		}

@@ -101,6 +101,9 @@ public final class HubFeature {
 	private List<String> keyNames = List.of();
 	private @Nullable String missingMod;
 	private @Nullable String shaderDescriptionKey;
+	private @Nullable String otherModName;
+	private @Nullable String otherModDescriptionKey;
+	private boolean otherModInstalled;
 	private boolean unfair;
 	private boolean mapArea;
 
@@ -146,9 +149,28 @@ public final class HubFeature {
 		return titleKey;
 	}
 
-	/** The description, or the shader pack one while a shader pack is on, when the feature has one. */
+	/**
+	 * The description; the other mod's one when another mod does this feature's job (see {@code handledBy}), or the
+	 * shader pack one while a shader pack is on, when the feature has one.
+	 */
 	public String descriptionKey() {
+		if (handledByOtherMod() != null) {
+			return otherModDescriptionKey;
+		}
 		return underShaderPack() ? shaderDescriptionKey : descriptionKey;
+	}
+
+	/** The name of the installed mod that does this feature's job instead, so it steps aside (#285), or null. */
+	public @Nullable String handledByOtherMod() {
+		return otherModInstalled ? otherModName : null;
+	}
+
+	/** Another mod, when installed, does this feature's job, and the feature steps aside; its card says so. */
+	public HubFeature handledBy(String modId, String modName, String descriptionKey) {
+		otherModName = modName;
+		otherModDescriptionKey = descriptionKey;
+		otherModInstalled = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(modId);
+		return this;
 	}
 
 	/**

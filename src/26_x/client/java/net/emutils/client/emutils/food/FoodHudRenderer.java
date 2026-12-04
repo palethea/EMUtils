@@ -28,7 +28,7 @@ public final class FoodHudRenderer {
 
 	public static void tick(Minecraft client) {
 		EMUtilsConfig config = EMUtilsClient.config();
-		if (config == null || !config.foodHud()) {
+		if (!FoodHudHelper.active(config)) {
 			resetFlash();
 			return;
 		}
@@ -44,7 +44,7 @@ public final class FoodHudRenderer {
 
 	public static void renderExhaustion(GuiGraphicsExtractor context, Player player, int top, int right) {
 		EMUtilsConfig config = EMUtilsClient.config();
-		if (config == null || !config.foodHud() || !config.foodHudExhaustionUnderlay()) {
+		if (!FoodHudHelper.active(config) || !config.foodHudExhaustionUnderlay()) {
 			return;
 		}
 
@@ -72,7 +72,7 @@ public final class FoodHudRenderer {
 
 	public static void renderOverlays(GuiGraphicsExtractor context, Player player, int top, int right, int ticks) {
 		EMUtilsConfig config = EMUtilsClient.config();
-		if (config == null || !config.foodHud()) {
+		if (!FoodHudHelper.active(config)) {
 			return;
 		}
 

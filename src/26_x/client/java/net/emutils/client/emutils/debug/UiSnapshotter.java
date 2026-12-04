@@ -4752,7 +4752,7 @@ public final class UiSnapshotter {
 				if (stepTicks == 60 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
 					check(!screen.getMenu().getSlot(0).hasItem(), "hovering the chest slot again in the same drag moves them out again (#284)");
 					MouseButtonInfo left = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1);
-					screen.mouseReleased(new MouseButtonEvent(0, 0, left));
+					ScreenMouse.release(screen, new MouseButtonEvent(0, 0, left));
 				}
 				if (stepTicks == 65) {
 					client.gui.setScreen(null);
@@ -6298,15 +6298,15 @@ public final class UiSnapshotter {
 	}
 
 	/** Hover Transfer: Shift + left press on {@code slot} when {@code press}, else a Shift + left drag onto it. */
-	private static void hoverDrag(AbstractContainerScreen<?> screen, net.minecraft.world.inventory.Slot slot, boolean press) {
+	static void hoverDrag(AbstractContainerScreen<?> screen, net.minecraft.world.inventory.Slot slot, boolean press) {
 		HandledScreenAccessor panel = (HandledScreenAccessor) screen;
 		MouseButtonInfo shiftLeft = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1);
 		double x = panel.emutils$getLeftPos() + slot.x + 8;
 		double y = panel.emutils$getTopPos() + slot.y + 8;
 		if (press) {
-			screen.mouseClicked(new MouseButtonEvent(x, y, shiftLeft), false);
+			ScreenMouse.click(screen, new MouseButtonEvent(x, y, shiftLeft));
 		} else {
-			screen.mouseDragged(new MouseButtonEvent(x, y, shiftLeft), 1.0D, 1.0D);
+			ScreenMouse.drag(screen, new MouseButtonEvent(x, y, shiftLeft), 1.0D, 1.0D);
 		}
 	}
 

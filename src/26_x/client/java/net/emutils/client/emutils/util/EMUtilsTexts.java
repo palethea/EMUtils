@@ -331,6 +331,10 @@ public final class EMUtilsTexts {
         "emutils.hub.feature.free_camera.desc";
     public static final String HUB_FEATURE_NO_FOG_DESC =
         "emutils.hub.feature.no_fog.desc";
+    public static final String HUB_FEATURE_FOOD_HUD_APPLESKIN_DESC =
+        "emutils.hub.feature.food_hud.appleskin_desc";
+    public static final String UI_HANDLED_BY =
+        "emutils.ui.handled_by";
     public static final String HUB_FEATURE_NO_FOG_SHADERS_DESC =
         "emutils.hub.feature.no_fog.shaders_desc";
     public static final String HUB_FEATURE_CLEAR_UNDERWATER_DESC =

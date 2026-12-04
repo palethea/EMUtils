@@ -1,6 +1,6 @@
 param(
     [string[]] $Versions,
-    [string[]] $Combos = @('none', 'sodium', 'sodium,iris,modmenu'),
+    [string[]] $Combos = @('none', 'sodium', 'sodium,iris,modmenu', 'popular'),
     [int] $TimeoutSeconds = 600,
     # How far a feature's changed pixels may be from the baseline's, as a factor either way.
     [double] $Tolerance = 2.0
@@ -8,7 +8,9 @@ param(
 
 # Visual compatibility tests (#246): runs the compatibility scenes (UI snapshot steps 1000 and up) without
 # other mods, for the baseline, and with Sodium, Iris (a second round with its test shader pack on) and Mod
-# Menu. Each run checks that every feature visibly changes the picture; this script then checks that it
+# Menu, and with the popular mods of #285 ('popular': Sodium, Sodium Extra, AppleSkin, JEI, ImmediatelyFast, Not
+# Enough Animations and Mouse Tweaks, which hook the food bar, container screens, HUD drawing, fog and held items
+# too). Each run checks that every feature visibly changes the picture; this script then checks that it
 # changes about as much as in the baseline, so a feature drawn only partly, or far too much, fails too.
 # The frames, with pictures of what changed, are in run\26x-compat\<version>\<mods>\screenshots\compat.
 
