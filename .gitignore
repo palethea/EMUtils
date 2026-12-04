@@ -38,3 +38,6 @@ assets/screenshots/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Build, test and release scripts: a clone of the private EMUtils-scripts repo (#292)
+/scripts/
