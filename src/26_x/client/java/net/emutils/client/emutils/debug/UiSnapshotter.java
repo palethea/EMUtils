@@ -56,6 +56,7 @@ import net.emutils.client.emutils.map.RadarGroup;
 import net.emutils.client.emutils.map.MinimapRenderer;
 import net.emutils.client.emutils.map.MinimapShape;
 import net.emutils.client.emutils.map.MinimapZoom;
+import net.emutils.client.emutils.gui.ui.UiContextMenu;
 import net.emutils.client.emutils.map.WorldMapScreen;
 import net.emutils.client.emutils.map.MapServerRules;
 import net.emutils.client.emutils.hud.ArmorStatusRenderer;
@@ -247,6 +248,10 @@ public final class UiSnapshotter {
 	/** Where the player stood when the quick wins section began; its test blocks are placed around it. */
 	private static BlockPos quickWinsOrigin = BlockPos.ZERO;
 	private static BlockPos sortChest = BlockPos.ZERO;
+	private static @Nullable String manyWorldsFirst;
+	private static final List<String> manyWorldsMade = new ArrayList<>();
+	private static int manyWorldsBefore;
+	private static int manyWorldsWait;
 	private static int armorStatusSounds;
 	private static int scoreboardWidth;
 	private static Vec3 freeCameraStart = Vec3.ZERO;
@@ -4508,6 +4513,156 @@ public final class UiSnapshotter {
 					MapServerRules.reset();
 					check(MapServerRules.radarAllowed() && MapManager.cavesAllowed(), "leaving the server clears every code");
 					config.setMinimap(false);
+					next();
+				}
+			}
+			// A long world menu (#281): with many worlds the world chip's menu stays on screen and scrolls, opens
+			// scrolled to the world shown, and the mouse wheel over it scrolls it instead of closing it.
+			case 423 -> {
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 3);
+					EMUtilsConfig config = EMUtilsClient.config();
+					config.setMinimap(true);
+					config.setWorldMap(true);
+				}
+				// Worlds can only be made once the map has taken the chunks around you for one.
+				if (stepTicks == 2 && MapManager.worldIdForSnapshot() == null) {
+					stepTicks = 1;
+					if (++manyWorldsWait > 400) {
+						check(false, "the map picked a world for the long world menu within 20 seconds");
+						next();
+					}
+					return;
+				}
+				if (stepTicks == 3) {
+					manyWorldsFirst = MapManager.worldIdForSnapshot();
+					manyWorldsBefore = MapManager.worldCountForSnapshot();
+					manyWorldsMade.clear();
+					for (int i = 0; i < 30; i++) {
+						MapManager.useWorldForSnapshot(null);
+						manyWorldsMade.add(MapManager.worldIdForSnapshot());
+					}
+					check(MapManager.worldCountForSnapshot() == manyWorldsBefore + 30, "30 more worlds were made for the long world menu (" + MapManager.worldCountForSnapshot() + ")");
+					WorldMapScreen.open(client, null);
+				}
+				if (stepTicks == 30 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					map.openChipMenuForSnapshot(true);
+				}
+				if (stepTicks == 40 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					UiContextMenu menu = map.menuForSnapshot();
+					if (menu == null) {
+						check(false, "the world menu opened");
+					} else {
+						int[] bounds = menu.boundsForSnapshot();
+						int screenHeight = client.getWindow().getGuiScaledHeight();
+						check(bounds[1] >= 0 && bounds[1] + bounds[3] <= screenHeight,
+							"the long world menu stays on screen (" + bounds[1] + " to " + (bounds[1] + bounds[3]) + " of " + screenHeight + ")");
+						check(menu.maxScrollForSnapshot() > 0, "the long world menu scrolls (" + menu.maxScrollForSnapshot() + " px)");
+						// The world shown is the newest, at the bottom of the worlds, so the menu opens scrolled down to it.
+						check(menu.scrollOffsetForSnapshot() > 0, "the long world menu opens scrolled to the world shown (" + menu.scrollOffsetForSnapshot() + " px)");
+					}
+				}
+				captureAfter(client, 45, "world map, long world menu opens at the world shown");
+			}
+			case 424 -> {
+				// It opens at the bottom, at the world shown; the wheel goes up to the first world and back down.
+				for (int[] at : new int[][] {{1, 1}, {25, -1}}) {
+					if (stepTicks == at[0] && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map && map.menuForSnapshot() != null) {
+						UiContextMenu menu = map.menuForSnapshot();
+						int[] bounds = menu.boundsForSnapshot();
+						for (int i = 0; i < 40; i++) {
+							map.mouseScrolled(bounds[0] + bounds[2] / 2.0, bounds[1] + bounds[3] / 2.0, 0.0, at[1]);
+						}
+						check(map.menuForSnapshot() == menu, "the mouse wheel over the long world menu keeps it open");
+					}
+				}
+				if (stepTicks == 20 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					UiContextMenu menu = map.menuForSnapshot();
+					check(menu != null && menu.scrollOffsetForSnapshot() == 0,
+						"the mouse wheel scrolls the long world menu up to its first world (" + (menu == null ? "closed" : menu.scrollOffsetForSnapshot() + " px") + ")");
+					grab(client, "world map, long world menu scrolled to its first worlds");
+				}
+				if (stepTicks == 45 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					UiContextMenu menu = map.menuForSnapshot();
+					check(menu != null && menu.scrollOffsetForSnapshot() == menu.maxScrollForSnapshot(),
+						"the mouse wheel scrolls the long world menu back down to its end, with its actions (" + (menu == null ? "closed" : menu.scrollOffsetForSnapshot() + " of " + menu.maxScrollForSnapshot()) + ")");
+				}
+				captureAfter(client, 50, "world map, long world menu scrolled back to its actions");
+			}
+			case 425 -> {
+				if (stepTicks == 1 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					map.onClose();
+				}
+				if (stepTicks == 25) {
+					MapManager.useWorldForSnapshot(manyWorldsFirst == null ? null : MapManager.worldNameForSnapshot(manyWorldsFirst));
+					for (String id : manyWorldsMade) {
+						String name = MapManager.worldNameForSnapshot(id);
+						if (name != null) {
+							MapManager.deleteWorldForSnapshot(name);
+						}
+					}
+					check(MapManager.worldCountForSnapshot() == manyWorldsBefore, "the long world menu's extra worlds are deleted again (" + MapManager.worldCountForSnapshot() + " left, " + manyWorldsBefore + " before)");
+					next();
+				}
+			}
+			// Many dimensions in the top panel (#281): it stops at the screen's edge, and its chips scroll sideways
+			// with the wheel and a drag, and bring the dimension shown into view.
+			case 426 -> {
+				if (stepTicks == 1) {
+					try {
+						check(WorldMapScreen.makeDimensionsForSnapshot(25).size() == 25, "25 dimensions were made for the long top panel");
+					} catch (java.io.IOException exception) {
+						check(false, "25 dimensions were made for the long top panel (" + exception + ")");
+					}
+					WorldMapScreen.open(client, null);
+				}
+				if (stepTicks == 30 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					int[] chips = map.chipsForSnapshot();
+					int screenWidth = client.getWindow().getGuiScaledWidth();
+					check(map.dimensionsForSnapshot().size() > 25, "the top panel has a chip per dimension (" + map.dimensionsForSnapshot().size() + ")");
+					check(chips[4] <= screenWidth, "the long top panel stops at the screen's edge (" + chips[4] + " of " + screenWidth + ")");
+					check(chips[1] > 0, "the long top panel's chips scroll (" + chips[1] + " px)");
+					check(chips[0] == 0 && chips[5] >= chips[2], "the long top panel opens at your own dimension, first (scrolled " + chips[0] + ")");
+				}
+				captureAfter(client, 32, "world map, long top panel");
+			}
+			case 427 -> {
+				if (stepTicks == 1 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					map.scrollChipsForSnapshot(-100.0D);
+				}
+				if (stepTicks == 25 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					int[] chips = map.chipsForSnapshot();
+					check(chips[1] > 0 && chips[0] == chips[1], "the mouse wheel over the top panel scrolls its chips to the end (" + chips[0] + " of " + chips[1] + ")");
+					grab(client, "world map, long top panel scrolled to its end");
+					String before = map.dimensionForSnapshot();
+					map.dragChipsForSnapshot(60.0D);
+					int[] dragged = map.chipsForSnapshot();
+					check(dragged[7] == chips[0] - 60, "dragging the top panel's chips scrolls them back (" + chips[0] + " to " + dragged[7] + ")");
+					check(before.equals(map.dimensionForSnapshot()), "dragging the top panel's chips doesn't switch dimension (" + map.dimensionForSnapshot() + ")");
+					List<String> dimensions = map.dimensionsForSnapshot();
+					// Back at the start, then a switch to the last dimension brings its chip into view.
+					map.scrollChipsForSnapshot(100.0D);
+					map.switchDimensionForSnapshot(dimensions.getLast());
+				}
+				if (stepTicks == 50 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					int[] chips = map.chipsForSnapshot();
+					check(chips[0] > 0 && chips[5] >= chips[2] && chips[5] + chips[6] <= chips[2] + chips[3],
+						"switching to the last dimension scrolls its chip into view (" + chips[5] + "+" + chips[6] + " in " + chips[2] + "+" + chips[3] + ")");
+				}
+				captureAfter(client, 52, "world map, long top panel shows the dimension switched to");
+			}
+			case 428 -> {
+				if (stepTicks == 1 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					map.onClose();
+				}
+				if (stepTicks == 25) {
+					try {
+						check(WorldMapScreen.removeDimensionsForSnapshot() == 0, "the long top panel's extra dimensions are deleted again");
+					} catch (java.io.IOException exception) {
+						check(false, "the long top panel's extra dimensions are deleted again (" + exception + ")");
+					}
+					setGuiScale(client, 2);
 					next();
 				}
 			}

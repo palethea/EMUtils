@@ -61,6 +61,8 @@ try {
             -PassThru `
             -RedirectStandardOutput $stdout `
             -RedirectStandardError $stderr
+        # Windows PowerShell only reports the exit code of a process whose handle was read while it ran.
+        $null = $process.Handle
 
         if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
             Stop-Process -Id $process.Id -Force
