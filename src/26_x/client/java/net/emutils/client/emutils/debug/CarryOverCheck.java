@@ -16,10 +16,12 @@ import java.util.stream.Stream;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.capes.CapeSource;
 import net.emutils.client.emutils.commandshortcuts.CommandShortcutStore;
+import net.emutils.client.emutils.config.EMUtilsConfig;
 import net.emutils.client.emutils.inventory.InventoryToolsScopeData;
 import net.emutils.client.emutils.inventory.InventoryToolsStore;
 import net.emutils.client.emutils.inventory.MassDropStore;
 import net.emutils.client.emutils.minescript.MinescriptKeybindStore;
+import net.emutils.client.emutils.profile.Profile;
 import net.emutils.client.emutils.util.EMUtilsPaths;
 import net.emutils.client.emutils.waypoint.Waypoint;
 import net.minecraft.client.KeyMapping;
@@ -50,6 +52,7 @@ public final class CarryOverCheck {
 			checkConfig(fixture, problems);
 			checkKeybinds(client, fixture, problems);
 			checkDataFiles(client, fixture, problems);
+			checkProfiles(fixture, problems);
 			checkNoBrokenFiles(problems);
 		} catch (IOException | RuntimeException exception) {
 			EMUtilsClient.LOGGER.error("EMUtils carry-over check couldn't finish.", exception);
@@ -149,6 +152,46 @@ public final class CarryOverCheck {
 			String label = object.get("label").getAsString();
 			if (here && !shown.contains(label)) {
 				problems.add("the waypoint " + label + " doesn't show in its world; shown: " + shown);
+			}
+		}
+	}
+
+	/** Profiles came in 1.0.0, so only fixtures from then on have them. */
+	private static void checkProfiles(Path fixture, List<String> problems) throws IOException {
+		Path data = fixture.resolve("config/emutils");
+		if (!Files.exists(data.resolve("profiles.json"))) {
+			return;
+		}
+		JsonElement expected = read(data.resolve("profiles.json"));
+		contains("profiles.json", read(EMUtilsPaths.profilesFile()), expected, "", problems);
+		for (JsonElement element : expected.getAsJsonObject().getAsJsonArray("profiles")) {
+			JsonObject saved = element.getAsJsonObject();
+			String id = saved.get("id").getAsString();
+			Profile profile = EMUtilsClient.profiles().byId(id);
+			if (profile == null) {
+				problems.add("the profile " + id + " is gone");
+			} else if (!profile.rawName().equals(saved.get("name").getAsString()) || profile.servers().size() != saved.getAsJsonArray("servers").size()) {
+				problems.add("the profile " + id + " loaded as " + profile.rawName() + " " + profile.servers());
+			}
+		}
+		// Each profile but the default keeps its own settings, and they carry over like config.json's.
+		Path settings = data.resolve("profiles");
+		if (Files.isDirectory(settings)) {
+			try (Stream<Path> files = Files.list(settings)) {
+				for (Path file : files.filter(file -> file.toString().endsWith(".json")).toList()) {
+					Path loaded = EMUtilsPaths.profilesDir().resolve(file.getFileName().toString());
+					if (!Files.exists(loaded)) {
+						problems.add("profiles/" + file.getFileName() + " is gone");
+					} else {
+						// As the current build reads them, with its defaults filled in and old settings migrated.
+						EMUtilsConfig settingsLoaded = EMUtilsConfig.read(loaded);
+						if (settingsLoaded == null) {
+							problems.add("profiles/" + file.getFileName() + " can't be read");
+						} else {
+							contains("profiles/" + file.getFileName(), GSON.toJsonTree(settingsLoaded), read(file), "", problems);
+						}
+					}
+				}
 			}
 		}
 	}
