@@ -1,6 +1,6 @@
 package net.emutils.client.emutils.hud.layout;
 
-import java.lang.reflect.Field;
+import net.emutils.client.mixin.GuiTextRenderStateAccessor;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -10,14 +10,6 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 public final class HudLayoutEditorVanillaDimStates {
-	private static final Field TEXT_FONT = textField("font");
-	private static final Field TEXT_TEXT = textField("text");
-	private static final Field TEXT_X = textField("x");
-	private static final Field TEXT_Y = textField("y");
-	private static final Field TEXT_COLOR = textField("color");
-	private static final Field TEXT_BACKGROUND_COLOR = textField("backgroundColor");
-	private static final Field TEXT_DROP_SHADOW = textField("dropShadow");
-
 	private HudLayoutEditorVanillaDimStates() {
 	}
 
@@ -88,31 +80,18 @@ public final class HudLayoutEditorVanillaDimStates {
 			return state;
 		}
 
-		try {
-			return new GuiTextRenderState(
-				(net.minecraft.client.gui.Font) TEXT_FONT.get(state),
-				(net.minecraft.util.FormattedCharSequence) TEXT_TEXT.get(state),
-				state.pose,
-				TEXT_X.getInt(state),
-				TEXT_Y.getInt(state),
-				HudLayoutEditorVanillaDim.dimColor(TEXT_COLOR.getInt(state)),
-				HudLayoutEditorVanillaDim.dimColor(TEXT_BACKGROUND_COLOR.getInt(state)),
-				TEXT_DROP_SHADOW.getBoolean(state),
-				false,
-				state.scissor
-			);
-		} catch (IllegalAccessException exception) {
-			return state;
-		}
-	}
-
-	private static Field textField(String name) {
-		try {
-			Field field = GuiTextRenderState.class.getDeclaredField(name);
-			field.setAccessible(true);
-			return field;
-		} catch (ReflectiveOperationException exception) {
-			throw new ExceptionInInitializerError(exception);
-		}
+		GuiTextRenderStateAccessor text = (GuiTextRenderStateAccessor) (Object) state;
+		return new GuiTextRenderState(
+			text.emutils$font(),
+			text.emutils$text(),
+			state.pose,
+			text.emutils$x(),
+			text.emutils$y(),
+			HudLayoutEditorVanillaDim.dimColor(text.emutils$color()),
+			HudLayoutEditorVanillaDim.dimColor(text.emutils$backgroundColor()),
+			text.emutils$dropShadow(),
+			false,
+			state.scissor
+		);
 	}
 }

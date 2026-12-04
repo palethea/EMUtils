@@ -21,8 +21,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
+import static net.emutils.client.versioned.VersionedFabric.argument;
+import static net.emutils.client.versioned.VersionedFabric.literal;
 
 public final class EMUtilsCommand {
 	private static final SuggestionProvider<FabricClientCommandSource> TOGGLE_SUGGESTIONS =

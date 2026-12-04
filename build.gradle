@@ -7,7 +7,26 @@ def mcVersionOverride = findProperty("mcVersion")?.toString()
 // Each Minecraft version builds its own jar from the shared src/26_x code plus its
 // version folder (src/26_2 for 26.2), which holds the code that differs between versions.
 // Minecraft 26.1.x lives on the legacy/26.1.x branch.
-def mc26Versions = [
+// 1.21.11 (#279) is obfuscated, so it builds on Mojang's official mappings plus a rename layer
+// (gradle/mappings/1.21.11-to-26x.tiny) that gives its classes and members their 26.x names, so the
+// shared code compiles against it unchanged. It targets Java 21, the Java 1.21.11 runs on.
+def mcTargets = [
+	"1.21.11": [
+		minecraftVersion: "1.21.11",
+		fabricApiVersion: "0.141.6+1.21.11",
+		obfuscated: true,
+		renameLayer: "gradle/mappings/1.21.11-to-26x.tiny",
+		javaVersion: 21,
+		minecraftDependency: ">=1.21.11 <1.21.12-",
+		sodiumVersion: "mc1.21.11-0.8.14-fabric",
+		minescriptVersion: "5.0-fabric-1.21.11",
+		irisVersion: "1.10.8+1.21.11-fabric",
+		modMenuVersion: "17.0.1",
+		// The second compatibility combination (#285), by Modrinth version ID: AppleSkin, JEI (with MezzConfig),
+		// ImmediatelyFast, Sodium Extra, Not Enough Animations and Mouse Tweaks.
+		popularMods: ["appleskin:59ti1rvg", "jei:EyMfb3aZ", "mezzconfig:5WczyXxZ", "immediatelyfast:4EwhsTu7",
+			"sodium-extra:efIKaD8Q", "not-enough-animations:qr1Bu9qK", "mouse-tweaks:i1duwnJl"]
+	],
 	"26.2": [
 		minecraftVersion: "26.2",
 		fabricApiVersion: "0.152.1+26.2",
@@ -17,7 +36,11 @@ def mc26Versions = [
 		sodiumVersion: "mc26.2-0.9.2-fabric",
 		minescriptVersion: "5.0-fabric-26.2",
 		irisVersion: "1.11.4+26.2-fabric",
-		modMenuVersion: "20.0.3"
+		modMenuVersion: "20.0.3",
+		// JEI and MezzConfig need a newer Fabric API than this target's; the popular runs use this one.
+		popularFabricApiVersion: "0.161.0+26.2",
+		popularMods: ["appleskin:uo5bAN1Y", "jei:j62WSkzi", "mezzconfig:635tQHQK", "immediatelyfast:pMWERcSu",
+			"sodium-extra:GJjGKm2A", "not-enough-animations:PtkLygDD", "mouse-tweaks:jOiTBIaB"]
 	],
 	"26.3": [
 		minecraftVersion: "26.3",
@@ -27,7 +50,9 @@ def mc26Versions = [
 		sodiumVersion: "mc26.3-0.9.2-fabric",
 		minescriptVersion: "5.0-fabric-26.3",
 		irisVersion: "1.11.7+26.3-fabric",
-		modMenuVersion: "21.0.0"
+		modMenuVersion: "21.0.0",
+		popularMods: ["appleskin:PHjDtQay", "jei:s5IfQyC6", "mezzconfig:26GXFp06", "immediatelyfast:3MP9UR23",
+			"sodium-extra:fs5l9Q1U", "not-enough-animations:bznXVEiI", "mouse-tweaks:LeMuMhLv"]
 	]
 ]
 // The shader pack the compatibility tests turn on (#246), from Modrinth. Only downloaded into the test runs.
@@ -35,15 +60,15 @@ def compatShaderPack = "maven.modrinth:complementary-reimagined:r5.9.3@zip"
 // supported_mc_versions (gradle.properties) is the release and test matrix; the last entry is the default target.
 def supportedMcVersions = project.supported_mc_versions.toString().split(",")*.trim().findAll { it }
 supportedMcVersions.each { version ->
-	if (!mc26Versions.containsKey(version)) {
+	if (!mcTargets.containsKey(version)) {
 		throw new GradleException("supported_mc_versions lists '${version}', which has no build target in build.gradle")
 	}
 }
 def selected26Version = mcVersionOverride ?: supportedMcVersions.last()
-if (mcFamily == "26.x" && !mc26Versions.containsKey(selected26Version)) {
-	throw new GradleException("Unsupported 26.x mcVersion '${selected26Version}'. Use one of: ${mc26Versions.keySet().join(', ')}")
+if (mcFamily == "26.x" && !mcTargets.containsKey(selected26Version)) {
+	throw new GradleException("Unsupported 26.x mcVersion '${selected26Version}'. Use one of: ${mcTargets.keySet().join(', ')}")
 }
-def selected26 = mc26Versions[selected26Version]
+def selected26 = mcTargets[selected26Version]
 def versionPath = "src/${selected26Version.replace('.', '_')}"
 if (mcFamily == "26.x" && !file("${versionPath}/resources/emutils.versioned.mixins.json").isFile()) {
 	throw new GradleException("Missing ${versionPath}/resources/emutils.versioned.mixins.json for Minecraft ${selected26Version}")
@@ -53,19 +78,21 @@ if (mcFamily == "26.x" && !file("${versionPath}/resources/emutils.versioned.mixi
 def showcase = mcFamily == "26.x" && findProperty("emutilsShowcase")?.toString()?.toBoolean()
 def uiSnapshot = mcFamily == "26.x" && (findProperty("emutilsUiSnapshot")?.toString()?.toBoolean() || showcase)
 // Compatibility test runs (#246): -PemutilsCompat=sodium,iris,modmenu puts those mods in the run, at the versions
-// pinned above, and "none" is the baseline without them. Each combination has its own run folder, so its options
-// and screenshots stay apart and can be compared with the baseline's.
+// pinned above, and "none" is the baseline without them. "popular" (#285) is Sodium plus the popularMods above.
+// Each combination has its own run folder, so its options and screenshots stay apart and can be compared with
+// the baseline's.
 def compatProperty = mcFamily == "26.x" ? findProperty("emutilsCompat")?.toString() : null
-def compatMods = compatProperty == null ? [] : compatProperty.split(",")*.trim().findAll { it && it != "none" }.unique().sort()
-compatMods.each { mod ->
-	if (!(mod in ["sodium", "iris", "modmenu"])) {
-		throw new GradleException("Unknown emutilsCompat mod '${mod}'. Use sodium, iris, modmenu, or none.")
+def compatNames = compatProperty == null ? [] : compatProperty.split(",")*.trim().findAll { it && it != "none" }.unique().sort()
+compatNames.each { mod ->
+	if (!(mod in ["sodium", "iris", "modmenu", "popular"])) {
+		throw new GradleException("Unknown emutilsCompat mod '${mod}'. Use sodium, iris, modmenu, popular, or none.")
 	}
 }
+def compatMods = (compatNames + ("popular" in compatNames ? ["sodium"] : [])).unique().sort()
 if ("iris" in compatMods && !("sodium" in compatMods)) {
 	throw new GradleException("Iris needs Sodium: use -PemutilsCompat=sodium,iris")
 }
-def compatName = compatProperty == null ? null : (compatMods ? compatMods.join("-") : "baseline")
+def compatName = compatProperty == null ? null : (compatNames ? compatNames.join("-") : "baseline")
 // Carry-over test runs (#267): -PemutilsCarryOver=0.14.0 starts the smoke launch with that release's settings,
 // keybinds and data files from src/test/carry-over/<version>, and checks that this build keeps all of them.
 def carryOverVersion = mcFamily == "26.x" ? findProperty("emutilsCarryOver")?.toString() : null
@@ -91,12 +118,13 @@ def mcFamilies = [
 		versionSourcePath: "${versionPath}/client/java",
 		versionResourcePath: "${versionPath}/resources",
 		minecraftVersion: selected26.minecraftVersion,
-		fabricApiVersion: selected26.fabricApiVersion,
-		// The loader the dev runs use; Minescript 5.0 needs 0.19.5 in the test runs. Players only need minLoaderVersion.
-		loaderVersion: "0.19.5",
+		fabricApiVersion: "popular" in compatMods && selected26.popularFabricApiVersion ? selected26.popularFabricApiVersion : selected26.fabricApiVersion,
+		// The loader the dev runs use; Minescript 5.0 needs 0.19.5 in the test runs, and Sodium Extra 0.20.1 in the
+		// popular compatibility runs (#285). Players only need minLoaderVersion.
+		loaderVersion: "popular" in compatMods ? "0.20.1" : "0.19.5",
 		minLoaderVersion: "0.19.3",
-		javaVersion: 25,
-		mappingNamespace: "mojang",
+		javaVersion: selected26.javaVersion ?: 25,
+		mappingNamespace: selected26.obfuscated ? "intermediary" : "mojang",
 		mappingFile: selected26.mappingFile,
 		minecraftDependency: selected26.minecraftDependency,
 		minecraftDescription: selected26Version,
@@ -143,10 +171,24 @@ repositories {
 	}
 }
 
+// Interface injection (#279): a version folder's injected-interfaces.json adds 26.x methods to that version's
+// classes (keys starting with "_" are comments). Loom reads them from fabric.mod.json, so it gets a copy of the
+// shared one with them added; the jar ships the shared one, as the injection only matters at compile time.
+def loomFabricModJson = file("${selectedMc.resourcePath}/fabric.mod.json")
+def injectedInterfaces = file("${versionPath}/injected-interfaces.json")
+if (mcFamily == "26.x" && injectedInterfaces.isFile()) {
+	def modJson = new groovy.json.JsonSlurper().parse(loomFabricModJson)
+	def injected = new groovy.json.JsonSlurper().parse(injectedInterfaces).findAll { !it.key.startsWith("_") }
+	modJson.custom = (modJson.custom ?: [:]) + ["loom:injected_interfaces": injected]
+	loomFabricModJson = layout.buildDirectory.file("loom-fabric-mod-json/${selected26Version}/fabric.mod.json").get().asFile
+	loomFabricModJson.parentFile.mkdirs()
+	loomFabricModJson.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
+}
+
 loom {
 	splitEnvironmentSourceSets()
 	accessWidenerPath = file("${selectedMc.resourcePath}/emutils.accesswidener")
-	fabricModJsonPath = file("${selectedMc.resourcePath}/fabric.mod.json")
+	fabricModJsonPath = loomFabricModJson
 
 	if (selectedMc.mappingNamespace == "mojang") {
 		noIntermediateMappings()
@@ -197,6 +239,12 @@ configurations {
 		canBeConsumed = false
 		transitive = false
 	}
+	// The popular mods of the compatibility test runs (#285), copied into the run's mods folder, where Fabric Loader
+	// also loads the libraries they bundle and remaps them for the dev runtime.
+	compatRunMods {
+		canBeConsumed = false
+		transitive = false
+	}
 	// The showcase run's mods (#272), copied into its mods folder: Minescript's bundled libraries only load from there.
 	showcaseMods {
 		canBeConsumed = false
@@ -206,17 +254,30 @@ configurations {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${selectedMc.minecraftVersion}"
-	mappings loom.layered {
-		mappings(file(selectedMc.mappingFile)) {
-			fallbackNamespaces("official", "named")
+	if (selected26.obfuscated) {
+		mappings loom.layered {
+			officialMojangMappings()
+			mappings(file(selected26.renameLayer)) {
+				mergeNamespace("official")
+			}
+		}
+	} else {
+		mappings loom.layered {
+			mappings(file(selectedMc.mappingFile)) {
+				fallbackNamespaces("official", "named")
+			}
 		}
 	}
 	modImplementation "net.fabricmc:fabric-loader:${selectedMc.loaderVersion}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${selectedMc.fabricApiVersion}"
 	if (mcFamily == "26.x") {
 		modCompileOnly "maven.modrinth:sodium:${selected26.sodiumVersion}"
-		// Mod Menu publishes in official mappings, so it needs no Loom remapping here.
-		compileOnly "com.terraformersmc:modmenu:${selected26.modMenuVersion}"
+		// Mod Menu publishes in official mappings on 26.x, so it needs no Loom remapping there.
+		if (selected26.obfuscated) {
+			modCompileOnly "com.terraformersmc:modmenu:${selected26.modMenuVersion}"
+		} else {
+			compileOnly "com.terraformersmc:modmenu:${selected26.modMenuVersion}"
+		}
 		// In the runs only, never in the jar (#246).
 		if ("sodium" in compatMods) {
 			modLocalRuntime "maven.modrinth:sodium:${selected26.sodiumVersion}"
@@ -231,6 +292,9 @@ dependencies {
 			}
 			compatShaders compatShaderPack
 		}
+		if ("popular" in compatMods) {
+			selected26.popularMods.each { compatRunMods "maven.modrinth:${it}" }
+		}
 		if (showcase) {
 			// The Fabric build by its version ID: the version number is shared with the other loaders' builds.
 			showcaseMods "maven.modrinth:chunky:86FKD9qx"
@@ -238,8 +302,14 @@ dependencies {
 		}
 		if ("modmenu" in compatMods) {
 			// Without its POM's Fabric API modules: they aren't remapped for the dev runtime and can win over ours.
-			localRuntime("com.terraformersmc:modmenu:${selected26.modMenuVersion}") {
-				transitive = false
+			if (selected26.obfuscated) {
+				modLocalRuntime("com.terraformersmc:modmenu:${selected26.modMenuVersion}") {
+					transitive = false
+				}
+			} else {
+				localRuntime("com.terraformersmc:modmenu:${selected26.modMenuVersion}") {
+					transitive = false
+				}
 			}
 		}
 	}
@@ -270,8 +340,13 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = selectedMc.javaVersion
+	// -PemutilsAllErrors=true lists every compile error instead of javac's first 100, for porting work (#279).
+	if (findProperty("emutilsAllErrors")?.toString()?.toBoolean()) {
+		it.options.compilerArgs += ["-Xmaxerrs", "100000"]
+	}
 	javaCompiler = javaToolchains.compilerFor {
-		languageVersion = JavaLanguageVersion.of(selectedMc.javaVersion)
+		// Always the Java 25 JDK; --release above keeps 1.21.11's jar on the Java 21 API.
+		languageVersion = JavaLanguageVersion.of(25)
 	}
 }
 
@@ -306,12 +381,26 @@ def prepareCarryOver = tasks.register("prepareCarryOver") {
 	}
 }
 
+def prepareCompatMods = tasks.register("prepareCompatMods", Sync) {
+	from configurations.compatRunMods
+	into(smokeRunDir == null ? "build/compat-mods" : "${smokeRunDir}/mods")
+}
+
 def prepareShowcaseMods = tasks.register("prepareShowcaseMods", Sync) {
 	from configurations.showcaseMods
 	into(smokeRunDir == null ? "build/showcase-mods" : "${smokeRunDir}/mods")
 }
 
 tasks.matching { it.name == "runClient" }.configureEach {
+	if (smokeRunDir != null) {
+		// Test launches are muted, new run folders included: master volume 0 in the run's options.txt.
+		doFirst {
+			def options = file("${smokeRunDir}/options.txt")
+			options.parentFile.mkdirs()
+			def lines = options.isFile() ? options.readLines().findAll { !it.startsWith("soundCategory_master:") } : []
+			options.text = (lines + "soundCategory_master:0.0").join(System.lineSeparator()) + System.lineSeparator()
+		}
+	}
 	if (showcase) {
 		dependsOn prepareShowcaseMods
 	}
@@ -325,14 +414,19 @@ tasks.matching { it.name == "runClient" }.configureEach {
 	if ("iris" in compatMods) {
 		dependsOn prepareCompatShaders
 	}
+	if ("popular" in compatMods) {
+		dependsOn prepareCompatMods
+	}
 	if (compatName != null) {
 		// Tells the snapshots which combination they run in, for the compatibility scenes (#246).
 		jvmArgs "-Demutils.compat=${compatName}"
 	}
 	if (mcFamily == "26.x" && (findProperty("emutilsSmokeLaunch")?.toString()?.toBoolean() || uiSnapshot)) {
 		// Automated launches run in the background: no mouse grab, no pause on lost focus (see BackgroundLaunch),
-		// and SDL (26.3+) opens the window without taking focus.
+		// and the window opens hidden and without taking focus (BackgroundWindowMixin in each version folder).
 		jvmArgs "-Demutils.backgroundLaunch=true"
+		// A crashed test launch logs its error instead of opening Fabric Loader's error window, which takes focus.
+		jvmArgs "-Dfabric.noGui=true"
 		environment "SDL_WINDOW_ACTIVATE_WHEN_SHOWN", "0"
 	}
 	if (mcFamily == "26.x" && findProperty("emutilsSmokeLaunch")?.toString()?.toBoolean()) {
@@ -361,6 +455,64 @@ tasks.matching { it.name == "runClient" }.configureEach {
 		if (snapshotTo != null) {
 			// Stops after that step, so a range of steps checks only a few screens.
 			jvmArgs "-Demutils.uiSnapshotTo=${snapshotTo}"
+		}
+	}
+}
+
+// Obfuscated versions (1.21.11) also get a smoke launch of the real game with the remapped jar, as a launcher
+// loads it. The dev runs use Mojang names, so a mixin target that doesn't remap only fails here (#279: a
+// target without a descriptor crashed 1.21.11 at launch while every dev run passed).
+if (selected26.obfuscated) {
+	configurations {
+		prodSmokeMods {
+			canBeConsumed = false
+			transitive = false
+		}
+	}
+	dependencies {
+		prodSmokeMods "net.fabricmc.fabric-api:fabric-api:${selectedMc.fabricApiVersion}"
+	}
+	tasks.register("prodSmokeClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		// -PemutilsUiSnapshot=true runs UI snapshot steps in the real game instead (with -PemutilsUiSnapshotFrom/To),
+		// and -PemutilsProdMods=<folder> adds the mods in that folder, such as a player's mod set.
+		def prodSnapshot = findProperty("emutilsUiSnapshot")?.toString()?.toBoolean()
+		def extraMods = findProperty("emutilsProdMods")
+		def runDir = file(prodSnapshot ? "run/26x-prod-ui/${selected26Version}" : "run/26x-prod/${selected26Version}")
+		mods.from(tasks.named("remapJar"))
+		mods.from(configurations.prodSmokeMods)
+		if (extraMods != null) {
+			mods.from(fileTree(extraMods) { include "*.jar"; exclude "EMUtils*", "fabric-api-*" })
+		}
+		getRunDir().set(runDir)
+		// The Java players run that version on (21 for 1.21.11), not the Java 25 the dev runs use.
+		javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(selectedMc.javaVersion) }
+		jvmArgs.addAll(
+			"-Demutils.backgroundLaunch=true",
+			"-Dfabric.noGui=true",
+			"-Demutils.launchTestWorld=true"
+		)
+		if (prodSnapshot) {
+			jvmArgs.add("-Demutils.uiSnapshot=true")
+			programArgs.addAll("--width", "1920", "--height", "1080")
+			for (name in ["emutilsUiSnapshotFrom": "emutils.uiSnapshotFrom", "emutilsUiSnapshotTo": "emutils.uiSnapshotTo", "emutilsCompatName": "emutils.compat"]) {
+				def value = findProperty(name.key)
+				if (value != null) {
+					jvmArgs.add("-D${name.value}=${value}")
+				}
+			}
+		} else {
+			jvmArgs.addAll(
+				"-Demutils.smokeLaunch=true",
+				// Applies every mixin, not just those whose target classes the launch loads (see SmokeLaunchVerifier).
+				"-Demutils.mixinAudit=true"
+			)
+		}
+		doFirst {
+			runDir.mkdirs()
+			def options = new File(runDir, "options.txt")
+			if (!options.isFile()) {
+				options.text = "soundCategory_master:0.0\n"
+			}
 		}
 	}
 }

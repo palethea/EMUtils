@@ -1,6 +1,6 @@
 param(
     [string[]] $Versions,
-    [string[]] $Combos = @('none', 'sodium', 'sodium,iris,modmenu'),
+    [string[]] $Combos = @('none', 'sodium', 'sodium,iris,modmenu', 'popular'),
     [int] $TimeoutSeconds = 600,
     # How far a feature's changed pixels may be from the baseline's, as a factor either way.
     [double] $Tolerance = 2.0
@@ -8,14 +8,16 @@ param(
 
 # Visual compatibility tests (#246): runs the compatibility scenes (UI snapshot steps 1000 and up) without
 # other mods, for the baseline, and with Sodium, Iris (a second round with its test shader pack on) and Mod
-# Menu. Each run checks that every feature visibly changes the picture; this script then checks that it
+# Menu, and with the popular mods of #285 ('popular': Sodium, Sodium Extra, AppleSkin, JEI, ImmediatelyFast, Not
+# Enough Animations and Mouse Tweaks, which hook the food bar, container screens, HUD drawing, fog and held items
+# too). Each run checks that every feature visibly changes the picture; this script then checks that it
 # changes about as much as in the baseline, so a feature drawn only partly, or far too much, fails too.
 # The frames, with pictures of what changed, are in run\26x-compat\<version>\<mods>\screenshots\compat.
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$env:JAVA_HOME = 'C:\Users\matti\.jdks\jdk-25.0.3+9'
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+. (Join-Path $PSScriptRoot 'jdk.ps1')
+Use-Jdk25
 
 . (Join-Path $PSScriptRoot 'mc-versions.ps1')
 if (-not $Versions -or $Versions.Count -eq 0) {
@@ -45,6 +47,10 @@ function Read-Results([string] $path) {
 }
 
 $failures = New-Object System.Collections.Generic.List[string]
+# Scenes where a mod draws the picture differently even with the setting off, so the change can't match the
+# baseline's as closely. Sodium's water fog is lighter up close than vanilla's, so Clear Underwater has less fog to
+# clear there: about a third of the baseline's change, with the terrain just as clear once it's on.
+$sceneTolerance = @{ 'clear-underwater' = 4.0 }
 Push-Location $repo
 try {
     foreach ($version in $Versions) {
@@ -67,6 +73,8 @@ try {
             )
             $process = Start-Process -FilePath 'java' -ArgumentList $arguments -NoNewWindow -PassThru `
                 -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            # Windows PowerShell only reports the exit code of a process whose handle was read while it ran.
+            $null = $process.Handle
             if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
                 Stop-Process -Id $process.Id -Force
                 $failures.Add("$version $name`: did not finish within $TimeoutSeconds seconds")
@@ -100,7 +108,11 @@ try {
                     continue
                 }
                 $ratio = $results[$scene].Signal / $reference.Signal
-                if ($ratio -lt 1 / $Tolerance -or $ratio -gt $Tolerance) {
+                $tolerance = $Tolerance
+                if ($sceneTolerance.ContainsKey($scene)) {
+                    $tolerance = [Math]::Max($Tolerance, $sceneTolerance[$scene])
+                }
+                if ($ratio -lt 1 / $tolerance -or $ratio -gt $tolerance) {
                     $failures.Add(("{0} {1}: {2} changes {3} pixels, {4:0.00} times the baseline's {5}" -f
                         $version, $name, $scene, $results[$scene].Signal, $ratio, $reference.Signal))
                 }

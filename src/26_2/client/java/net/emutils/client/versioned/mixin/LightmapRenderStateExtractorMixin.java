@@ -1,4 +1,4 @@
-package net.emutils.client.mixin;
+package net.emutils.client.versioned.mixin;
 
 import net.emutils.client.EMUtilsClient;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;

@@ -1,10 +1,9 @@
 package net.emutils.client.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import java.lang.reflect.InvocationTargetException;
 import java.util.Optional;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.food.FoodHudRenderer;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.emutils.client.emutils.hud.layout.HudLayoutEditorContext;
@@ -31,22 +30,12 @@ public abstract class InGameHudMixin {
 	}
 
 	private int emutils$getGuiTicks() {
-		try {
-			return (Integer) Class.forName("net.minecraft.client.gui.Hud").getMethod("getGuiTicks").invoke(this);
-		} catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException e) {
-			throw new IllegalStateException("Missing Hud.getGuiTicks on Minecraft 26.2", e);
-		} catch (InvocationTargetException e) {
-			Throwable cause = e.getCause();
-			if (cause instanceof RuntimeException runtimeException) {
-				throw runtimeException;
-			}
-			if (cause instanceof Error error) {
-				throw error;
-			}
-			throw new IllegalStateException("Failed to call Hud.getGuiTicks on Minecraft 26.2", cause);
-		}
+		// A direct call: a class looked up by name isn't remapped, so it isn't found on 1.21.11 (#279).
+		return ((Hud) (Object) this).getGuiTicks();
 	}
 
+	// No Spyglass Overlay: this went with the 26.1-only mixin when 26.1 moved to its own branch (#66), so the
+	// setting did nothing since; every supported version still draws the scope here.
 	@Inject(method = "extractSpyglassOverlay", at = @At("HEAD"), cancellable = true)
 	private void emutils$hideSpyglassOverlay(GuiGraphicsExtractor context, float scale, CallbackInfo ci) {
 		if (EMUtilsClient.config() != null && EMUtilsClient.config().tweakNoSpyglassOverlay()) {
@@ -97,35 +86,5 @@ public abstract class InGameHudMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("RETURN"))
 	private void emutils$endVanillaHudDimForLayoutEditor(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
 		HudLayoutEditorContext.endVanillaHudDim();
-	}
-
-	@ModifyExpressionValue(
-		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-		at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Hud;isHidden:Z", ordinal = 0)
-	)
-	private boolean emutils$hideHudWhileZoomingRenderState(boolean hidden) {
-		return EMUtilsClient.zoom() == null
-			? hidden
-			: EMUtilsClient.zoom().shouldHideHudWhileZooming(hidden);
-	}
-
-	@ModifyExpressionValue(
-		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-		at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Hud;isHidden:Z", ordinal = 1)
-	)
-	private boolean emutils$hideHudWhileZoomingFirstGate(boolean hidden) {
-		return EMUtilsClient.zoom() == null
-			? hidden
-			: EMUtilsClient.zoom().shouldHideHudWhileZooming(hidden);
-	}
-
-	@ModifyExpressionValue(
-		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-		at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Hud;isHidden:Z", ordinal = 2)
-	)
-	private boolean emutils$hideHudWhileZoomingSecondGate(boolean hidden) {
-		return EMUtilsClient.zoom() == null
-			? hidden
-			: EMUtilsClient.zoom().shouldHideHudWhileZooming(hidden);
 	}
 }

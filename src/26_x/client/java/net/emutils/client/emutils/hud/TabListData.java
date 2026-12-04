@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import net.emutils.client.mixin.PlayerTabOverlayAccessor;
+import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -69,7 +70,7 @@ record TabListData(List<Entry> entries, @Nullable Component header, @Nullable Co
 		Scoreboard scoreboard = level.getScoreboard();
 		Objective objective = scoreboard.getDisplayObjective(DisplaySlot.LIST);
 		boolean hearts = objective != null && objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS;
-		PlayerTabOverlay overlay = client.gui.hud.getTabList();
+		PlayerTabOverlay overlay = VersionedScreens.hud(client).getTabList();
 		Collection<PlayerInfo> listed = client.player.connection.getListedOnlinePlayers();
 		List<Entry> entries = new ArrayList<>(listed.size());
 		for (PlayerInfo info : listed) {

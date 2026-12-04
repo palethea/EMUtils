@@ -45,4 +45,12 @@ public final class VersionedRenderTypes {
 				.createRenderSetup()
 		);
 	}
+
+	/**
+	 * Translucent position-color quads for the custom block outline's edges and fill. Vanilla's debug quads have
+	 * order-independent transparency pipelines for Improved Transparency, and Iris draws them with a shader pack on.
+	 */
+	public static RenderType blockOutlineQuads() {
+		return net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads();
+	}
 }

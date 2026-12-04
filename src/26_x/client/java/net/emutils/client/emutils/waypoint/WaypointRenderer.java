@@ -1,13 +1,13 @@
 package net.emutils.client.emutils.waypoint;
 
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.emutils.render.LevelDraw;
+import net.emutils.client.versioned.VersionedLevelRender;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -17,7 +17,8 @@ import net.minecraft.resources.Identifier;
 public final class WaypointRenderer {
 	private static final int BEACON_HEIGHT = 256;
 	private static final double BEACON_WIDTH = 0.08;
-	private static final Identifier BEAM_TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/beacon/beacon_beam.png");
+	// Vanilla's own beam texture: its path differs between Minecraft versions.
+	private static final Identifier BEAM_TEXTURE = BeaconRenderer.BEAM_LOCATION;
 	/** How much the beam's color is dimmed with a shader pack on, which makes it glow (#265). */
 	private static final float SHADER_BEAM_DIM = 0.5F;
 	private static final Identifier LABEL_HUD_ID = Identifier.fromNamespaceAndPath("emutils", "waypoint_labels");
@@ -26,11 +27,11 @@ public final class WaypointRenderer {
 	}
 
 	public static void register() {
-		LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(WaypointRenderer::render);
+		VersionedLevelRender.afterTranslucentTerrain(WaypointRenderer::render);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, LABEL_HUD_ID, WaypointMarkerRenderer::render);
 	}
 
-	private static void render(LevelRenderContext context) {
+	private static void render(LevelDraw context) {
 		Minecraft client = Minecraft.getInstance();
 		WaypointManager manager = EMUtilsClient.waypoint();
 		if (!manager.shouldRender(client)) {
@@ -54,9 +55,8 @@ public final class WaypointRenderer {
 	 * around vanilla's beam and barely draw it, so with one on the beam is at least half opaque (#265). Packs then
 	 * make it glow, brighter for brighter colors, so its color is dimmed to look about as strong as without one.
 	 */
-	private static void renderBeacon(LevelRenderContext context, Waypoint waypoint, WaypointEntry entry, boolean shaders) {
+	private static void renderBeacon(LevelDraw context, Waypoint waypoint, WaypointEntry entry, boolean shaders) {
 		Camera camera = net.emutils.client.emutils.compat.MinecraftClientCompat.mainCamera(context.gameRenderer());
-		SubmitNodeCollector collector = context.submitNodeCollector();
 		PoseStack matrices = context.poseStack();
 
 		double cameraX = camera.position().x;
@@ -80,7 +80,7 @@ public final class WaypointRenderer {
 		matrices.pushPose();
 		try {
 			matrices.translate(x, y, z);
-			collector.submitCustomGeometry(matrices, RenderTypes.beaconBeam(BEAM_TEXTURE, true), (pose, buffer) -> {
+			context.submitCustomGeometry(matrices, RenderTypes.beaconBeam(BEAM_TEXTURE, true), (pose, buffer) -> {
 				for (int i = 0; i < segments; i++) {
 					float y0 = i * segmentHeight;
 					float y1 = (i + 1) * segmentHeight;

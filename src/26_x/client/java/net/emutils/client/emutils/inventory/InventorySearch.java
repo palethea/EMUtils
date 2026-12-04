@@ -14,7 +14,7 @@ import net.emutils.client.emutils.gui.ui.UiShapes;
 import net.emutils.client.emutils.gui.ui.UiTextField;
 import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.util.EMUtilsTexts;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.emutils.client.versioned.VersionedFabric;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -115,7 +115,7 @@ public final class InventorySearch {
 		SearchBox search = new SearchBox(leftPos, boxY(screen, topPos), imageWidth);
 		search.field.setText(query);
 		search.field.select(query.length(), query.length());
-		Screens.getWidgets(screen).add(search);
+		VersionedFabric.screenWidgets(screen).add(search);
 		box = search;
 		boxScreen = screen;
 		if (refocus) {

@@ -1,5 +1,6 @@
 package net.emutils.client.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import net.emutils.client.emutils.hud.layout.HudLayoutEditorVanillaDim;
 import net.emutils.client.emutils.inventory.InventoryPreviewItemOpacity;
 import net.minecraft.client.gui.render.GuiRenderer;
@@ -16,12 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GuiRendererMixin {
 	private static final ThreadLocal<GuiItemRenderState> PREPARING_ITEM = new ThreadLocal<>();
 
+	// The item state is taken by type because the method's other parameters differ between versions.
 	@Inject(method = "submitBlitFromItemAtlas", at = @At("HEAD"))
-	private void emutils$capturePrepareItem(
-		GuiItemRenderState state,
-		net.minecraft.client.gui.render.GuiItemAtlas.SlotView slotView,
-		CallbackInfo ci
-	) {
+	private void emutils$capturePrepareItem(CallbackInfo ci, @Local(argsOnly = true) GuiItemRenderState state) {
 		PREPARING_ITEM.set(state);
 	}
 

@@ -8,6 +8,7 @@ public final class EMUtilsHudElements {
 	public static final HudElementId SPOTIFY = HudElementId.of("spotify", EMUtilsTexts.HUD_ELEMENT_SPOTIFY);
 	public static final HudElementId INVENTORY_PREVIEW = HudElementId.of("inventory_preview", EMUtilsTexts.HUD_ELEMENT_INVENTORY_PREVIEW);
 	public static final HudElementId ARMOR_STATUS = HudElementId.of("armor_status", EMUtilsTexts.HUD_ELEMENT_ARMOR_STATUS);
+	public static final HudElementId ITEM_PICKUP_LOG = HudElementId.of("item_pickup_log", EMUtilsTexts.HUD_ELEMENT_ITEM_PICKUP_LOG);
 	public static final HudElementId SCOREBOARD = HudElementId.of("scoreboard", EMUtilsTexts.HUD_ELEMENT_SCOREBOARD);
 	public static final HudElementId TAB_LIST = HudElementId.of("tab_list", EMUtilsTexts.HUD_ELEMENT_TAB_LIST);
 	public static final HudElementId KEYSTROKES = HudElementId.of("keystrokes", EMUtilsTexts.HUD_ELEMENT_KEYSTROKES);

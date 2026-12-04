@@ -9,16 +9,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.mixin.SpriteContentsAccessor;
+import net.emutils.client.versioned.VersionedBlockModels;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.model.geom.builders.UVPair;
-import net.minecraft.client.renderer.block.BlockStateModelSet;
-import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,7 +51,7 @@ public final class MapBlockLooks {
 	private MapBlockLooks() {
 	}
 
-	private record Generation(BlockStateModelSet models, AtomicReferenceArray<MapBlockLook> looks, int fingerprint) {
+	private record Generation(Object models, AtomicReferenceArray<MapBlockLook> looks, int fingerprint) {
 	}
 
 	/** Overviews saved by earlier builds could be unfinished without saying so; those are redrawn once. */
@@ -107,7 +104,7 @@ public final class MapBlockLooks {
 	 * Returns true when it did, so the map redraws. Client thread only.
 	 */
 	public static boolean refreshIfReloaded(Minecraft client) {
-		BlockStateModelSet models = client.getModelManager().getBlockStateModelSet();
+		Object models = VersionedBlockModels.modelSet(client);
 		Generation generation = current;
 		if (generation != null && generation.models() == models) {
 			return false;
@@ -153,19 +150,18 @@ public final class MapBlockLooks {
 			return MapBlockLook.INVISIBLE;
 		}
 		Minecraft client = Minecraft.getInstance();
-		ModelManager models = client.getModelManager();
 		if (state.getBlock() instanceof LiquidBlock && !state.getFluidState().isEmpty()) {
-			FluidModel fluid = models.getFluidStateModelSet().get(state.getFluidState());
-			BlockTintSource tint = fluid.tintSource();
+			VersionedBlockModels.Fluid fluid = VersionedBlockModels.fluid(client, state);
+			MapTint tint = fluid.tint();
 			Raster raster = new Raster();
-			raster.fill(fluid.stillMaterial().sprite(), tint != null);
+			raster.fill(fluid.sprite(), tint != null);
 			return new MapBlockLook(MapBlockLook.Kind.FLUID, raster.layer(), null, tint, true);
 		}
 		if (state.getRenderShape() == RenderShape.INVISIBLE) {
 			return MapBlockLook.INVISIBLE;
 		}
 
-		BlockStateModel model = models.getBlockStateModelSet().get(state);
+		BlockStateModel model = VersionedBlockModels.model(client, state);
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		model.collectParts(RandomSource.create(42L), parts);
 		List<BakedQuad> quads = new ArrayList<>();
@@ -184,17 +180,17 @@ public final class MapBlockLooks {
 		for (BakedQuad quad : quads) {
 			if (quad.direction() == Direction.UP) {
 				anyUp |= top.drawUp(quad);
-				tintIndex = Math.max(tintIndex, quad.materialInfo().tintIndex());
+				tintIndex = Math.max(tintIndex, VersionedBlockModels.tintIndex(quad));
 			} else if (quad.direction() == Direction.SOUTH) {
 				anySide |= side.drawSouth(quad);
 			}
 		}
 		if (!anyUp) {
 			// Flowers, grass and torches have no upward faces: their texture is the clearest way to show them.
-			TextureAtlasSprite sprite = model.particleMaterial().sprite();
+			TextureAtlasSprite sprite = VersionedBlockModels.particleSprite(model);
 			if (!quads.isEmpty()) {
-				sprite = quads.getFirst().materialInfo().sprite();
-				tintIndex = quads.getFirst().materialInfo().tintIndex();
+				sprite = VersionedBlockModels.sprite(quads.getFirst());
+				tintIndex = VersionedBlockModels.tintIndex(quads.getFirst());
 			}
 			top.fill(sprite, tintIndex >= 0);
 		}
@@ -210,7 +206,7 @@ public final class MapBlockLooks {
 		} else {
 			kind = MapBlockLook.Kind.SEE_THROUGH;
 		}
-		BlockTintSource tint = tintIndex >= 0 ? client.getBlockColors().getTintSource(state, tintIndex) : null;
+		MapTint tint = tintIndex >= 0 ? VersionedBlockModels.blockTint(client, state, tintIndex) : null;
 		boolean solid = fullBlock || (anyUp && open == 0.0F);
 		MapBlockLook.Part part = state.is(BlockTags.LEAVES) ? MapBlockLook.Part.CANOPY : MapBlockLook.Part.BLOCK;
 		return new MapBlockLook(kind, top.layer(), anySide ? side.layer() : null, tint, solid, part);
@@ -274,12 +270,12 @@ public final class MapBlockLooks {
 				cornerV[corner] = UVPair.unpackV(uv);
 			}
 
-			TextureAtlasSprite sprite = quad.materialInfo().sprite();
+			TextureAtlasSprite sprite = VersionedBlockModels.sprite(quad);
 			Frame frame = Frame.of(sprite);
 			if (frame == null) {
 				return false;
 			}
-			boolean tint = quad.materialInfo().tintIndex() >= 0;
+			boolean tint = VersionedBlockModels.tintIndex(quad) >= 0;
 			boolean drew = false;
 			for (int y = 0; y < 16; y++) {
 				float d = (y + 0.5F) / 16.0F;

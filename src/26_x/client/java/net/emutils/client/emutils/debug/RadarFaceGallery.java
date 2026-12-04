@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.emutils.client.emutils.gui.ui.UiText;
 import net.emutils.client.emutils.map.MapRadar;
+import net.emutils.client.versioned.VersionedGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -12,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -40,7 +40,7 @@ final class RadarFaceGallery extends Screen {
 			return;
 		}
 		for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-			if (type == EntityTypes.PLAYER || type == EntityTypes.ENDER_DRAGON || type == EntityTypes.WITHER) {
+			if (type == VersionedGame.PLAYER || type == VersionedGame.ENDER_DRAGON || type == VersionedGame.WITHER) {
 				continue;
 			}
 			try {

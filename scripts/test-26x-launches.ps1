@@ -6,8 +6,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$env:JAVA_HOME = 'C:\Users\matti\.jdks\jdk-25.0.3+9'
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+. (Join-Path $PSScriptRoot 'jdk.ps1')
+Use-Jdk25
 
 . (Join-Path $PSScriptRoot 'mc-versions.ps1')
 $supportedVersions = Get-SupportedMcVersions
@@ -35,58 +35,83 @@ function Show-LogTail {
     }
 }
 
+function Invoke-SmokeLaunch {
+    param(
+        [string] $Version,
+        [string] $Task,
+        [string] $Name,
+        [string] $LatestLog,
+        [string[]] $Markers
+    )
+
+    $stdout = Join-Path $logDir "26x-$Version$Name.out.log"
+    $stderr = Join-Path $logDir "26x-$Version$Name.err.log"
+    Remove-Item -LiteralPath $stdout, $stderr -Force -ErrorAction SilentlyContinue
+
+    $arguments = @(
+        '-classpath', '.\gradle\wrapper\gradle-wrapper.jar',
+        'org.gradle.wrapper.GradleWrapperMain',
+        $Task,
+        "-PmcFamily=26.x",
+        "-PmcVersion=$Version",
+        "-PemutilsSmokeLaunch=true",
+        '--stacktrace'
+    )
+
+    $process = Start-Process `
+        -FilePath 'java' `
+        -ArgumentList $arguments `
+        -NoNewWindow `
+        -PassThru `
+        -RedirectStandardOutput $stdout `
+        -RedirectStandardError $stderr
+    # Windows PowerShell only reports the exit code of a process whose handle was read while it ran.
+    $null = $process.Handle
+
+    if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+        Stop-Process -Id $process.Id -Force
+        Show-LogTail $stdout
+        Show-LogTail $stderr
+        throw "Minecraft $Version$Name did not finish within $TimeoutSeconds seconds."
+    }
+
+    if ($process.ExitCode -ne 0) {
+        Show-LogTail $stdout
+        Show-LogTail $stderr
+        throw "Minecraft $Version$Name failed with exit code $($process.ExitCode)."
+    }
+
+    foreach ($marker in $Markers) {
+        $stdoutHasMarker = (Test-Path -LiteralPath $stdout) -and (Select-String -LiteralPath $stdout -SimpleMatch $marker -Quiet)
+        $latestHasMarker = (Test-Path -LiteralPath $LatestLog) -and (Select-String -LiteralPath $LatestLog -SimpleMatch $marker -Quiet)
+        if (-not ($stdoutHasMarker -or $latestHasMarker)) {
+            Show-LogTail $stdout
+            Show-LogTail $stderr
+            Show-LogTail $LatestLog
+            throw "Minecraft $Version$Name exited without '$marker'."
+        }
+    }
+}
+
+$worldMarker = 'EMUtils smoke launch verifier reached singleplayer world; stopping Minecraft.'
+
 Push-Location $repo
 try {
     foreach ($version in $Versions) {
         Write-Host "Launching Minecraft $version into a singleplayer test world with EMUtils smoke verifier..."
-
-        $stdout = Join-Path $logDir "26x-$version.out.log"
-        $stderr = Join-Path $logDir "26x-$version.err.log"
-        Remove-Item -LiteralPath $stdout, $stderr -Force -ErrorAction SilentlyContinue
-
-        $arguments = @(
-            '-classpath', '.\gradle\wrapper\gradle-wrapper.jar',
-            'org.gradle.wrapper.GradleWrapperMain',
-            'runClient',
-            "-PmcFamily=26.x",
-            "-PmcVersion=$version",
-            "-PemutilsSmokeLaunch=true",
-            '--stacktrace'
-        )
-
-        $process = Start-Process `
-            -FilePath 'java' `
-            -ArgumentList $arguments `
-            -NoNewWindow `
-            -PassThru `
-            -RedirectStandardOutput $stdout `
-            -RedirectStandardError $stderr
-
-        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
-            Stop-Process -Id $process.Id -Force
-            Show-LogTail $stdout
-            Show-LogTail $stderr
-            throw "Minecraft $version did not finish within $TimeoutSeconds seconds."
-        }
-
-        if ($process.ExitCode -ne 0) {
-            Show-LogTail $stdout
-            Show-LogTail $stderr
-            throw "Minecraft $version failed with exit code $($process.ExitCode)."
-        }
-
-        $latestLog = Join-Path $repo "run\26x-smoke\$version\logs\latest.log"
-        $marker = 'EMUtils smoke launch verifier reached singleplayer world; stopping Minecraft.'
-        $stdoutHasMarker = (Test-Path -LiteralPath $stdout) -and (Select-String -LiteralPath $stdout -SimpleMatch $marker -Quiet)
-        $latestHasMarker = (Test-Path -LiteralPath $latestLog) -and (Select-String -LiteralPath $latestLog -SimpleMatch $marker -Quiet)
-        if (-not ($stdoutHasMarker -or $latestHasMarker)) {
-            Show-LogTail $stdout
-            Show-LogTail $stderr
-            Show-LogTail $latestLog
-            throw "Minecraft $version exited without the EMUtils smoke verifier success marker."
-        }
-
+        Invoke-SmokeLaunch -Version $version -Task 'runClient' -Name '' `
+            -LatestLog (Join-Path $repo "run\26x-smoke\$version\logs\latest.log") -Markers @($worldMarker)
         Write-Host "Minecraft $version reached a singleplayer world and shut down cleanly."
+
+        # Obfuscated versions (1.21.11) also launch the real game with the remapped jar, as a launcher loads it,
+        # with every mixin applied: names that didn't remap only fail there, never in the dev run (#279).
+        if ($version -notmatch '^26\.') {
+            Write-Host "Launching the real Minecraft $version with the remapped jar..."
+            Invoke-SmokeLaunch -Version $version -Task 'prodSmokeClient' -Name ' (real game)' `
+                -LatestLog (Join-Path $repo "run\26x-prod\$version\logs\latest.log") `
+                -Markers @($worldMarker, 'EMUtils mixin audit passed.')
+            Write-Host "The real Minecraft $version reached a singleplayer world with every mixin applied."
+        }
     }
 }
 finally {

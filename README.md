@@ -42,9 +42,9 @@ Every feature has its own on/off switch. The full list with every setting is in 
 
 Open the settings with the pause menu button, the `/emutils` command, or Mod Menu.
 
-**Supports:** Minecraft 26.2 and 26.3 · Java 25 · Fabric Loader 0.19.3+
+**Supports:** Minecraft 1.21.11, 26.2 and 26.3 · Java 25 (Java 21 on 1.21.11) · Fabric Loader 0.19.3+
 
-EMUtils follows the two latest Minecraft releases. Older versions live on the [`legacy/26.1.x`](https://github.com/palethea/EMUtils/tree/legacy/26.1.x) and [`legacy/1.21.x`](https://github.com/palethea/EMUtils/tree/legacy/1.21.x) branches.
+EMUtils follows the two latest Minecraft releases, plus 1.21.11. Other older versions live on the [`legacy/26.1.x`](https://github.com/palethea/EMUtils/tree/legacy/26.1.x) and [`legacy/1.21.x`](https://github.com/palethea/EMUtils/tree/legacy/1.21.x) branches.
 
 <details>
 <summary><strong>Optional integrations</strong></summary>
@@ -63,7 +63,7 @@ EMUtils follows the two latest Minecraft releases. Older versions live on the [`
 ./gradlew -PmcFamily=26.x -PmcVersion=26.3 build
 ```
 
-The jar lands in `build/libs/EMUtils-26.3.jar`. Leave out `-PmcVersion` to build the latest supported version. Shared code lives in `src/26_x`, and anything version-specific lives in that version's folder, such as `src/26_3`.
+The jar lands in `build/libs/EMUtils-26.3.jar`. Leave out `-PmcVersion` to build the latest supported version. Shared code lives in `src/26_x`, and anything version-specific lives in that version's folder, such as `src/26_3` or `src/1_21_11`. 1.21.11 builds the same shared code through a mapping layer that gives its classes their 26.x names.
 
 </details>
 

@@ -2,9 +2,8 @@ package net.emutils.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedMixinTargets;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import com.mojang.blaze3d.vertex.PoseStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,7 +22,7 @@ public abstract class GameRendererMixin {
 	// Free Camera hides the hand through emutils$hideHandsDuringFreeCamera above.
 	@ModifyExpressionValue(
 		method = "renderItemInHand",
-		at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/gui/GuiRenderState;isHudHidden:Z")
+		at = @At(value = "FIELD", target = VersionedMixinTargets.HAND_HIDDEN_FIELD)
 	)
 	private boolean emutils$hideHandWhileZooming(boolean hidden) {
 		return EMUtilsClient.zoom() == null
@@ -32,7 +31,8 @@ public abstract class GameRendererMixin {
 	}
 
 	@Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
-	private void emutils$disableHurtCamera(CameraRenderState cameraRenderState, PoseStack matrices, CallbackInfo ci) {
+	// Only the callback: the method's parameters differ between versions.
+	private void emutils$disableHurtCamera(CallbackInfo ci) {
 		if (EMUtilsClient.config().tweakNoHurtCam()) {
 			ci.cancel();
 		}

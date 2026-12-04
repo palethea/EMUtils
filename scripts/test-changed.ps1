@@ -21,7 +21,7 @@ finally {
 
 $sensitive = @($changed | Where-Object {
     $_ -match '^src/26_x/.*/mixin/' -or
-    $_ -match '^src/26_\d+/' -or
+    $_ -match '^src/(26_\d+|1_\d+_\d+)/' -or
     $_ -match '\.accesswidener$' -or
     $_ -match 'mixins\.json$' -or
     $_ -match 'EMUtilsMixinPlugin\.java$' -or
@@ -38,7 +38,7 @@ if ($Full -or $sensitive.Count -gt 0) {
         Write-Host "Version-sensitive files changed:"
         $sensitive | ForEach-Object { Write-Host "  $_" }
     }
-    Write-Host "Running the full supported 26.x matrix ($($supportedVersions -join ', '))."
+    Write-Host "Running the full supported matrix ($($supportedVersions -join ', '))."
     & $runner
 }
 else {

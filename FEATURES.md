@@ -32,12 +32,12 @@ Small rendering changes, each its own card in Render, so you don't need separate
 - No Falling Leaf Particles: hide the leaf particles that drift down from leaves, such as oak, cherry, pale oak and the 26.3 poplar leaves; breaking leaves still shows particles.
 - No Fire Overlay: hide the first-person fire overlay while burning.
 - Low Fire: keep flames visible but lower on screen.
-- Low Shield: draw the shield lower on screen while you block with it, so it covers less of your view. Only the first-person drawing moves; blocking works the same. Off by default.
+- Low Shield: draw a shield you hold lower on screen, raised to block or not, so it covers less of your view. Only the first-person drawing moves; blocking works the same. Off by default.
   - Lowered By: how far down the shield goes, from 10% to 100% (40% by default).
 - Low Totem: draw a Totem of Undying you hold lower on screen, in either hand, so it covers less of your view. Only the first-person drawing moves; the totem works the same. Off by default.
   - Lowered By: how far down the totem goes, from 10% to 100% (40% by default).
-- Small Totem: draw the Totem of Undying pop smaller, so it covers less of the screen. The totem, its sound and its particles work the same; only the size of the animation changes. Off by default.
-  - Totem Size: how big the animation is compared to normal, from 20% to 80% (50% by default).
+- Small Totem: draw the Totem of Undying pop, and a totem you hold in either hand, smaller, so they cover less of the screen. The totem, its sound and its particles work the same; only how big it is drawn changes. Off by default.
+  - Totem Size: how big the pop and a held totem are compared to normal, from 20% to 80% (50% by default).
 - No Nausea: hide nausea and portal distortion effects.
 - No Spyglass Overlay: hide the spyglass scope overlay.
 - No Pumpkin Overlay: hide the carved pumpkin blur while wearing one.
@@ -59,6 +59,14 @@ Small rendering changes, each its own card in Render, so you don't need separate
 - Own Nametag: show your own nametag in third person.
 - Shulker Preview: preview shulker contents in item tooltips.
 - Bundle Preview: preview bundle contents in item tooltips.
+
+### Block Outline
+
+Draw the outline around the block you look at in your own color and thickness instead of vanilla's thin black one. It outlines the same shape vanilla would, so stairs, slabs and fences keep their outline's shape. Off by default.
+
+- Outline Color and Outline Opacity: the outline's color, and how solid it is. White at 80% by default.
+- Outline Thickness: from 1 to 10 px, thicker in bigger windows like vanilla's outline. 3 px by default.
+- Fill: shade the block's faces too, in its own Fill Color and Fill Opacity. Off by default.
 
 ### Zoom
 
@@ -185,6 +193,14 @@ Show your armor and held items in a card, each with how much durability it has l
   - Flash When Low: low items fade in and out.
   - Sound When Low: play a sound when an item drops to Low Durability, or one that low is put on. Off by default. Held items are left to Anti-Durability Break's warning while that's on, so they don't warn twice.
 
+### Item Pickup Log
+
+List the items you pick up in a card for a few seconds, each with how many you picked up. Picking up more of the same item adds to its row and moves it back to the top; rows fade out at the end. It sits at the bottom right by default and can be moved, resized and given a background opacity in the HUD Layout Editor; in the lower half of the screen the newest row is at the bottom. It also hides with F1. Off by default.
+
+- Display Time: how long a row stays after its last pickup, from 2 to 15 seconds. 5 by default.
+- Max Rows: the most items the card shows at once, from 1 to 10. 5 by default.
+- Show Total: show how many of each item you now carry. Off by default.
+
 ### Scoreboard
 
 Take over the server's sidebar scoreboard, so you can place, resize and restyle it like the other HUD elements. It shows exactly what vanilla shows: the objective's title, up to 15 lines sorted the way vanilla sorts them, team prefixes and suffixes, the number formats servers set (blank, fixed, styled), and the sidebar for your team's color when the server sets one. Nothing shows while there is no sidebar; the HUD Layout Editor shows a sample then. It sits at the right edge of the screen, vertically centered, by default, where vanilla draws it, and can be moved, resized and given a background opacity in the HUD Layout Editor. It lines up with the left, middle or right, and the top, middle or bottom, of its place, depending on which third of the screen that place is in, so it keeps its side as the server adds and removes lines. Text too long for the screen is cut with "...". Off by default; with it off, vanilla's own scoreboard shows as before. Its settings are split into Look and Content tabs.
@@ -216,7 +232,7 @@ Take over the player list you hold Tab for, so you can restyle it and place, res
 
 ### Food HUD
 
-Show food and saturation information on the vanilla hunger bar.
+Show food and saturation information on the vanilla hunger bar. With AppleSkin installed, the Food HUD leaves the hunger bar and food tooltips to AppleSkin, which draws the same things, and its card says so.
 
 - Saturation Overlay: show saturation on the hunger bar.
 - Held Food Preview: preview the food value of the held item.
@@ -324,7 +340,7 @@ Toggle a detached spectator-like camera while the visible real player continues 
 
 ### Settings Hub
 
-Open the EMUtils settings from the EMUtils icon on the title screen and in the pause menu (the first of the small icon buttons), the vanilla Options screen, a keybind, Mod Menu, or the `/emutils` client command. Every feature is a card with a short description, grouped by category, with search. A card's switch turns the feature on or off, Open opens its screen, and the rest of the card opens a sheet with its settings and keybinds. All EMUtils screens share this look.
+Open the EMUtils settings from the EMUtils icon on the title screen and in the pause menu (the first of the small icon buttons; on 1.21.11, left of the Options button), the vanilla Options screen, a keybind, Mod Menu, or the `/emutils` client command. Every feature is a card with a short description, grouped by category, with search. A card's switch turns the feature on or off, Open opens its screen, and the rest of the card opens a sheet with its settings and keybinds. All EMUtils screens share this look.
 
 - Mod Menu Integration: open the EMUtils settings from Mod Menu's config button when Mod Menu is installed.
 - Menu Settings: the palette button in the header, or the Menus card, sets how every EMUtils menu looks, in four tabs: Colors, Fonts, Layout and Effects. Menu settings stay the same for every profile.
@@ -436,8 +452,11 @@ Every EMUtils key on one page, opened from the Keybinds card or the keyboard but
 
 ### Chat Features
 
-Improve chat reading, copying, and notifications. The card's switch turns all of them off at once, and each keeps its own setting.
+Improve chat reading, searching, copying, and notifications, and keep more of it. The card's switch turns all of them off at once, and each keeps its own setting.
 
+- Chat History: how many messages chat keeps to scroll back through, from 100 (vanilla) to 2000. 1000 by default.
+- Keep Chat Across Servers: leaving a world or server keeps chat and the messages you sent (the Up arrow history), and a line in chat marks where the next one starts. F3 + D still clears chat. On by default.
+- Chat Search: a search box in the chat screen, above the chat input on the right, shows only the messages with what you type, and how many there are. Ctrl + F jumps to it, Enter goes back to the chat input, and Escape clears it. Closing chat shows all of it again. On by default.
 - Copy Chat: copy full chat messages with Ctrl + left click.
 - Copy Formatting: include formatting when copying chat.
 - Copy Feedback: show feedback after copying.

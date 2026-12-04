@@ -1,0 +1,24 @@
+{
+	"_comment": "Loom interface injection for 1.21.11 (#279): 26.x methods added to 1.21.11 classes, by their 26.x names. build.gradle adds these to the fabric.mod.json Loom reads; the mixins listed in emutils.versioned.mixins.json implement them.",
+	"net/minecraft/client/gui/Hud": [
+		"net/emutils/client/versioned/inject/HudScreens"
+	],
+	"net/minecraft/client/player/LocalPlayer": [
+		"net/emutils/client/versioned/inject/LocalPlayerMessages"
+	],
+	"net/minecraft/world/level/ChunkPos": [
+		"net/emutils/client/versioned/inject/ChunkPosCoordinates"
+	],
+	"net/minecraft/client/multiplayer/ClientLevel": [
+		"net/emutils/client/versioned/inject/ClientLevelClock"
+	],
+	"net/minecraft/client/multiplayer/ClientPacketListener": [
+		"net/emutils/client/versioned/inject/ConnectionOnlineMode"
+	],
+	"net/minecraft/world/item/component/ItemContainerContents": [
+		"net/emutils/client/versioned/inject/ContainerContentsCopies"
+	],
+	"net/minecraft/client/renderer/GameRenderer": [
+		"net/emutils/client/versioned/inject/GameRendererTargets"
+	]
+}

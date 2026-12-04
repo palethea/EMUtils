@@ -3,12 +3,24 @@
 	"package": "net.emutils.client.versioned.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"BackgroundWindowMixin",
 		"CameraRenderStateMixin",
+		"ChatAddMessageMixin",
+		"FireOverlayAccessor",
+		"FireOverlayMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
 		"HotbarDropMixin",
+		"HudHiddenWhileZoomingMixin",
+		"LightmapRenderStateExtractorMixin",
+		"MinecraftClientMixin",
+		"MinecraftPickAccessor",
 		"MouseCursorMixin",
-		"UnderwaterOverlayMixin"
+		"PauseScreenSettingsIconMixin",
+		"TitleScreenMixin",
+		"UnderwaterOverlayMixin",
+		"WeatherTickMixin",
+		"ZoomFovMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

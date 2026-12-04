@@ -295,6 +295,10 @@ public final class CommandShortcutsScreen extends UiPanelScreen {
 		double mouseX = click.x();
 		double mouseY = click.y();
 		boolean left = click.button() == InputConstants.MOUSE_BUTTON_LEFT;
+		// A press on a long menu's scrollbar drags it instead of closing the menu (#281).
+		if (menu != null && menu.pressScrollbar(mouseX, mouseY)) {
+			return true;
+		}
 		if (menu != null) {
 			menu.mouseClicked(mouseX, mouseY);
 			menu = null;
@@ -364,6 +368,9 @@ public final class CommandShortcutsScreen extends UiPanelScreen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+		if (menu != null && menu.mouseDragged(click.y())) {
+			return true;
+		}
 		if (!overlayOpen() && scroll.mouseDragged(click.y())) {
 			return true;
 		}
@@ -372,6 +379,9 @@ public final class CommandShortcutsScreen extends UiPanelScreen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent click) {
+		if (menu != null && menu.mouseReleased()) {
+			return true;
+		}
 		if (scroll.mouseReleased()) {
 			return true;
 		}
@@ -381,6 +391,9 @@ public final class CommandShortcutsScreen extends UiPanelScreen {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
 		if (closing() || sheet != null || dialog != null) {
+			return true;
+		}
+		if (menu != null && menu.mouseScrolled(mouseX, mouseY, verticalAmount)) {
 			return true;
 		}
 		menu = null;

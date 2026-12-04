@@ -2,6 +2,7 @@ package net.emutils.client.mixin;
 
 import java.util.function.BooleanSupplier;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.HitResult;
@@ -29,10 +30,6 @@ public abstract class MinecraftFreeCameraInputMixin {
 
 	@Shadow
 	public abstract void setCameraEntity(Entity entity);
-
-	@Shadow
-	private void pick(float tickDelta) {
-	}
 
 	@Shadow
 	private boolean startAttack() {
@@ -97,7 +94,7 @@ public abstract class MinecraftFreeCameraInputMixin {
 		emutils$replayingFreeCameraInput = true;
 		try {
 			setCameraEntity(player);
-			pick(1.0F);
+			VersionedGame.pick((Minecraft) (Object) this, 1.0F);
 			return action.getAsBoolean();
 		} finally {
 			setCameraEntity(previousCamera == null ? player : previousCamera);

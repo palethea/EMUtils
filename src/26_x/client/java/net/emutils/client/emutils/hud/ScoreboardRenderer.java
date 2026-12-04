@@ -10,6 +10,7 @@ import net.emutils.client.emutils.gui.ui.UiOpacity;
 import net.emutils.client.emutils.gui.ui.UiRasterScale;
 import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
+import net.emutils.client.versioned.VersionedFabric;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
@@ -61,7 +62,7 @@ public final class ScoreboardRenderer {
 	public static void register() {
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, vanilla -> (context, tickCounter) -> {
 			if (!render(context)) {
-				vanilla.extractRenderState(context, tickCounter);
+				VersionedFabric.drawHudElement(vanilla, context, tickCounter);
 			}
 		});
 	}

@@ -21,6 +21,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedGame;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -511,7 +512,7 @@ final class MapImporter {
 		ChunkMap chunks = level.getChunkSource().chunkMap;
 		if (version < dataVersion) {
 			CompoundTag context = ChunkMap.getChunkDataFixContextTag(level.dimension(), level.getChunkSource().getGenerator().getTypeNameForDataFixer());
-			tag = chunks.upgradeChunkTag(tag, -1, context, dataVersion);
+			tag = VersionedGame.upgradeChunkTag(chunks, tag, context);
 		}
 		int ceiling = level.dimensionType().hasCeiling() ? level.getMinY() + level.dimensionType().logicalHeight() - 1 : MapSampler.SURFACE;
 		SavedChunk saved = SavedChunk.parse(tag, dataVersion, level.getMinY(), level.getHeight(), ceiling, world.biomes());

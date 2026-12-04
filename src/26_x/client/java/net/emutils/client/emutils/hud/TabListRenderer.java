@@ -17,6 +17,8 @@ import net.emutils.client.emutils.gui.ui.UiRasterScale;
 import net.emutils.client.emutils.gui.ui.UiShapes;
 import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
+import net.emutils.client.versioned.VersionedFabric;
+import net.emutils.client.versioned.VersionedScreens;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
@@ -190,7 +192,7 @@ public final class TabListRenderer {
 	public static void register() {
 		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, vanilla -> (context, tickCounter) -> {
 			if (!render(context)) {
-				vanilla.extractRenderState(context, tickCounter);
+				VersionedFabric.drawHudElement(vanilla, context, tickCounter);
 			}
 		});
 	}
@@ -582,7 +584,7 @@ public final class TabListRenderer {
 
 		int rowBackground = UiOpacity.apply(UiTheme.fade(client.options.getBackgroundColor(ROW_COLOR), opacity));
 		int gridX = x + layout.paddingX() + (layout.contentWidth() - layout.gridWidth()) / 2;
-		long guiTicks = client.gui.hud.getGuiTicks();
+		long guiTicks = VersionedScreens.hud(client).getGuiTicks();
 		Set<UUID> present = entries.stream().map(TabListData.Entry::id).collect(Collectors.toSet());
 		HEALTH_STATES.keySet().removeIf(id -> !present.contains(id));
 		// Only the players' cells, as vanilla draws them: a last column that isn't full ends early.
@@ -738,7 +740,7 @@ public final class TabListRenderer {
 			&& (!client.isLocalServer() || client.player.connection.getListedOnlinePlayers().size() > 1 || objective != null));
 		if (!forced) {
 			// Vanilla's list also announces itself to the narrator when it becomes visible.
-			client.gui.hud.getTabList().setVisible(show);
+			VersionedScreens.hud(client).getTabList().setVisible(show);
 		}
 		// The list fades and slides in as Tab is pressed and out as it's let go, at the menus' animation speed
 		// (Fast is twice as quick, Off is instant). It keeps drawing while it closes.

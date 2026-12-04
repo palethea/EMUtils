@@ -331,6 +331,10 @@ public final class EMUtilsTexts {
         "emutils.hub.feature.free_camera.desc";
     public static final String HUB_FEATURE_NO_FOG_DESC =
         "emutils.hub.feature.no_fog.desc";
+    public static final String HUB_FEATURE_FOOD_HUD_APPLESKIN_DESC =
+        "emutils.hub.feature.food_hud.appleskin_desc";
+    public static final String UI_HANDLED_BY =
+        "emutils.ui.handled_by";
     public static final String HUB_FEATURE_NO_FOG_SHADERS_DESC =
         "emutils.hub.feature.no_fog.shaders_desc";
     public static final String HUB_FEATURE_CLEAR_UNDERWATER_DESC =
@@ -451,6 +455,20 @@ public final class EMUtilsTexts {
         "emutils.option.smart_chat_filters";
     public static final String OPTION_DUPLICATE_MESSAGE_TIME_WINDOW =
         "emutils.option.duplicate_message_time_window";
+    public static final String OPTION_CHAT_HISTORY_LENGTH =
+        "emutils.option.chat_history_length";
+    public static final String OPTION_KEEP_CHAT_ACROSS_SERVERS =
+        "emutils.option.keep_chat_across_servers";
+    public static final String OPTION_CHAT_SEARCH =
+        "emutils.option.chat_search";
+    public static final String CHAT_SEARCH_HINT =
+        "emutils.chat.search.hint";
+    public static final String CHAT_SEARCH_MATCH =
+        "emutils.chat.search.match";
+    public static final String CHAT_SEARCH_MATCHES =
+        "emutils.chat.search.matches";
+    public static final String CHAT_JOINED =
+        "emutils.chat.joined";
     public static final String OPTION_DUPLICATE_MESSAGE_WINDOW =
         "emutils.option.duplicate_message_window";
     public static final String OPTION_CHAT_MENTION_ALERTS =
@@ -889,6 +907,22 @@ public final class EMUtilsTexts {
     public static final String OPTION_LOOK_AT_INFO_EFFECTS = "emutils.option.look_at_info_effects";
     public static final String UI_LOOK_AT_SECTION_BLOCK = "emutils.ui.look_at.section.block";
     public static final String UI_LOOK_AT_SECTION_ENTITY = "emutils.ui.look_at.section.entity";
+    public static final String HUB_ITEM_PICKUP_LOG = "emutils.hub.item_pickup_log";
+    public static final String HUB_FEATURE_ITEM_PICKUP_LOG_DESC = "emutils.hub.feature.item_pickup_log.desc";
+    public static final String HUD_ELEMENT_ITEM_PICKUP_LOG = "emutils.hud.element.item_pickup_log";
+    public static final String OPTION_ITEM_PICKUP_LOG = "emutils.option.item_pickup_log";
+    public static final String OPTION_ITEM_PICKUP_LOG_DURATION = "emutils.option.item_pickup_log_duration";
+    public static final String OPTION_ITEM_PICKUP_LOG_LINES = "emutils.option.item_pickup_log_lines";
+    public static final String OPTION_ITEM_PICKUP_LOG_SHOW_TOTAL = "emutils.option.item_pickup_log_show_total";
+    public static final String HUB_BLOCK_OUTLINE = "emutils.hub.block_outline";
+    public static final String HUB_FEATURE_BLOCK_OUTLINE_DESC = "emutils.hub.feature.block_outline.desc";
+    public static final String OPTION_BLOCK_OUTLINE = "emutils.option.block_outline";
+    public static final String OPTION_BLOCK_OUTLINE_COLOR = "emutils.option.block_outline_color";
+    public static final String OPTION_BLOCK_OUTLINE_OPACITY = "emutils.option.block_outline_opacity";
+    public static final String OPTION_BLOCK_OUTLINE_THICKNESS = "emutils.option.block_outline_thickness";
+    public static final String OPTION_BLOCK_OUTLINE_FILL = "emutils.option.block_outline_fill";
+    public static final String OPTION_BLOCK_OUTLINE_FILL_COLOR = "emutils.option.block_outline_fill_color";
+    public static final String OPTION_BLOCK_OUTLINE_FILL_OPACITY = "emutils.option.block_outline_fill_opacity";
     public static final String HUB_ARMOR_STATUS = "emutils.hub.armor_status";
     public static final String HUB_FEATURE_ARMOR_STATUS_DESC = "emutils.hub.feature.armor_status.desc";
     public static final String HUD_ELEMENT_ARMOR_STATUS = "emutils.hud.element.armor_status";

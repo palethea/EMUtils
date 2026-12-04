@@ -1,13 +1,12 @@
 package net.emutils.client.emutils.debug;
 
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.emutils.compat.MinecraftClientCompat;
+import net.emutils.client.mixin.CreateWorldScreenInvoker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 
 public final class SmokeLaunchVerifier {
 	private static final String ENABLED_PROPERTY = "emutils.smokeLaunch";
@@ -30,7 +29,6 @@ public final class SmokeLaunchVerifier {
 	private static int worldTicks;
 	private static boolean requestedWorldCreation;
 	private static boolean clickedCreateWorld;
-	private static Field minecraftScreenField;
 
 	private SmokeLaunchVerifier() {
 	}
@@ -95,6 +93,9 @@ public final class SmokeLaunchVerifier {
 				if (CarryOverCheck.enabled()) {
 					CarryOverCheck.run(client);
 				}
+				if (Boolean.getBoolean("emutils.mixinAudit")) {
+					auditMixins();
+				}
 				EMUtilsClient.LOGGER.info("EMUtils smoke launch verifier reached singleplayer world; stopping Minecraft.");
 				client.stop();
 				registered = false;
@@ -150,89 +151,24 @@ public final class SmokeLaunchVerifier {
 	}
 
 	private static Screen currentScreen(Minecraft client) {
-		if (client.gui != null) {
-			Object guiScreen = tryInvokeNoArgs(client.gui, "screen");
-			if (guiScreen instanceof Screen currentScreen) {
-				return currentScreen;
-			}
-		}
-
-		if (minecraftScreenField == null) {
-			minecraftScreenField = findScreenField();
-		}
-		if (minecraftScreenField == null) {
-			return null;
-		}
-		try {
-			Object screen = minecraftScreenField.get(client);
-			return screen instanceof Screen currentScreen ? currentScreen : null;
-		} catch (IllegalAccessException exception) {
-			throw new IllegalStateException("Failed to inspect current Minecraft screen field", exception);
-		}
-	}
-
-	private static Object tryInvokeNoArgs(Object target, String methodName) {
-		Method method = findMethod(target.getClass(), methodName, 0);
-		return method == null ? null : invoke(target, method);
-	}
-
-	private static Method findMethod(Class<?> type, String methodName, int parameterCount) {
-		Class<?> currentClass = type;
-		while (currentClass != null) {
-			for (Method method : currentClass.getDeclaredMethods()) {
-				if (method.getName().equals(methodName) && method.getParameterCount() == parameterCount) {
-					method.setAccessible(true);
-					return method;
-				}
-			}
-			currentClass = currentClass.getSuperclass();
-		}
-		return null;
-	}
-
-	private static Object invoke(Object target, Method method, Object... args) {
-		try {
-			return method.invoke(target, args);
-		} catch (IllegalAccessException exception) {
-			throw new IllegalStateException("Could not invoke " + method.getName() + " on " + target.getClass().getName(), exception);
-		} catch (InvocationTargetException exception) {
-			Throwable cause = exception.getCause();
-			if (cause instanceof RuntimeException runtimeException) {
-				throw runtimeException;
-			}
-			if (cause instanceof Error error) {
-				throw error;
-			}
-			throw new IllegalStateException("Could not invoke " + method.getName() + " on " + target.getClass().getName(), cause);
-		}
-	}
-
-	private static Field findScreenField() {
-		for (Field field : Minecraft.class.getDeclaredFields()) {
-			if (Screen.class.isAssignableFrom(field.getType())) {
-				field.setAccessible(true);
-				return field;
-			}
-		}
-		return null;
+		return MinecraftClientCompat.screen(client);
 	}
 
 	private static void invokeCreateWorld(CreateWorldScreen createWorldScreen) {
+		((CreateWorldScreenInvoker) createWorldScreen).emutils$onCreate();
+	}
+
+	/**
+	 * Loads every class a mixin targets, so each mixin is applied and checked, not only those whose classes the
+	 * launch happened to load (#279). Run in the real-game launch of obfuscated versions, where a target that
+	 * didn't remap only fails once its class loads, such as a screen that's never opened in the test.
+	 */
+	private static void auditMixins() {
 		try {
-			Method onCreate = CreateWorldScreen.class.getDeclaredMethod("onCreate");
-			onCreate.setAccessible(true);
-			onCreate.invoke(createWorldScreen);
-		} catch (NoSuchMethodException | IllegalAccessException exception) {
-			throw new IllegalStateException("Failed to start EMUtils singleplayer test world", exception);
-		} catch (InvocationTargetException exception) {
-			Throwable cause = exception.getCause();
-			if (cause instanceof RuntimeException runtimeException) {
-				throw runtimeException;
-			}
-			if (cause instanceof Error error) {
-				throw error;
-			}
-			throw new IllegalStateException("Failed to start EMUtils singleplayer test world", cause);
+			org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+			EMUtilsClient.LOGGER.info("EMUtils mixin audit passed.");
+		} catch (Throwable throwable) {
+			EMUtilsClient.LOGGER.error("EMUtils mixin audit FAILED.", throwable);
 		}
 	}
 }

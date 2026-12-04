@@ -56,6 +56,7 @@ import net.emutils.client.emutils.map.RadarGroup;
 import net.emutils.client.emutils.map.MinimapRenderer;
 import net.emutils.client.emutils.map.MinimapShape;
 import net.emutils.client.emutils.map.MinimapZoom;
+import net.emutils.client.emutils.gui.ui.UiContextMenu;
 import net.emutils.client.emutils.map.WorldMapScreen;
 import net.emutils.client.emutils.map.MapServerRules;
 import net.emutils.client.emutils.hud.ArmorStatusRenderer;
@@ -110,6 +111,8 @@ import net.emutils.client.emutils.tweaks.FreelookManager;
 import net.emutils.client.emutils.tweaks.SkyFlashAccess;
 import net.emutils.client.emutils.waypoint.ExplorerMaps;
 import net.emutils.client.emutils.waypoint.Waypoint;
+import net.emutils.client.versioned.VersionedGame;
+import net.emutils.client.versioned.VersionedInput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.emutils.client.emutils.compat.XaeroMapIntegration;
 import net.emutils.client.emutils.render.MapLineClip;
@@ -136,6 +139,7 @@ import net.emutils.client.emutils.util.ChatActions;
 import net.emutils.client.emutils.util.DataFiles;
 import net.emutils.client.emutils.util.EMUtilsPaths;
 import net.emutils.client.versioned.VersionedScreens;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -161,7 +165,6 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.BeaconScreen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -247,6 +250,10 @@ public final class UiSnapshotter {
 	/** Where the player stood when the quick wins section began; its test blocks are placed around it. */
 	private static BlockPos quickWinsOrigin = BlockPos.ZERO;
 	private static BlockPos sortChest = BlockPos.ZERO;
+	private static @Nullable String manyWorldsFirst;
+	private static final List<String> manyWorldsMade = new ArrayList<>();
+	private static int manyWorldsBefore;
+	private static int manyWorldsWait;
 	private static int armorStatusSounds;
 	private static int scoreboardWidth;
 	private static Vec3 freeCameraStart = Vec3.ZERO;
@@ -564,7 +571,7 @@ public final class UiSnapshotter {
 					screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
 					screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
 					screen.keyPressed(new KeyEvent(InputConstants.KEY_END, 0, 0));
-					" # edited".codePoints().forEach(codepoint -> screen.charTyped(new CharacterEvent(codepoint)));
+					" # edited".codePoints().forEach(codepoint -> screen.charTyped(VersionedInput.characterEvent(codepoint)));
 					screen.keyPressed(new KeyEvent(InputConstants.KEY_UP, 0, InputConstants.MOD_SHIFT));
 				}
 				next();
@@ -2437,6 +2444,7 @@ public final class UiSnapshotter {
 					InventorySearch.setQueryForSnapshot("");
 					searchChest = client.player.blockPosition().offset(2, 0, 0);
 					String chest = searchChest.getX() + " " + searchChest.getY() + " " + searchChest.getZ();
+					clearAbove(client, searchChest);
 					command(client, "clear @s");
 					command(client, "setblock " + chest + " minecraft:chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:5},{Slot:1b,id:\"minecraft:stone\",count:64},{Slot:2b,id:\"minecraft:oak_log\",count:12},{Slot:3b,id:\"minecraft:iron_ingot\",count:9}]}");
 					command(client, "give @s minecraft:shulker_box[minecraft:container=[{slot:0,item:{id:\"minecraft:diamond\",count:3}}]]");
@@ -2536,6 +2544,7 @@ public final class UiSnapshotter {
 					config.setSortSpeed(InventorySortSpeed.NORMAL);
 					sortChest = client.player.blockPosition().offset(2, 0, 0);
 					String chest = sortChest.getX() + " " + sortChest.getY() + " " + sortChest.getZ();
+					clearAbove(client, sortChest);
 					command(client, "setblock " + chest + " minecraft:chest{Items:[{Slot:0b,id:\"minecraft:stone\",count:8},{Slot:1b,id:\"minecraft:apple\",count:3},{Slot:2b,id:\"minecraft:diamond\",count:2}]}");
 				}
 				if (stepTicks == 15) {
@@ -3146,7 +3155,7 @@ public final class UiSnapshotter {
 					EMUtilsClient.tweaks().freeCamera().placeForSnapshot(freeCameraStart.x - 12, freeCameraStart.y + 4, freeCameraStart.z, -90.0F, 10.0F);
 				}
 				if (stepTicks == 20) {
-					float fov = client.gameRenderer.mainCamera().getFov();
+					float fov = VersionedGame.cameraFov(client);
 					check(Math.abs(fov - 30.0F) < 0.5F, "with Camera FOV at 30, the detached camera's field of view is 30 (" + fov + ")");
 				}
 				captureAfter(client, 30, "free camera with a 30 degree field of view, looking at the wall");
@@ -3356,7 +3365,7 @@ public final class UiSnapshotter {
 					next();
 				}
 			}
-			// Low Shield and Small Totem (#193): the same shield and totem pop, drawn normally and with the tweaks on.
+			// Low Shield and Small Totem (#193): the same shield, down and raised, and the same totem pop and held totems, drawn normally and with the tweaks on.
 			case 372 -> {
 				if (stepTicks == 1) {
 					EMUtilsClient.config().resetLowShieldDefaults();
@@ -3367,32 +3376,42 @@ public final class UiSnapshotter {
 					command(client, "item replace entity @s weapon.mainhand with minecraft:shield");
 					command(client, "tp @s ~ ~ ~ -90 0");
 				}
-				if (stepTicks == 15) {
+				if (stepTicks == 12) {
+					grab(client, "shield down, normal");
+					EMUtilsClient.config().setTweakLowShield(true);
+					EMUtilsClient.config().setLowShieldAmount(100);
+				}
+				if (stepTicks == 22) {
+					check(!client.player.isUsingItem(), "the shield is down for the Low Shield snapshots");
+					grab(client, "shield down, low shield at the most");
+					EMUtilsClient.config().resetLowShieldDefaults();
+				}
+				if (stepTicks == 35) {
 					// Held down, or the game lets go of the shield again on the next tick.
 					client.options.keyUse.setDown(true);
 				}
-				if (stepTicks == 30) {
+				if (stepTicks == 50) {
 					check(client.player.isUsingItem(), "the shield is raised for the Low Shield snapshots");
 					grab(client, "shield raised, normal");
 					EMUtilsClient.config().setTweakLowShield(true);
 				}
-				if (stepTicks == 40) {
+				if (stepTicks == 60) {
 					grab(client, "shield raised, low shield");
 					EMUtilsClient.config().setLowShieldAmount(100);
 				}
-				if (stepTicks == 50) {
+				if (stepTicks == 70) {
 					grab(client, "shield raised, low shield at the most");
 					client.options.keyUse.setDown(false);
 					EMUtilsClient.config().resetLowShieldDefaults();
 					command(client, "item replace entity @s weapon.offhand with minecraft:totem_of_undying");
 				}
-				if (stepTicks == 60) {
+				if (stepTicks == 80) {
 					command(client, "damage @s 100 minecraft:generic");
 				}
-				if (stepTicks == 80) {
+				if (stepTicks == 100) {
 					grab(client, "totem pop, normal");
 				}
-				if (stepTicks >= 130) {
+				if (stepTicks >= 150) {
 					command(client, "item replace entity @s weapon.offhand with minecraft:totem_of_undying");
 					EMUtilsClient.config().setTweakSmallTotem(true);
 					next();
@@ -3432,6 +3451,12 @@ public final class UiSnapshotter {
 				if (stepTicks == 175) {
 					grab(client, "totems held, low totem at the most");
 					EMUtilsClient.config().resetLowTotemDefaults();
+					EMUtilsClient.config().setTweakSmallTotem(true);
+					EMUtilsClient.config().setSmallTotemSize(20);
+				}
+				if (stepTicks == 185) {
+					grab(client, "totems held, smallest totem");
+					EMUtilsClient.config().resetSmallTotemDefaults();
 					command(client, "item replace entity @s weapon.mainhand with minecraft:air");
 					command(client, "item replace entity @s weapon.offhand with minecraft:air");
 					next();
@@ -4511,6 +4536,401 @@ public final class UiSnapshotter {
 					next();
 				}
 			}
+			// A long world menu (#281): with many worlds the world chip's menu stays on screen and scrolls, opens
+			// scrolled to the world shown, and the mouse wheel over it scrolls it instead of closing it.
+			case 423 -> {
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 3);
+					EMUtilsConfig config = EMUtilsClient.config();
+					config.setMinimap(true);
+					config.setWorldMap(true);
+				}
+				// Worlds can only be made once the map has taken the chunks around you for one.
+				if (stepTicks == 2 && MapManager.worldIdForSnapshot() == null) {
+					stepTicks = 1;
+					if (++manyWorldsWait > 400) {
+						check(false, "the map picked a world for the long world menu within 20 seconds");
+						next();
+					}
+					return;
+				}
+				if (stepTicks == 3) {
+					manyWorldsFirst = MapManager.worldIdForSnapshot();
+					manyWorldsBefore = MapManager.worldCountForSnapshot();
+					manyWorldsMade.clear();
+					for (int i = 0; i < 30; i++) {
+						MapManager.useWorldForSnapshot(null);
+						manyWorldsMade.add(MapManager.worldIdForSnapshot());
+					}
+					check(MapManager.worldCountForSnapshot() == manyWorldsBefore + 30, "30 more worlds were made for the long world menu (" + MapManager.worldCountForSnapshot() + ")");
+					WorldMapScreen.open(client, null);
+				}
+				if (stepTicks == 30 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					map.openChipMenuForSnapshot(true);
+				}
+				if (stepTicks == 40 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					UiContextMenu menu = map.menuForSnapshot();
+					if (menu == null) {
+						check(false, "the world menu opened");
+					} else {
+						int[] bounds = menu.boundsForSnapshot();
+						int screenHeight = client.getWindow().getGuiScaledHeight();
+						check(bounds[1] >= 0 && bounds[1] + bounds[3] <= screenHeight,
+							"the long world menu stays on screen (" + bounds[1] + " to " + (bounds[1] + bounds[3]) + " of " + screenHeight + ")");
+						check(menu.maxScrollForSnapshot() > 0, "the long world menu scrolls (" + menu.maxScrollForSnapshot() + " px)");
+						// The world shown is the newest, at the bottom of the worlds, so the menu opens scrolled down to it.
+						check(menu.scrollOffsetForSnapshot() > 0, "the long world menu opens scrolled to the world shown (" + menu.scrollOffsetForSnapshot() + " px)");
+					}
+				}
+				captureAfter(client, 45, "world map, long world menu opens at the world shown");
+			}
+			case 424 -> {
+				// It opens at the bottom, at the world shown; the wheel goes up to the first world and back down.
+				for (int[] at : new int[][] {{1, 1}, {25, -1}}) {
+					if (stepTicks == at[0] && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map && map.menuForSnapshot() != null) {
+						UiContextMenu menu = map.menuForSnapshot();
+						int[] bounds = menu.boundsForSnapshot();
+						for (int i = 0; i < 40; i++) {
+							map.mouseScrolled(bounds[0] + bounds[2] / 2.0, bounds[1] + bounds[3] / 2.0, 0.0, at[1]);
+						}
+						check(map.menuForSnapshot() == menu, "the mouse wheel over the long world menu keeps it open");
+					}
+				}
+				if (stepTicks == 20 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					UiContextMenu menu = map.menuForSnapshot();
+					check(menu != null && menu.scrollOffsetForSnapshot() == 0,
+						"the mouse wheel scrolls the long world menu up to its first world (" + (menu == null ? "closed" : menu.scrollOffsetForSnapshot() + " px") + ")");
+					grab(client, "world map, long world menu scrolled to its first worlds");
+				}
+				if (stepTicks == 45 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					UiContextMenu menu = map.menuForSnapshot();
+					check(menu != null && menu.scrollOffsetForSnapshot() == menu.maxScrollForSnapshot(),
+						"the mouse wheel scrolls the long world menu back down to its end, with its actions (" + (menu == null ? "closed" : menu.scrollOffsetForSnapshot() + " of " + menu.maxScrollForSnapshot()) + ")");
+				}
+				captureAfter(client, 50, "world map, long world menu scrolled back to its actions");
+			}
+			case 425 -> {
+				if (stepTicks == 1 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					map.onClose();
+				}
+				if (stepTicks == 25) {
+					MapManager.useWorldForSnapshot(manyWorldsFirst == null ? null : MapManager.worldNameForSnapshot(manyWorldsFirst));
+					for (String id : manyWorldsMade) {
+						String name = MapManager.worldNameForSnapshot(id);
+						if (name != null) {
+							MapManager.deleteWorldForSnapshot(name);
+						}
+					}
+					check(MapManager.worldCountForSnapshot() == manyWorldsBefore, "the long world menu's extra worlds are deleted again (" + MapManager.worldCountForSnapshot() + " left, " + manyWorldsBefore + " before)");
+					next();
+				}
+			}
+			// Many dimensions in the top panel (#281): it stops at the screen's edge, and its chips scroll sideways
+			// with the wheel and a drag, and bring the dimension shown into view.
+			case 426 -> {
+				if (stepTicks == 1) {
+					try {
+						check(WorldMapScreen.makeDimensionsForSnapshot(25).size() == 25, "25 dimensions were made for the long top panel");
+					} catch (java.io.IOException exception) {
+						check(false, "25 dimensions were made for the long top panel (" + exception + ")");
+					}
+					WorldMapScreen.open(client, null);
+				}
+				if (stepTicks == 30 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					int[] chips = map.chipsForSnapshot();
+					int screenWidth = client.getWindow().getGuiScaledWidth();
+					check(map.dimensionsForSnapshot().size() > 25, "the top panel has a chip per dimension (" + map.dimensionsForSnapshot().size() + ")");
+					check(chips[4] <= screenWidth, "the long top panel stops at the screen's edge (" + chips[4] + " of " + screenWidth + ")");
+					check(chips[1] > 0, "the long top panel's chips scroll (" + chips[1] + " px)");
+					check(chips[0] == 0 && chips[5] >= chips[2], "the long top panel opens at your own dimension, first (scrolled " + chips[0] + ")");
+				}
+				captureAfter(client, 32, "world map, long top panel");
+			}
+			case 427 -> {
+				if (stepTicks == 1 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					map.scrollChipsForSnapshot(-100.0D);
+				}
+				if (stepTicks == 25 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					int[] chips = map.chipsForSnapshot();
+					check(chips[1] > 0 && chips[0] == chips[1], "the mouse wheel over the top panel scrolls its chips to the end (" + chips[0] + " of " + chips[1] + ")");
+					grab(client, "world map, long top panel scrolled to its end");
+					String before = map.dimensionForSnapshot();
+					map.dragChipsForSnapshot(60.0D);
+					int[] dragged = map.chipsForSnapshot();
+					check(dragged[7] == chips[0] - 60, "dragging the top panel's chips scrolls them back (" + chips[0] + " to " + dragged[7] + ")");
+					check(before.equals(map.dimensionForSnapshot()), "dragging the top panel's chips doesn't switch dimension (" + map.dimensionForSnapshot() + ")");
+					List<String> dimensions = map.dimensionsForSnapshot();
+					// Back at the start, then a switch to the last dimension brings its chip into view.
+					map.scrollChipsForSnapshot(100.0D);
+					map.switchDimensionForSnapshot(dimensions.getLast());
+				}
+				if (stepTicks == 50 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					int[] chips = map.chipsForSnapshot();
+					check(chips[0] > 0 && chips[5] >= chips[2] && chips[5] + chips[6] <= chips[2] + chips[3],
+						"switching to the last dimension scrolls its chip into view (" + chips[5] + "+" + chips[6] + " in " + chips[2] + "+" + chips[3] + ")");
+				}
+				captureAfter(client, 52, "world map, long top panel shows the dimension switched to");
+			}
+			case 428 -> {
+				if (stepTicks == 1 && MinecraftClientCompat.screen(client) instanceof WorldMapScreen map) {
+					map.onClose();
+				}
+				if (stepTicks == 25) {
+					try {
+						check(WorldMapScreen.removeDimensionsForSnapshot() == 0, "the long top panel's extra dimensions are deleted again");
+					} catch (java.io.IOException exception) {
+						check(false, "the long top panel's extra dimensions are deleted again (" + exception + ")");
+					}
+					setGuiScale(client, 2);
+					next();
+				}
+			}
+			// No Spyglass Overlay: looking through a spyglass, with the scope drawn and without it.
+			case 429 -> {
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					EMUtilsClient.config().setTweakNoSpyglassOverlay(false);
+					command(client, "gamemode survival");
+					command(client, "item replace entity @s weapon.mainhand with minecraft:spyglass");
+				}
+				if (stepTicks == 15) {
+					client.options.keyUse.setDown(true);
+				}
+				if (stepTicks == 40) {
+					check(client.player.isUsingItem() && client.player.getUseItem().is(net.minecraft.world.item.Items.SPYGLASS), "the spyglass is up for the No Spyglass Overlay snapshots");
+					grab(client, "spyglass, with its overlay");
+					EMUtilsClient.config().setTweakNoSpyglassOverlay(true);
+				}
+				if (stepTicks == 50) {
+					grab(client, "spyglass, no spyglass overlay");
+				}
+				if (stepTicks == 55) {
+					client.options.keyUse.setDown(false);
+					EMUtilsClient.config().setTweakNoSpyglassOverlay(false);
+					command(client, "item replace entity @s weapon.mainhand with minecraft:air");
+					next();
+				}
+			}
+			// Hover Transfer (#284): in one press, items dragged out of a chest and back in move every time, not only
+			// the first time each slot is passed. The drag goes chest slot 0, a player slot, then chest slot 0 again.
+			case 430 -> {
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					EMUtilsConfig config = EMUtilsClient.config();
+					config.setInventoryToolsEnabled(true);
+					config.setHoverTransferEnabled(true);
+					command(client, "clear @s");
+					sortChest = client.player.blockPosition().offset(2, 0, 0);
+					String chest = sortChest.getX() + " " + sortChest.getY() + " " + sortChest.getZ();
+					clearAbove(client, sortChest);
+					command(client, "setblock " + chest + " minecraft:chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:5}]}");
+				}
+				if (stepTicks == 15) {
+					client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(sortChest), Direction.UP, sortChest, false));
+				}
+				if (stepTicks == 30 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+					// Chest slot 0 to the player's inventory: a quick move puts the diamonds in the last hotbar slot first.
+					hoverDrag(screen, screen.getMenu().getSlot(0), true);
+				}
+				if (stepTicks == 40 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+					net.minecraft.world.inventory.Slot moved = null;
+					for (net.minecraft.world.inventory.Slot slot : screen.getMenu().slots) {
+						if (slot.container == client.player.getInventory() && slot.getItem().is(Items.DIAMOND)) {
+							moved = slot;
+						}
+					}
+					check(moved != null && !screen.getMenu().getSlot(0).hasItem(), "hovering the chest's diamonds moves them to the inventory");
+					if (moved != null) {
+						hoverDrag(screen, moved, false);
+					}
+				}
+				if (stepTicks == 50 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+					check(screen.getMenu().getSlot(0).getItem().is(Items.DIAMOND), "hovering them in the inventory, still holding the button, moves them back to the chest");
+					hoverDrag(screen, screen.getMenu().getSlot(0), false);
+				}
+				if (stepTicks == 60 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+					check(!screen.getMenu().getSlot(0).hasItem(), "hovering the chest slot again in the same drag moves them out again (#284)");
+					MouseButtonInfo left = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1);
+					ScreenMouse.release(screen, new MouseButtonEvent(0, 0, left));
+				}
+				if (stepTicks == 65) {
+					client.gui.setScreen(null);
+					command(client, "setblock " + sortChest.getX() + " " + sortChest.getY() + " " + sortChest.getZ() + " minecraft:air");
+					command(client, "clear @s");
+					next();
+				}
+			}
+			// Chat history (#287): a longer history, search in the chat screen, and chat kept when a world or server is
+			// left. Leaving is the HUD's own disconnect cleanup, called without leaving the test world.
+			case 431 -> {
+				var chat = MinecraftClientCompat.chat(client);
+				var access = (net.emutils.client.emutils.chat.ChatHudAccess) chat;
+				EMUtilsConfig config = EMUtilsClient.config();
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					client.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL);
+					config.setChatFeaturesEnabled(true);
+					config.setChatSearch(true);
+					config.setKeepChatAcrossServers(true);
+					config.setChatHistoryLength(200);
+					chat.clearMessages(true);
+					for (int i = 1; i <= 250; i++) {
+						chat.addClientSystemMessage(Component.literal((i % 50 == 0 ? "Apple pie " : "History line ") + i));
+					}
+					check(access.emutils$searchMatches() == 200, "chat keeps the 200 messages Chat History is set to, not vanilla's 100 (" + access.emutils$searchMatches() + ")");
+					config.setChatHistoryLength(1000);
+					chat.addRecentChat("hello from before");
+					client.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false));
+				}
+				if (stepTicks == 10) {
+					EditBox search = chatSearchBox(client);
+					check(search != null, "the chat screen has a search box");
+					if (search != null) {
+						search.setValue("apple");
+					}
+				}
+				if (stepTicks == 15) {
+					check(access.emutils$searchMatches() == 4, "searching chat for 'apple' finds the 4 messages with it (" + access.emutils$searchMatches() + ")");
+					grab(client, "chat search");
+				}
+				if (stepTicks == 20 && MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.ChatScreen screen) {
+					EditBox search = chatSearchBox(client);
+					if (search != null) {
+						screen.setFocused(search);
+						screen.keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0));
+						check(search.getValue().isEmpty() && access.emutils$searchMatches() == 200, "Escape in the search box clears the search and shows all of chat again");
+						check(MinecraftClientCompat.screen(client) == screen, "Escape in the search box doesn't close chat");
+					}
+				}
+				if (stepTicks == 25) {
+					client.gui.setScreen(null);
+					VersionedScreens.hud(client).onDisconnected();
+					check(access.emutils$searchMatches() == 200 && chat.getRecentChat().contains("hello from before"),
+						"leaving a world keeps chat and the sent messages with Keep Chat Across Servers on");
+					net.emutils.client.emutils.chat.ChatHistory.onJoin(client);
+					check(access.emutils$searchMatches() == 201, "joining the next world marks it in chat");
+				}
+				if (stepTicks == 30) {
+					grab(client, "chat kept across worlds");
+					config.setKeepChatAcrossServers(false);
+					VersionedScreens.hud(client).onDisconnected();
+					check(!access.emutils$hasMessages(), "leaving a world clears chat with Keep Chat Across Servers off");
+					config.resetChatDefaults();
+					SettingsScreen settings = new SettingsScreen(null);
+					client.gui.setScreen(settings);
+					settings.openSheet("chat");
+				}
+				if (stepTicks == 45) {
+					grab(client, "chat features settings");
+				}
+				if (stepTicks == 50) {
+					client.gui.setScreen(null);
+					next();
+				}
+			}
+			// Item Pickup Log (#288): items summoned on the player are picked up and listed, more of the same item adds
+			// to its row and moves it back to the top.
+			case 432 -> {
+				EMUtilsConfig config = EMUtilsClient.config();
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					config.setItemPickupLog(true);
+					net.emutils.client.emutils.hud.ItemPickupLogRenderer.clear();
+					command(client, "clear @s");
+					command(client, "summon item ~ ~ ~ {Item:{id:\"minecraft:cobblestone\",count:12},PickupDelay:0}");
+				}
+				if (stepTicks == 10) {
+					command(client, "summon item ~ ~ ~ {Item:{id:\"minecraft:oak_log\",count:4},PickupDelay:0}");
+					command(client, "summon item ~ ~ ~ {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:0}");
+				}
+				if (stepTicks == 20) {
+					command(client, "summon item ~ ~ ~ {Item:{id:\"minecraft:cobblestone\",count:5},PickupDelay:0}");
+				}
+				if (stepTicks == 35) {
+					List<String> rows = net.emutils.client.emutils.hud.ItemPickupLogRenderer.rowsForSnapshot();
+					check(rows.contains("4 oak_log") && rows.contains("1 diamond"), "the pickup log lists the oak logs and the diamond picked up (" + rows + ")");
+					check(!rows.isEmpty() && rows.getFirst().equals("17 cobblestone"), "more cobblestone adds to its row and moves it back to the top (" + rows + ")");
+					check(rows.size() == 3, "the pickup log has a row per item (" + rows.size() + ")");
+					grab(client, "item pickup log");
+				}
+				if (stepTicks == 40) {
+					SettingsScreen settings = new SettingsScreen(null);
+					client.gui.setScreen(settings);
+					settings.openSheet("item_pickup_log");
+				}
+				if (stepTicks == 55) {
+					grab(client, "item pickup log settings");
+				}
+				if (stepTicks == 60) {
+					client.gui.setScreen(null);
+					config.resetItemPickupLogDefaults();
+					net.emutils.client.emutils.hud.ItemPickupLogRenderer.clear();
+					command(client, "clear @s");
+					next();
+				}
+			}
+			// Block Outline (#289): a stone block in front of the player, outlined in its own color and thickness, then
+			// filled.
+			case 433 -> {
+				EMUtilsConfig config = EMUtilsClient.config();
+				net.minecraft.core.BlockPos feet = client.player.blockPosition();
+				net.minecraft.core.BlockPos block = blockOutlineTarget == null ? feet.offset(0, 0, 2) : blockOutlineTarget;
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					blockOutlineTarget = block;
+					// Facing south at a stone block on a clear, flat spot, like Look At Info's snapshots.
+					command(client, "tp @s " + (feet.getX() + 0.5) + " " + feet.getY() + " " + (feet.getZ() + 0.5) + " 0 30");
+					command(client, "fill ~-2 ~ ~-2 ~2 ~4 ~5 minecraft:air");
+					command(client, "fill ~-2 ~-1 ~-2 ~2 ~-1 ~5 minecraft:grass_block");
+					command(client, "setblock " + block.getX() + " " + block.getY() + " " + block.getZ() + " minecraft:stone");
+					command(client, "time set 6000");
+				}
+				if (stepTicks == 5) {
+					client.player.setYRot(0.0F);
+					client.player.setXRot(30.0F);
+					// Half broken, so every shot shows whether the breaking cracks still show through the outline.
+					client.level.destroyBlockProgress(BLOCK_OUTLINE_BREAKER, block, 6);
+				}
+				if (stepTicks == 15) {
+					check(client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getBlockPos().equals(block),
+						"the player looks at the stone block for the Block Outline snapshots (" + client.hitResult + ")");
+					grab(client, "block outline, vanilla");
+					blockOutlineDrawn = net.emutils.client.emutils.render.BlockOutlineRenderer.drawnForSnapshot();
+					config.setBlockOutline(true);
+					config.setBlockOutlineColor(0x55FFFF);
+					config.setBlockOutlineOpacity(100);
+					config.setBlockOutlineThickness(6);
+				}
+				if (stepTicks == 25) {
+					check(net.emutils.client.emutils.render.BlockOutlineRenderer.drawnForSnapshot() > blockOutlineDrawn, "Block Outline draws the outline around the block looked at");
+					grab(client, "block outline, custom color and thickness");
+					config.setBlockOutlineFill(true);
+					config.setBlockOutlineFillColor(0x55FFFF);
+					config.setBlockOutlineFillOpacity(30);
+				}
+				if (stepTicks == 35) {
+					grab(client, "block outline, filled");
+					SettingsScreen settings = new SettingsScreen(null);
+					client.gui.setScreen(settings);
+					settings.openSheet("block_outline");
+				}
+				if (stepTicks == 50) {
+					grab(client, "block outline settings");
+				}
+				if (stepTicks == 55) {
+					client.gui.setScreen(null);
+					config.resetBlockOutlineDefaults();
+					client.level.destroyBlockProgress(BLOCK_OUTLINE_BREAKER, block, -1);
+					command(client, "setblock " + block.getX() + " " + block.getY() + " " + block.getZ() + " minecraft:air");
+					blockOutlineTarget = null;
+					next();
+				}
+			}
 			// The big map tests (#239), in the kept world (-PemutilsTestWorld): generated once with Chunky, a
 			// 2048-block radius around 0, 0, then the map measured opening it from nothing, at Fastest, Normal and
 			// Fast. Normal runs never get here: their steps end before.
@@ -4532,6 +4952,10 @@ public final class UiSnapshotter {
 	}
 
 	private static boolean xaeroTestMade;
+	private static net.minecraft.core.BlockPos blockOutlineTarget;
+	private static int blockOutlineDrawn;
+	/** The made-up entity id the Block Outline snapshots break the stone block as. */
+	private static final int BLOCK_OUTLINE_BREAKER = -4330;
 
 	private static void deleteTree(java.nio.file.Path root) throws java.io.IOException {
 		if (java.nio.file.Files.isDirectory(root)) {
@@ -4831,10 +5255,13 @@ public final class UiSnapshotter {
 		for (GuiEventListener child : screen.children()) {
 			if (SettingsIconButton.is(child)) {
 				emutils = (AbstractWidget) child;
-			} else if (child instanceof SpriteIconButton icon) {
-				others.add(icon);
-			} else if (child instanceof AbstractWidget widget && widget.getX() < 20 && widget.getY() < 20) {
-				cornerButton = true;
+			} else if (child instanceof AbstractWidget widget) {
+				// The row is every widget at the icon's height, not only icons: 1.21.11's pause menu has no
+				// icon row, so there the icon starts the Options button's row.
+				others.add(widget);
+				if (!(widget instanceof SpriteIconButton) && widget.getX() < 20 && widget.getY() < 20) {
+					cornerButton = true;
+				}
 			}
 		}
 		AbstractWidget icon = emutils;
@@ -5728,12 +6155,18 @@ public final class UiSnapshotter {
 		}
 	}
 
+	/** A chest with something solid above it won't open, and the terrain differs between Minecraft versions. */
+	private static void clearAbove(Minecraft client, BlockPos pos) {
+		BlockPos above = pos.above();
+		command(client, "setblock " + above.getX() + " " + above.getY() + " " + above.getZ() + " minecraft:air");
+	}
+
 	private static void press(Screen screen, int key, int modifiers) {
 		screen.keyPressed(new KeyEvent(key, 0, modifiers));
 	}
 
 	private static void type(Screen screen, String text) {
-		text.codePoints().forEach(codepoint -> screen.charTyped(new CharacterEvent(codepoint)));
+		text.codePoints().forEach(codepoint -> screen.charTyped(VersionedInput.characterEvent(codepoint)));
 	}
 
 	/**
@@ -5774,7 +6207,7 @@ public final class UiSnapshotter {
 		field.setFocused(true);
 		field.setText("a" + emoji + "b");
 		field.select(2, 2);
-		field.charTyped(new CharacterEvent('X'), () -> {
+		field.charTyped(VersionedInput.characterEvent('X'), () -> {
 		});
 		check(field.text().equals("aX" + emoji + "b"), "a caret placed inside an emoji moves before it");
 		field.select(5, 5);
@@ -6036,6 +6469,31 @@ public final class UiSnapshotter {
 	private static String screenName(Minecraft client) {
 		Screen screen = MinecraftClientCompat.screen(client);
 		return screen == null ? "no screen" : screen.getClass().getSimpleName();
+	}
+
+	/** The chat screen's search box (#287), or null. */
+	private static @Nullable EditBox chatSearchBox(Minecraft client) {
+		if (MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.ChatScreen screen) {
+			for (var child : screen.children()) {
+				if (child instanceof EditBox box && box.getY() < screen.height - 20) {
+					return box;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Hover Transfer: Shift + left press on {@code slot} when {@code press}, else a Shift + left drag onto it. */
+	static void hoverDrag(AbstractContainerScreen<?> screen, net.minecraft.world.inventory.Slot slot, boolean press) {
+		HandledScreenAccessor panel = (HandledScreenAccessor) screen;
+		MouseButtonInfo shiftLeft = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1);
+		double x = panel.emutils$getLeftPos() + slot.x + 8;
+		double y = panel.emutils$getTopPos() + slot.y + 8;
+		if (press) {
+			ScreenMouse.click(screen, new MouseButtonEvent(x, y, shiftLeft));
+		} else {
+			ScreenMouse.drag(screen, new MouseButtonEvent(x, y, shiftLeft), 1.0D, 1.0D);
+		}
 	}
 
 	private static void next() {

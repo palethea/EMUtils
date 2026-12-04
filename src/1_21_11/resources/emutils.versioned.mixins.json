@@ -1,0 +1,35 @@
+{
+	"required": true,
+	"package": "net.emutils.client.versioned.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"BackgroundWindowMixin",
+		"ChatAddMessageMixin",
+		"ChunkPosCoordinatesMixin",
+		"ClientLevelClockMixin",
+		"ConnectionOnlineModeMixin",
+		"ContainerContentsCopiesMixin",
+		"FireOverlayAccessor",
+		"FireOverlayMixin",
+		"FirstPersonHeldItemMixin",
+		"FogRendererMixin",
+		"FreeCameraCullingMixin",
+		"GameRendererFovAccessor",
+		"GameRendererTargetsMixin",
+		"HotbarDropMixin",
+		"HudHiddenWhileZoomingMixin",
+		"HudScreensMixin",
+		"LightTextureMixin",
+		"LocalPlayerMessagesMixin",
+		"MinecraftClientMixin",
+		"MouseCursorMixin",
+		"PauseScreenSettingsIconMixin",
+		"TitleScreenMixin",
+		"UnderwaterOverlayMixin",
+		"WeatherTickMixin",
+		"ZoomFovMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Arrays;
 import java.util.List;
+import net.emutils.client.versioned.VersionedLevelRender;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -37,6 +38,7 @@ public final class WorldLines {
 		private final Vector4f end = new Vector4f();
 		private final Vector4f startView = new Vector4f();
 		private final Vector4f endView = new Vector4f();
+		private final Matrix4f viewRotation = new Matrix4f();
 
 		/** Fills the batch with {@code lines} as seen from {@code camera}, for a pose stack not moved to the camera. */
 		public Batch prepare(List<Line> lines, CameraRenderState camera) {
@@ -49,7 +51,7 @@ public final class WorldLines {
 			double camX = camera.pos.x;
 			double camY = camera.pos.y;
 			double camZ = camera.pos.z;
-			Matrix4f view = camera.viewRotationMatrix;
+			Matrix4f view = VersionedLevelRender.viewRotation(camera, viewRotation);
 			count = 0;
 			for (Line line : lines) {
 				start.set((float) (line.x1() - camX), (float) (line.y1() - camY), (float) (line.z1() - camZ), 1.0F);

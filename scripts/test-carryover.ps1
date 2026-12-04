@@ -11,8 +11,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$env:JAVA_HOME = 'C:\Users\matti\.jdks\jdk-25.0.3+9'
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+. (Join-Path $PSScriptRoot 'jdk.ps1')
+Use-Jdk25
 
 . (Join-Path $PSScriptRoot 'mc-versions.ps1')
 if (-not $Versions -or $Versions.Count -eq 0) {
@@ -45,6 +45,8 @@ try {
             )
             $process = Start-Process -FilePath 'java' -ArgumentList $arguments -NoNewWindow -PassThru `
                 -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            # Windows PowerShell only reports the exit code of a process whose handle was read while it ran.
+            $null = $process.Handle
             if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
                 Stop-Process -Id $process.Id -Force
                 $failures.Add("$version from $release`: did not finish within $TimeoutSeconds seconds")

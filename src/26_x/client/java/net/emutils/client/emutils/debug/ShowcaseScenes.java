@@ -30,6 +30,7 @@ import net.emutils.client.emutils.screenshot.gui.GalleryScreen;
 import net.emutils.client.emutils.waypoint.gui.WaypointsScreen;
 import net.emutils.client.mixin.HandledScreenAccessor;
 import net.emutils.client.mixin.MouseAccess;
+import net.emutils.client.versioned.VersionedInput;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -37,7 +38,6 @@ import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.server.IntegratedServer;
@@ -452,7 +452,7 @@ final class ShowcaseScenes {
 		}
 		if (t == 35 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
 			screen.keyPressed(new KeyEvent(InputConstants.KEY_F, 0, InputConstants.MOD_CONTROL));
-			"diamond".codePoints().forEach(codepoint -> screen.charTyped(new CharacterEvent(codepoint)));
+			"diamond".codePoints().forEach(codepoint -> screen.charTyped(VersionedInput.characterEvent(codepoint)));
 		}
 	}
 
