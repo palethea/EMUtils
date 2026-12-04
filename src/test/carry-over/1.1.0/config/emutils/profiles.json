@@ -1,0 +1,35 @@
+{
+  "active": "default",
+  "picked": "default",
+  "profiles": [
+    {
+      "id": "default",
+      "name": "Everyday",
+      "icon": "HOUSE",
+      "color": "TEAL",
+      "servers": [],
+      "singleplayer": false
+    },
+    {
+      "id": "pvp1",
+      "name": "PvP",
+      "icon": "SWORDS",
+      "color": "RED",
+      "servers": [
+        "pvp.example.net",
+        "minigames.example.org"
+      ],
+      "singleplayer": false
+    },
+    {
+      "id": "build2",
+      "name": "Building",
+      "icon": "HAMMER",
+      "color": "ORANGE",
+      "servers": [
+        "build.example.net"
+      ],
+      "singleplayer": false
+    }
+  ]
+}

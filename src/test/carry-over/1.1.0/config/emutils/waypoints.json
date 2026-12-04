@@ -1,0 +1,49 @@
+{
+  "waypoints": [
+    {
+      "id": "1cab05ac-60c1-4790-97ed-63e19f3eec59",
+      "x": 120,
+      "y": 70,
+      "z": -340,
+      "dimension": "minecraft:overworld",
+      "serverAddress": "singleplayer:EMUtils Debug World",
+      "timestamp": 1760000000000,
+      "nearPromptShown": false,
+      "label": "Base",
+      "color": -16776961,
+      "type": "CUSTOM",
+      "beaconEnabled": true,
+      "hidden": false
+    },
+    {
+      "id": "66d39461-9e4b-47fe-9893-44c7489e8e5e",
+      "x": -50,
+      "y": 40,
+      "z": 75,
+      "dimension": "minecraft:the_nether",
+      "serverAddress": "multiplayer:play.example.net",
+      "timestamp": 1760000100000,
+      "nearPromptShown": true,
+      "label": "Portal",
+      "color": -43691,
+      "type": "CUSTOM",
+      "beaconEnabled": false,
+      "hidden": true
+    },
+    {
+      "id": "b033fca0-24c9-4c55-a7b7-ef32c6d78496",
+      "x": 8,
+      "y": -20,
+      "z": 16,
+      "dimension": "minecraft:overworld",
+      "serverAddress": "singleplayer:EMUtils Debug World",
+      "timestamp": 1760000200000,
+      "nearPromptShown": false,
+      "label": "Death",
+      "color": -65536,
+      "type": "DEATH",
+      "beaconEnabled": true,
+      "hidden": false
+    }
+  ]
+}
