@@ -8,8 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 
 /**
- * Low Shield (#193): draws the shield you are blocking with lower in first person. The raised pose is part of
- * the shield's own item model, so the whole hand render is moved down instead; blocking is unaffected.
+ * Low Shield (#193): draws a shield you hold lower in first person, whether it is raised or not. The raised pose
+ * is part of the shield's own item model, so the whole hand render is moved down instead; blocking is unaffected.
  */
 public final class LowShield {
 	/** How far down the shield goes at 100%, in the first-person view's units (a block is 1). */
@@ -18,14 +18,11 @@ public final class LowShield {
 	private LowShield() {
 	}
 
-	/** How far to move the item held in {@code hand} down: 0 unless it is a shield being held up with the tweak on. */
+	/** How far to move the item held in {@code hand} down: 0 unless it is a shield and the tweak is on. */
 	public static float offset(InteractionHand hand, ItemStack stack) {
 		EMUtilsConfig config = EMUtilsClient.config();
 		Minecraft client = Minecraft.getInstance();
 		if (config == null || !config.tweakLowShield() || client.player == null || !(stack.getItem() instanceof ShieldItem)) {
-			return 0.0F;
-		}
-		if (!client.player.isUsingItem() || client.player.getUsedItemHand() != hand) {
 			return 0.0F;
 		}
 		return config.lowShieldAmount() / 100.0F * MAX_OFFSET;

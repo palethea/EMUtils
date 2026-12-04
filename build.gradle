@@ -420,6 +420,64 @@ tasks.matching { it.name == "runClient" }.configureEach {
 	}
 }
 
+// Obfuscated versions (1.21.11) also get a smoke launch of the real game with the remapped jar, as a launcher
+// loads it. The dev runs use Mojang names, so a mixin target that doesn't remap only fails here (#279: a
+// target without a descriptor crashed 1.21.11 at launch while every dev run passed).
+if (selected26.obfuscated) {
+	configurations {
+		prodSmokeMods {
+			canBeConsumed = false
+			transitive = false
+		}
+	}
+	dependencies {
+		prodSmokeMods "net.fabricmc.fabric-api:fabric-api:${selectedMc.fabricApiVersion}"
+	}
+	tasks.register("prodSmokeClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		// -PemutilsUiSnapshot=true runs UI snapshot steps in the real game instead (with -PemutilsUiSnapshotFrom/To),
+		// and -PemutilsProdMods=<folder> adds the mods in that folder, such as a player's mod set.
+		def prodSnapshot = findProperty("emutilsUiSnapshot")?.toString()?.toBoolean()
+		def extraMods = findProperty("emutilsProdMods")
+		def runDir = file(prodSnapshot ? "run/26x-prod-ui/${selected26Version}" : "run/26x-prod/${selected26Version}")
+		mods.from(tasks.named("remapJar"))
+		mods.from(configurations.prodSmokeMods)
+		if (extraMods != null) {
+			mods.from(fileTree(extraMods) { include "*.jar"; exclude "EMUtils*", "fabric-api-*" })
+		}
+		getRunDir().set(runDir)
+		// The Java players run that version on (21 for 1.21.11), not the Java 25 the dev runs use.
+		javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(selectedMc.javaVersion) }
+		jvmArgs.addAll(
+			"-Demutils.backgroundLaunch=true",
+			"-Dfabric.noGui=true",
+			"-Demutils.launchTestWorld=true"
+		)
+		if (prodSnapshot) {
+			jvmArgs.add("-Demutils.uiSnapshot=true")
+			programArgs.addAll("--width", "1920", "--height", "1080")
+			for (name in ["emutilsUiSnapshotFrom": "emutils.uiSnapshotFrom", "emutilsUiSnapshotTo": "emutils.uiSnapshotTo", "emutilsCompatName": "emutils.compat"]) {
+				def value = findProperty(name.key)
+				if (value != null) {
+					jvmArgs.add("-D${name.value}=${value}")
+				}
+			}
+		} else {
+			jvmArgs.addAll(
+				"-Demutils.smokeLaunch=true",
+				// Applies every mixin, not just those whose target classes the launch loads (see SmokeLaunchVerifier).
+				"-Demutils.mixinAudit=true"
+			)
+		}
+		doFirst {
+			runDir.mkdirs()
+			def options = new File(runDir, "options.txt")
+			if (!options.isFile()) {
+				options.text = "soundCategory_master:0.0\n"
+			}
+		}
+	}
+}
+
 tasks.named("jar") {
 	archiveClassifier.set("dev")
 }

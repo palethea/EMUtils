@@ -76,7 +76,8 @@ public final class InventoryToolsManager {
 	private KeyMapping quickStackKey;
 	@Nullable
 	private DragState dragState;
-	private final Set<Integer> hoverTransferSlots = new HashSet<>();
+	/** The slot the mouse is on during a hover transfer, so each slot moves once per visit; -1 when off every slot. */
+	private int hoverTransferSlot = -1;
 	private boolean hoverTransferActive;
 	private boolean slotLockKeyConsumed;
 	@Nullable
@@ -400,7 +401,7 @@ public final class InventoryToolsManager {
 		}
 
 		hoverTransferActive = true;
-		hoverTransferSlots.clear();
+		hoverTransferSlot = -1;
 		tryHoverTransferSlot(client, handler, slot, playerInventory);
 		return true;
 	}
@@ -1311,13 +1312,16 @@ public final class InventoryToolsManager {
 		@Nullable Slot slot,
 		Inventory playerInventory
 	) {
-		Player player = client.player;
-		if (player == null || client.gameMode == null || slot == null || !slot.hasItem() || !slot.mayPickup(player)) {
+		// Once per visit, not once per press (#284): items moved into slots passed over earlier in the same drag
+		// can be moved back by hovering those slots again.
+		int slotId = slot == null ? -1 : handler.slots.indexOf(slot);
+		if (slotId == hoverTransferSlot) {
 			return;
 		}
+		hoverTransferSlot = slotId;
 
-		int slotId = handler.slots.indexOf(slot);
-		if (slotId < 0 || !hoverTransferSlots.add(slotId)) {
+		Player player = client.player;
+		if (player == null || client.gameMode == null || slotId < 0 || !slot.hasItem() || !slot.mayPickup(player)) {
 			return;
 		}
 
@@ -1330,7 +1334,7 @@ public final class InventoryToolsManager {
 
 	private void clearHoverTransfer() {
 		hoverTransferActive = false;
-		hoverTransferSlots.clear();
+		hoverTransferSlot = -1;
 	}
 
 	private static boolean isStorageContainerScreen(Minecraft client) {

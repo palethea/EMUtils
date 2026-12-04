@@ -3364,7 +3364,7 @@ public final class UiSnapshotter {
 					next();
 				}
 			}
-			// Low Shield and Small Totem (#193): the same shield and totem pop, drawn normally and with the tweaks on.
+			// Low Shield and Small Totem (#193): the same shield, down and raised, and the same totem pop and held totems, drawn normally and with the tweaks on.
 			case 372 -> {
 				if (stepTicks == 1) {
 					EMUtilsClient.config().resetLowShieldDefaults();
@@ -3375,32 +3375,42 @@ public final class UiSnapshotter {
 					command(client, "item replace entity @s weapon.mainhand with minecraft:shield");
 					command(client, "tp @s ~ ~ ~ -90 0");
 				}
-				if (stepTicks == 15) {
+				if (stepTicks == 12) {
+					grab(client, "shield down, normal");
+					EMUtilsClient.config().setTweakLowShield(true);
+					EMUtilsClient.config().setLowShieldAmount(100);
+				}
+				if (stepTicks == 22) {
+					check(!client.player.isUsingItem(), "the shield is down for the Low Shield snapshots");
+					grab(client, "shield down, low shield at the most");
+					EMUtilsClient.config().resetLowShieldDefaults();
+				}
+				if (stepTicks == 35) {
 					// Held down, or the game lets go of the shield again on the next tick.
 					client.options.keyUse.setDown(true);
 				}
-				if (stepTicks == 30) {
+				if (stepTicks == 50) {
 					check(client.player.isUsingItem(), "the shield is raised for the Low Shield snapshots");
 					grab(client, "shield raised, normal");
 					EMUtilsClient.config().setTweakLowShield(true);
 				}
-				if (stepTicks == 40) {
+				if (stepTicks == 60) {
 					grab(client, "shield raised, low shield");
 					EMUtilsClient.config().setLowShieldAmount(100);
 				}
-				if (stepTicks == 50) {
+				if (stepTicks == 70) {
 					grab(client, "shield raised, low shield at the most");
 					client.options.keyUse.setDown(false);
 					EMUtilsClient.config().resetLowShieldDefaults();
 					command(client, "item replace entity @s weapon.offhand with minecraft:totem_of_undying");
 				}
-				if (stepTicks == 60) {
+				if (stepTicks == 80) {
 					command(client, "damage @s 100 minecraft:generic");
 				}
-				if (stepTicks == 80) {
+				if (stepTicks == 100) {
 					grab(client, "totem pop, normal");
 				}
-				if (stepTicks >= 130) {
+				if (stepTicks >= 150) {
 					command(client, "item replace entity @s weapon.offhand with minecraft:totem_of_undying");
 					EMUtilsClient.config().setTweakSmallTotem(true);
 					next();
@@ -3440,6 +3450,12 @@ public final class UiSnapshotter {
 				if (stepTicks == 175) {
 					grab(client, "totems held, low totem at the most");
 					EMUtilsClient.config().resetLowTotemDefaults();
+					EMUtilsClient.config().setTweakSmallTotem(true);
+					EMUtilsClient.config().setSmallTotemSize(20);
+				}
+				if (stepTicks == 185) {
+					grab(client, "totems held, smallest totem");
+					EMUtilsClient.config().resetSmallTotemDefaults();
 					command(client, "item replace entity @s weapon.mainhand with minecraft:air");
 					command(client, "item replace entity @s weapon.offhand with minecraft:air");
 					next();
@@ -4666,6 +4682,82 @@ public final class UiSnapshotter {
 						check(false, "the long top panel's extra dimensions are deleted again (" + exception + ")");
 					}
 					setGuiScale(client, 2);
+					next();
+				}
+			}
+			// No Spyglass Overlay: looking through a spyglass, with the scope drawn and without it.
+			case 429 -> {
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					EMUtilsClient.config().setTweakNoSpyglassOverlay(false);
+					command(client, "gamemode survival");
+					command(client, "item replace entity @s weapon.mainhand with minecraft:spyglass");
+				}
+				if (stepTicks == 15) {
+					client.options.keyUse.setDown(true);
+				}
+				if (stepTicks == 40) {
+					check(client.player.isUsingItem() && client.player.getUseItem().is(net.minecraft.world.item.Items.SPYGLASS), "the spyglass is up for the No Spyglass Overlay snapshots");
+					grab(client, "spyglass, with its overlay");
+					EMUtilsClient.config().setTweakNoSpyglassOverlay(true);
+				}
+				if (stepTicks == 50) {
+					grab(client, "spyglass, no spyglass overlay");
+				}
+				if (stepTicks == 55) {
+					client.options.keyUse.setDown(false);
+					EMUtilsClient.config().setTweakNoSpyglassOverlay(false);
+					command(client, "item replace entity @s weapon.mainhand with minecraft:air");
+					next();
+				}
+			}
+			// Hover Transfer (#284): in one press, items dragged out of a chest and back in move every time, not only
+			// the first time each slot is passed. The drag goes chest slot 0, a player slot, then chest slot 0 again.
+			case 430 -> {
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					EMUtilsConfig config = EMUtilsClient.config();
+					config.setInventoryToolsEnabled(true);
+					config.setHoverTransferEnabled(true);
+					command(client, "clear @s");
+					sortChest = client.player.blockPosition().offset(2, 0, 0);
+					String chest = sortChest.getX() + " " + sortChest.getY() + " " + sortChest.getZ();
+					clearAbove(client, sortChest);
+					command(client, "setblock " + chest + " minecraft:chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:5}]}");
+				}
+				if (stepTicks == 15) {
+					client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(sortChest), Direction.UP, sortChest, false));
+				}
+				if (stepTicks == 30 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+					// Chest slot 0 to the player's inventory: a quick move puts the diamonds in the last hotbar slot first.
+					hoverDrag(screen, screen.getMenu().getSlot(0), true);
+				}
+				if (stepTicks == 40 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+					net.minecraft.world.inventory.Slot moved = null;
+					for (net.minecraft.world.inventory.Slot slot : screen.getMenu().slots) {
+						if (slot.container == client.player.getInventory() && slot.getItem().is(Items.DIAMOND)) {
+							moved = slot;
+						}
+					}
+					check(moved != null && !screen.getMenu().getSlot(0).hasItem(), "hovering the chest's diamonds moves them to the inventory");
+					if (moved != null) {
+						hoverDrag(screen, moved, false);
+					}
+				}
+				if (stepTicks == 50 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+					check(screen.getMenu().getSlot(0).getItem().is(Items.DIAMOND), "hovering them in the inventory, still holding the button, moves them back to the chest");
+					hoverDrag(screen, screen.getMenu().getSlot(0), false);
+				}
+				if (stepTicks == 60 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
+					check(!screen.getMenu().getSlot(0).hasItem(), "hovering the chest slot again in the same drag moves them out again (#284)");
+					MouseButtonInfo left = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1);
+					screen.mouseReleased(new MouseButtonEvent(0, 0, left));
+				}
+				if (stepTicks == 65) {
+					client.gui.setScreen(null);
+					command(client, "setblock " + sortChest.getX() + " " + sortChest.getY() + " " + sortChest.getZ() + " minecraft:air");
+					command(client, "clear @s");
 					next();
 				}
 			}
@@ -6203,6 +6295,19 @@ public final class UiSnapshotter {
 	private static String screenName(Minecraft client) {
 		Screen screen = MinecraftClientCompat.screen(client);
 		return screen == null ? "no screen" : screen.getClass().getSimpleName();
+	}
+
+	/** Hover Transfer: Shift + left press on {@code slot} when {@code press}, else a Shift + left drag onto it. */
+	private static void hoverDrag(AbstractContainerScreen<?> screen, net.minecraft.world.inventory.Slot slot, boolean press) {
+		HandledScreenAccessor panel = (HandledScreenAccessor) screen;
+		MouseButtonInfo shiftLeft = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1);
+		double x = panel.emutils$getLeftPos() + slot.x + 8;
+		double y = panel.emutils$getTopPos() + slot.y + 8;
+		if (press) {
+			screen.mouseClicked(new MouseButtonEvent(x, y, shiftLeft), false);
+		} else {
+			screen.mouseDragged(new MouseButtonEvent(x, y, shiftLeft), 1.0D, 1.0D);
+		}
 	}
 
 	private static void next() {

@@ -58,6 +58,7 @@ final class CompatScenes {
 	private static final int SETTLE_TICKS = 40;
 	/** After the time changes, the sky takes a few seconds to fade to its new colors. */
 	private static final int NEW_TIME_SETTLE_TICKS = 140;
+	private static final int UNDERWATER_SETTLE_TICKS = 660;
 
 	private record Scene(String id, String time, BiConsumer<Minecraft, Boolean> toggle, int onTicks) {
 	}
@@ -69,6 +70,9 @@ final class CompatScenes {
 		new Scene("light-level-overlay", "midnight", (client, on) -> EMUtilsClient.config().setLightLevelOverlay(on), 40),
 		new Scene("waypoint-beam", "midnight", CompatScenes::showWaypoint, 20),
 		new Scene("no-fog", "noon", (client, on) -> EMUtilsClient.config().setTweakNoFog(on), 20),
+		// Underwater, where the fog sits on the terrain itself, which Sodium draws with its own copy of the fog: the
+		// sky alone can't make this pass, as it could for No Fog (#279: 1.21.11 cleared only the sky's fog with Sodium).
+		new Scene("clear-underwater", "noon", (client, on) -> EMUtilsClient.config().setTweakClearUnderwater(on), 20),
 		new Scene("minimap", "noon", (client, on) -> EMUtilsClient.config().setMinimap(on), 40),
 		new Scene("hud-overlay", "noon", (client, on) -> EMUtilsClient.config().setHudOverlay(on), 20)
 	);
@@ -82,6 +86,8 @@ final class CompatScenes {
 	private static BlockPos stage = BlockPos.ZERO;
 	private static String time = "";
 	private static int settle = SETTLE_TICKS;
+	/** Whether the underwater scene's pool is on the platform. */
+	private static boolean pool;
 	private static @Nullable Waypoint waypoint;
 	private static boolean shaders;
 	private static @Nullable ChatVisiblity chatBefore;
@@ -116,6 +122,10 @@ final class CompatScenes {
 				return Outcome.NEXT;
 			}
 			Scene scene = SCENES.get(index - SHADER_SCENES_START);
+			if (scene.id().equals("clear-underwater")) {
+				// A shader pack draws its own water fog, as it does the world's; No Fog's note covers both.
+				return Outcome.NEXT;
+			}
 			return scene.id().equals("no-fog") ? fogNote(client, stepTicks) : scene(client, scene, stepTicks);
 		}
 		if (index == WRAP_UP) {
@@ -155,6 +165,7 @@ final class CompatScenes {
 			config.setHudOverlay(false);
 			config.setTweakFullbright(false);
 			config.setTweakNoFog(false);
+			config.setTweakClearUnderwater(false);
 			config.resetBeaconRadiusDefaults();
 			// A dense grid of thick lines, so the cage covers enough of the frame to compare.
 			config.setBeaconRadiusGridSpacing(4);
@@ -205,6 +216,15 @@ final class CompatScenes {
 		if (stepTicks == 1) {
 			settle = scene.time().equals(time) ? SETTLE_TICKS : NEW_TIME_SETTLE_TICKS;
 			time = scene.time();
+			if (scene.id().equals("clear-underwater")) {
+				// Underwater you see further the longer you're under, for 30 seconds; the frames wait until then,
+				// or the second off frame is clearer than the first by itself.
+				settle = Math.max(settle, UNDERWATER_SETTLE_TICKS);
+			} else if (pool) {
+				// The pool drains for this scene; the minimap takes a few seconds to redraw where it was, which
+				// would count as change by itself.
+				settle = Math.max(settle, NEW_TIME_SETTLE_TICKS);
+			}
 		}
 		int on = settle + 1;
 		int offAgain = on + scene.onTicks() + 1;
@@ -261,7 +281,18 @@ final class CompatScenes {
 
 	/** Where on the platform each scene looks from. */
 	private static void place(Minecraft client, String scene) {
+		// A pool on the platform for the underwater scene, gone again for the others (flowing water included).
+		command(client, "fill " + at(-28, 1, -28) + " " + at(28, 10, 28) + " minecraft:air replace minecraft:water");
+		if (scene.equals("clear-underwater")) {
+			// Only the air: the stage's beacon stands in the pool and has to be there for the shader round. Deep, so
+			// the surface's moving texture is lost in the fog while the setting is off and doesn't count as change.
+			command(client, "fill " + at(-20, 1, -20) + " " + at(20, 10, 20) + " minecraft:water replace minecraft:air");
+		}
+		pool = scene.equals("clear-underwater");
 		String where = switch (scene) {
+			// Under the water, level along the platform: the water's fog hides it a few blocks out. Level, so most of
+			// the frame is far enough to be fogged the same way by vanilla and by Sodium, whose fog is lighter up close.
+			case "clear-underwater" -> at(0, 1, 0) + " 90 0";
 			// Up at the wall of the beacon's cage, 11 blocks to the north.
 			case "beacon-radius-outline" -> at(0, 1, 0) + " 180 -25";
 			// Down at the platform, where every spot is dark enough for the overlay.
