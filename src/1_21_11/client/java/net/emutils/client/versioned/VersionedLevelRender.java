@@ -1,7 +1,9 @@
 package net.emutils.client.versioned;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import net.emutils.client.emutils.render.BlockOutlineTarget;
 import net.emutils.client.emutils.render.LevelDraw;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
@@ -37,6 +39,14 @@ public final class VersionedLevelRender {
 	 */
 	public static void afterTranslucentTerrain(Consumer<LevelDraw> listener) {
 		WorldRenderEvents.END_MAIN.register(context -> listener.accept(new Immediate(context)));
+	}
+
+	/**
+	 * Before vanilla draws the outline around the block looked at; returning false skips vanilla's. 1.21.11 draws the
+	 * outline straight into the buffer source, so this does too.
+	 */
+	public static void beforeBlockOutline(BiPredicate<LevelDraw, BlockOutlineTarget> listener) {
+		WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, state) -> listener.test(new Immediate(context), new BlockOutlineTarget(state.pos(), state.shape())));
 	}
 
 	/** The camera's view rotation, the matrix that turns camera-relative positions into view space, into {@code dest}. */

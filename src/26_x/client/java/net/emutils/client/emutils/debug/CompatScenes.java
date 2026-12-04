@@ -85,6 +85,8 @@ final class CompatScenes {
 		// sky alone can't make this pass, as it could for No Fog (#279: 1.21.11 cleared only the sky's fog with Sodium).
 		new Scene("clear-underwater", "noon", (client, on) -> EMUtilsClient.config().setTweakClearUnderwater(on), 20),
 		new Scene("minimap", "noon", (client, on) -> EMUtilsClient.config().setMinimap(on), 40),
+		// A stone block in front, outlined (#289): vanilla's thin outline, then a thick filled one.
+		new Scene("block-outline", "noon", (client, on) -> EMUtilsClient.config().setBlockOutline(on), 20),
 		new Scene("hud-overlay", "noon", (client, on) -> EMUtilsClient.config().setHudOverlay(on), 20),
 		// The food bar, where AppleSkin draws its own overlays (#285). In survival, so the bar shows.
 		new Scene("food-hud", "noon", (client, on) -> EMUtilsClient.config().setFoodHud(on), 20),
@@ -202,6 +204,14 @@ final class CompatScenes {
 			config.setBeaconRadiusLineWidth(3);
 			config.resetLightLevelDefaults();
 			config.setLightLevelOverlay(false);
+			// Thick, filled and bright, so the outline covers enough of the frame to compare.
+			config.resetBlockOutlineDefaults();
+			config.setBlockOutlineColor(0x55FFFF);
+			config.setBlockOutlineOpacity(100);
+			config.setBlockOutlineThickness(8);
+			config.setBlockOutlineFill(true);
+			config.setBlockOutlineFillColor(0x55FFFF);
+			config.setBlockOutlineFillOpacity(40);
 			// The beacon has to be found once before its scene: its outline shows when it's on.
 			config.setBeaconRadiusOutline(true);
 
@@ -328,6 +338,7 @@ final class CompatScenes {
 		command(client, "item replace entity @s weapon.mainhand with " + (scene.equals("held-items") ? "minecraft:totem_of_undying" : "minecraft:air"));
 		command(client, "item replace entity @s weapon.offhand with " + (scene.equals("held-items") ? "minecraft:shield" : "minecraft:air"));
 		command(client, "setblock " + at(2, 1, 0) + " " + (scene.equals("sort-buttons") ? CHEST : "minecraft:air"));
+		command(client, "setblock " + at(0, 1, 2) + " " + (scene.equals("block-outline") ? "minecraft:stone" : "minecraft:air"));
 		// A pool on the platform for the underwater scene, gone again for the others (flowing water included).
 		command(client, "fill " + at(-28, 1, -28) + " " + at(28, 10, 28) + " minecraft:air replace minecraft:water");
 		if (scene.equals("clear-underwater")) {
@@ -347,6 +358,8 @@ final class CompatScenes {
 			// The waypoint stands 12 blocks to the east.
 			case "waypoint-beam" -> at(0, 1, 0) + " -90 0";
 			case "fullbright" -> at(0, 1, 0) + " 90 35";
+			// Down at the stone block two blocks to the south.
+			case "block-outline" -> at(0, 1, 0) + " 0 30";
 			// Along the platform into the fog, which starts a few blocks before the render distance ends.
 			case "no-fog" -> at(0, 1, 0) + " 90 8";
 			default -> at(0, 1, 0) + " 90 10";
@@ -631,6 +644,7 @@ final class CompatScenes {
 			scene.toggle().accept(client, false);
 		}
 		EMUtilsClient.config().resetBeaconRadiusDefaults();
+		EMUtilsClient.config().resetBlockOutlineDefaults();
 		EMUtilsClient.config().setSortButtonsEnabled(true);
 		client.gui.setScreen(null);
 		command(client, "clear @s");

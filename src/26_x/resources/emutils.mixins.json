@@ -37,6 +37,7 @@
 		"PlayerTabOverlayAccessor",
 		"HudFreeCameraMixin",
 		"HudChatHistoryMixin",
+		"ItemPickupLogMixin",
 		"InGameHudMixin",
 		"InGameOverlayRendererMixin",
 		"KeyBindingAccessorMixin",

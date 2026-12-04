@@ -145,6 +145,7 @@ public class EMUtilsClient implements ClientModInitializer {
 		WaypointChatShare.register();
 		BeaconRadiusRenderer.register();
 		LightLevelOverlayRenderer.register();
+		net.emutils.client.emutils.render.BlockOutlineRenderer.register();
 		MapManager.register();
 		net.emutils.client.emutils.map.MapServerWorlds.register();
 		net.emutils.client.emutils.map.MapServerRules.register();
@@ -159,6 +160,7 @@ public class EMUtilsClient implements ClientModInitializer {
 			inventoryToolsManager.onWorldJoin(client);
 			profileManager.onJoin(client);
 			net.emutils.client.emutils.chat.ChatHistory.onJoin(client);
+			net.emutils.client.emutils.hud.ItemPickupLogRenderer.clear();
 			// Data files that couldn't be read and were kept as a copy (#250).
 			DataFiles.reportBroken(client);
 		});
@@ -249,6 +251,7 @@ public class EMUtilsClient implements ClientModInitializer {
 		HudLayoutRegistry.register(MOD_ID, new LookAtInfoHudElement());
 		HudLayoutRegistry.register(MOD_ID, new KeystrokesHudElement());
 		HudLayoutRegistry.register(MOD_ID, new ArmorStatusHudElement());
+		HudLayoutRegistry.register(MOD_ID, new net.emutils.client.emutils.hud.ItemPickupLogHudElement());
 		// Minimap (#212).
 		HudLayoutRegistry.register(MOD_ID, new MinimapHudElement());
 		// Custom Scoreboard (#169): replaces the vanilla sidebar element while turned on.

@@ -59,6 +59,7 @@ public final class HubFeature {
 		EYE(HubIcons.EYE),
 		TAG(HubIcons.TAG),
 		BOX(HubIcons.BOX),
+		SQUARE(HubIcons.SQUARE),
 		PACKAGE(HubIcons.PACKAGE),
 		PACKAGE_OPEN(HubIcons.PACKAGE_OPEN),
 		SPARKLES(HubIcons.SPARKLES),

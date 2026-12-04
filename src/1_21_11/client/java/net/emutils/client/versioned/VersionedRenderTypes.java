@@ -41,4 +41,13 @@ public final class VersionedRenderTypes {
 				.createRenderSetup()
 		);
 	}
+
+	/**
+	 * Translucent position-color quads for the custom block outline's edges and fill: vanilla's text background,
+	 * which Iris draws with a shader pack on (it skips vanilla's debug quads). Vertices need full-bright light so
+	 * the lightmap leaves the colors unchanged, and must face the camera, as it culls back faces.
+	 */
+	public static RenderType blockOutlineQuads() {
+		return net.minecraft.client.renderer.rendertype.RenderTypes.textBackground();
+	}
 }

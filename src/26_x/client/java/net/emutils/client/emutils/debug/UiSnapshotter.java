@@ -4831,6 +4831,103 @@ public final class UiSnapshotter {
 					next();
 				}
 			}
+			// Item Pickup Log (#288): items summoned on the player are picked up and listed, more of the same item adds
+			// to its row and moves it back to the top.
+			case 432 -> {
+				EMUtilsConfig config = EMUtilsClient.config();
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					config.setItemPickupLog(true);
+					net.emutils.client.emutils.hud.ItemPickupLogRenderer.clear();
+					command(client, "clear @s");
+					command(client, "summon item ~ ~ ~ {Item:{id:\"minecraft:cobblestone\",count:12},PickupDelay:0}");
+				}
+				if (stepTicks == 10) {
+					command(client, "summon item ~ ~ ~ {Item:{id:\"minecraft:oak_log\",count:4},PickupDelay:0}");
+					command(client, "summon item ~ ~ ~ {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:0}");
+				}
+				if (stepTicks == 20) {
+					command(client, "summon item ~ ~ ~ {Item:{id:\"minecraft:cobblestone\",count:5},PickupDelay:0}");
+				}
+				if (stepTicks == 35) {
+					List<String> rows = net.emutils.client.emutils.hud.ItemPickupLogRenderer.rowsForSnapshot();
+					check(rows.contains("4 oak_log") && rows.contains("1 diamond"), "the pickup log lists the oak logs and the diamond picked up (" + rows + ")");
+					check(!rows.isEmpty() && rows.getFirst().equals("17 cobblestone"), "more cobblestone adds to its row and moves it back to the top (" + rows + ")");
+					check(rows.size() == 3, "the pickup log has a row per item (" + rows.size() + ")");
+					grab(client, "item pickup log");
+				}
+				if (stepTicks == 40) {
+					SettingsScreen settings = new SettingsScreen(null);
+					client.gui.setScreen(settings);
+					settings.openSheet("item_pickup_log");
+				}
+				if (stepTicks == 55) {
+					grab(client, "item pickup log settings");
+				}
+				if (stepTicks == 60) {
+					client.gui.setScreen(null);
+					config.resetItemPickupLogDefaults();
+					net.emutils.client.emutils.hud.ItemPickupLogRenderer.clear();
+					command(client, "clear @s");
+					next();
+				}
+			}
+			// Block Outline (#289): a stone block in front of the player, outlined in its own color and thickness, then
+			// filled.
+			case 433 -> {
+				EMUtilsConfig config = EMUtilsClient.config();
+				net.minecraft.core.BlockPos feet = client.player.blockPosition();
+				net.minecraft.core.BlockPos block = blockOutlineTarget == null ? feet.offset(0, 0, 2) : blockOutlineTarget;
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					blockOutlineTarget = block;
+					// Facing south at a stone block on a clear, flat spot, like Look At Info's snapshots.
+					command(client, "tp @s " + (feet.getX() + 0.5) + " " + feet.getY() + " " + (feet.getZ() + 0.5) + " 0 30");
+					command(client, "fill ~-2 ~ ~-2 ~2 ~4 ~5 minecraft:air");
+					command(client, "fill ~-2 ~-1 ~-2 ~2 ~-1 ~5 minecraft:grass_block");
+					command(client, "setblock " + block.getX() + " " + block.getY() + " " + block.getZ() + " minecraft:stone");
+					command(client, "time set 6000");
+				}
+				if (stepTicks == 5) {
+					client.player.setYRot(0.0F);
+					client.player.setXRot(30.0F);
+				}
+				if (stepTicks == 15) {
+					check(client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getBlockPos().equals(block),
+						"the player looks at the stone block for the Block Outline snapshots (" + client.hitResult + ")");
+					grab(client, "block outline, vanilla");
+					blockOutlineDrawn = net.emutils.client.emutils.render.BlockOutlineRenderer.drawnForSnapshot();
+					config.setBlockOutline(true);
+					config.setBlockOutlineColor(0x55FFFF);
+					config.setBlockOutlineOpacity(100);
+					config.setBlockOutlineThickness(6);
+				}
+				if (stepTicks == 25) {
+					check(net.emutils.client.emutils.render.BlockOutlineRenderer.drawnForSnapshot() > blockOutlineDrawn, "Block Outline draws the outline around the block looked at");
+					grab(client, "block outline, custom color and thickness");
+					config.setBlockOutlineFill(true);
+					config.setBlockOutlineFillColor(0x55FFFF);
+					config.setBlockOutlineFillOpacity(30);
+				}
+				if (stepTicks == 35) {
+					grab(client, "block outline, filled");
+					SettingsScreen settings = new SettingsScreen(null);
+					client.gui.setScreen(settings);
+					settings.openSheet("block_outline");
+				}
+				if (stepTicks == 50) {
+					grab(client, "block outline settings");
+				}
+				if (stepTicks == 55) {
+					client.gui.setScreen(null);
+					config.resetBlockOutlineDefaults();
+					command(client, "setblock " + block.getX() + " " + block.getY() + " " + block.getZ() + " minecraft:air");
+					blockOutlineTarget = null;
+					next();
+				}
+			}
 			// The big map tests (#239), in the kept world (-PemutilsTestWorld): generated once with Chunky, a
 			// 2048-block radius around 0, 0, then the map measured opening it from nothing, at Fastest, Normal and
 			// Fast. Normal runs never get here: their steps end before.
@@ -4852,6 +4949,8 @@ public final class UiSnapshotter {
 	}
 
 	private static boolean xaeroTestMade;
+	private static net.minecraft.core.BlockPos blockOutlineTarget;
+	private static int blockOutlineDrawn;
 
 	private static void deleteTree(java.nio.file.Path root) throws java.io.IOException {
 		if (java.nio.file.Files.isDirectory(root)) {

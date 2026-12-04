@@ -153,6 +153,17 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	public static final int ARMOR_STATUS_LOW_PERCENT_DEFAULT = 10;
 	public static final int ARMOR_STATUS_LOW_PERCENT_MIN = 1;
 	public static final int ARMOR_STATUS_LOW_PERCENT_MAX = 50;
+	public static final int ITEM_PICKUP_LOG_DURATION_MIN = 2;
+	public static final int ITEM_PICKUP_LOG_DURATION_MAX = 15;
+	public static final int ITEM_PICKUP_LOG_DURATION_DEFAULT = 5;
+	public static final int ITEM_PICKUP_LOG_LINES_MIN = 1;
+	public static final int ITEM_PICKUP_LOG_LINES_MAX = 10;
+	public static final int ITEM_PICKUP_LOG_LINES_DEFAULT = 5;
+	public static final int BLOCK_OUTLINE_THICKNESS_MIN = 1;
+	public static final int BLOCK_OUTLINE_THICKNESS_MAX = 10;
+	public static final int BLOCK_OUTLINE_THICKNESS_DEFAULT = 3;
+	public static final int BLOCK_OUTLINE_OPACITY_DEFAULT = 80;
+	public static final int BLOCK_OUTLINE_FILL_OPACITY_DEFAULT = 20;
 	public static final int TAB_LIST_ROW_HEIGHT_DEFAULT = 10;
 	public static final int TAB_LIST_ROW_HEIGHT_MIN = 9;
 	public static final int TAB_LIST_ROW_HEIGHT_MAX = 18;
@@ -303,6 +314,17 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	private Boolean armorStatusHideInContainers = Boolean.TRUE;
 	private String armorStatusDisplay = ArmorStatusDisplay.REMAINING.name();
 	private Integer armorStatusLowPercent = ARMOR_STATUS_LOW_PERCENT_DEFAULT;
+	private Boolean itemPickupLog = Boolean.FALSE;
+	private Integer itemPickupLogDuration = ITEM_PICKUP_LOG_DURATION_DEFAULT;
+	private Integer itemPickupLogLines = ITEM_PICKUP_LOG_LINES_DEFAULT;
+	private Boolean itemPickupLogShowTotal = Boolean.FALSE;
+	private Boolean blockOutline = Boolean.FALSE;
+	private Integer blockOutlineColor = 0xFFFFFFFF;
+	private Integer blockOutlineOpacity = BLOCK_OUTLINE_OPACITY_DEFAULT;
+	private Integer blockOutlineThickness = BLOCK_OUTLINE_THICKNESS_DEFAULT;
+	private Boolean blockOutlineFill = Boolean.FALSE;
+	private Integer blockOutlineFillColor = 0xFFFFFFFF;
+	private Integer blockOutlineFillOpacity = BLOCK_OUTLINE_FILL_OPACITY_DEFAULT;
 	private Boolean scoreboard = Boolean.FALSE;
 	private String scoreboardStyle = HudStyle.CARD.name();
 	private String scoreboardFont = HudFont.MINECRAFT.name();
@@ -3584,6 +3606,131 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		save();
 	}
 
+	public boolean itemPickupLog() {
+		return itemPickupLog != null && itemPickupLog;
+	}
+
+	public void setItemPickupLog(boolean enabled) {
+		itemPickupLog = enabled;
+		save();
+	}
+
+	/** How long a row of the Item Pickup Log stays, in seconds. */
+	public int itemPickupLogDuration() {
+		return Math.clamp(itemPickupLogDuration == null ? ITEM_PICKUP_LOG_DURATION_DEFAULT : itemPickupLogDuration, ITEM_PICKUP_LOG_DURATION_MIN, ITEM_PICKUP_LOG_DURATION_MAX);
+	}
+
+	public void setItemPickupLogDuration(int seconds) {
+		itemPickupLogDuration = Math.clamp(seconds, ITEM_PICKUP_LOG_DURATION_MIN, ITEM_PICKUP_LOG_DURATION_MAX);
+		save();
+	}
+
+	/** The most rows the Item Pickup Log shows. */
+	public int itemPickupLogLines() {
+		return Math.clamp(itemPickupLogLines == null ? ITEM_PICKUP_LOG_LINES_DEFAULT : itemPickupLogLines, ITEM_PICKUP_LOG_LINES_MIN, ITEM_PICKUP_LOG_LINES_MAX);
+	}
+
+	public void setItemPickupLogLines(int lines) {
+		itemPickupLogLines = Math.clamp(lines, ITEM_PICKUP_LOG_LINES_MIN, ITEM_PICKUP_LOG_LINES_MAX);
+		save();
+	}
+
+	public boolean itemPickupLogShowTotal() {
+		return itemPickupLogShowTotal != null && itemPickupLogShowTotal;
+	}
+
+	public void setItemPickupLogShowTotal(boolean enabled) {
+		itemPickupLogShowTotal = enabled;
+		save();
+	}
+
+	/** Item Pickup Log (#288): its settings and its place in the HUD layout. */
+	public void resetItemPickupLogDefaults() {
+		itemPickupLog = Boolean.FALSE;
+		itemPickupLogDuration = ITEM_PICKUP_LOG_DURATION_DEFAULT;
+		itemPickupLogLines = ITEM_PICKUP_LOG_LINES_DEFAULT;
+		itemPickupLogShowTotal = Boolean.FALSE;
+		if (hudCustomLayout != null) {
+			hudCustomLayout.remove(net.emutils.client.EMUtilsHudElements.ITEM_PICKUP_LOG.configKey());
+		}
+		save();
+	}
+
+	public boolean blockOutline() {
+		return blockOutline != null && blockOutline;
+	}
+
+	public void setBlockOutline(boolean enabled) {
+		blockOutline = enabled;
+		save();
+	}
+
+	public int blockOutlineColor() {
+		return (blockOutlineColor == null ? 0xFFFFFF : blockOutlineColor) | 0xFF000000;
+	}
+
+	public void setBlockOutlineColor(int color) {
+		blockOutlineColor = color | 0xFF000000;
+		save();
+	}
+
+	public int blockOutlineOpacity() {
+		return Math.clamp(blockOutlineOpacity == null ? BLOCK_OUTLINE_OPACITY_DEFAULT : blockOutlineOpacity, 0, 100);
+	}
+
+	public void setBlockOutlineOpacity(int percent) {
+		blockOutlineOpacity = Math.clamp(percent, 0, 100);
+		save();
+	}
+
+	public int blockOutlineThickness() {
+		return Math.clamp(blockOutlineThickness == null ? BLOCK_OUTLINE_THICKNESS_DEFAULT : blockOutlineThickness, BLOCK_OUTLINE_THICKNESS_MIN, BLOCK_OUTLINE_THICKNESS_MAX);
+	}
+
+	public void setBlockOutlineThickness(int thickness) {
+		blockOutlineThickness = Math.clamp(thickness, BLOCK_OUTLINE_THICKNESS_MIN, BLOCK_OUTLINE_THICKNESS_MAX);
+		save();
+	}
+
+	public boolean blockOutlineFill() {
+		return blockOutlineFill != null && blockOutlineFill;
+	}
+
+	public void setBlockOutlineFill(boolean enabled) {
+		blockOutlineFill = enabled;
+		save();
+	}
+
+	public int blockOutlineFillColor() {
+		return (blockOutlineFillColor == null ? 0xFFFFFF : blockOutlineFillColor) | 0xFF000000;
+	}
+
+	public void setBlockOutlineFillColor(int color) {
+		blockOutlineFillColor = color | 0xFF000000;
+		save();
+	}
+
+	public int blockOutlineFillOpacity() {
+		return Math.clamp(blockOutlineFillOpacity == null ? BLOCK_OUTLINE_FILL_OPACITY_DEFAULT : blockOutlineFillOpacity, 0, 100);
+	}
+
+	public void setBlockOutlineFillOpacity(int percent) {
+		blockOutlineFillOpacity = Math.clamp(percent, 0, 100);
+		save();
+	}
+
+	/** Block Outline (#289). */
+	public void resetBlockOutlineDefaults() {
+		blockOutline = Boolean.FALSE;
+		blockOutlineColor = 0xFFFFFFFF;
+		blockOutlineOpacity = BLOCK_OUTLINE_OPACITY_DEFAULT;
+		blockOutlineThickness = BLOCK_OUTLINE_THICKNESS_DEFAULT;
+		blockOutlineFill = Boolean.FALSE;
+		blockOutlineFillColor = 0xFFFFFFFF;
+		blockOutlineFillOpacity = BLOCK_OUTLINE_FILL_OPACITY_DEFAULT;
+		save();
+	}
+
 	/** Armor Status (#44): its settings and its place in the HUD layout. */
 	public void resetArmorStatusDefaults() {
 		armorStatus = Boolean.FALSE;
@@ -4656,6 +4803,25 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		screenshotGalleryMaxCount = screenshotGalleryMaxCount();
 		duplicateMessageWindowSeconds = duplicateMessageWindowSeconds();
 		chatHistoryLength = chatHistoryLength();
+		if (itemPickupLog == null) {
+			itemPickupLog = Boolean.FALSE;
+		}
+		itemPickupLogDuration = itemPickupLogDuration();
+		itemPickupLogLines = itemPickupLogLines();
+		if (itemPickupLogShowTotal == null) {
+			itemPickupLogShowTotal = Boolean.FALSE;
+		}
+		if (blockOutline == null) {
+			blockOutline = Boolean.FALSE;
+		}
+		blockOutlineColor = blockOutlineColor();
+		blockOutlineOpacity = blockOutlineOpacity();
+		blockOutlineThickness = blockOutlineThickness();
+		if (blockOutlineFill == null) {
+			blockOutlineFill = Boolean.FALSE;
+		}
+		blockOutlineFillColor = blockOutlineFillColor();
+		blockOutlineFillOpacity = blockOutlineFillOpacity();
 		if (keepChatAcrossServers == null) {
 			keepChatAcrossServers = Boolean.TRUE;
 		}

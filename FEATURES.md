@@ -60,6 +60,14 @@ Small rendering changes, each its own card in Render, so you don't need separate
 - Shulker Preview: preview shulker contents in item tooltips.
 - Bundle Preview: preview bundle contents in item tooltips.
 
+### Block Outline
+
+Draw the outline around the block you look at in your own color and thickness instead of vanilla's thin black one. It outlines the same shape vanilla would, so stairs, slabs and fences keep their outline's shape. Off by default.
+
+- Outline Color and Outline Opacity: the outline's color, and how solid it is. White at 80% by default.
+- Outline Thickness: from 1 to 10 px, thicker in bigger windows like vanilla's outline. 3 px by default.
+- Fill: shade the block's faces too, in its own Fill Color and Fill Opacity. Off by default.
+
 ### Zoom
 
 Hold a configurable keybind for OptiFine-style zoom.
@@ -184,6 +192,14 @@ Show your armor and held items in a card, each with how much durability it has l
 - Low Durability: items with this percentage of durability left or less turn the warning color. 10% by default.
   - Flash When Low: low items fade in and out.
   - Sound When Low: play a sound when an item drops to Low Durability, or one that low is put on. Off by default. Held items are left to Anti-Durability Break's warning while that's on, so they don't warn twice.
+
+### Item Pickup Log
+
+List the items you pick up in a card for a few seconds, each with how many you picked up. Picking up more of the same item adds to its row and moves it back to the top; rows fade out at the end. It sits at the bottom right by default and can be moved, resized and given a background opacity in the HUD Layout Editor; in the lower half of the screen the newest row is at the bottom. It also hides with F1. Off by default.
+
+- Display Time: how long a row stays after its last pickup, from 2 to 15 seconds. 5 by default.
+- Max Rows: the most items the card shows at once, from 1 to 10. 5 by default.
+- Show Total: show how many of each item you now carry. Off by default.
 
 ### Scoreboard
 

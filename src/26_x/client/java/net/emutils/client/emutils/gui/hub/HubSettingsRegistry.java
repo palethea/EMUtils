@@ -59,6 +59,8 @@ public final class HubSettingsRegistry {
 		ROWS.put(HubCategory.MINIMAP, HubSettingsRegistry::minimapRows);
 		ROWS.put(HubCategory.ENTITY_RADAR, HubSettingsRegistry::entityRadarRows);
 		ROWS.put(HubCategory.ARMOR_STATUS, HubSettingsRegistry::armorStatusRows);
+		ROWS.put(HubCategory.ITEM_PICKUP_LOG, HubSettingsRegistry::itemPickupLogRows);
+		ROWS.put(HubCategory.BLOCK_OUTLINE, HubSettingsRegistry::blockOutlineRows);
 		ROWS.put(HubCategory.SCOREBOARD, HubSettingsRegistry::scoreboardRows);
 		ROWS.put(HubCategory.TAB_LIST, HubSettingsRegistry::tabListRows);
 		ROWS.put(HubCategory.ZOOM, HubSettingsRegistry::zoomRows);
@@ -110,6 +112,8 @@ public final class HubSettingsRegistry {
 			case MINIMAP -> config::resetMinimapDefaults;
 			case ENTITY_RADAR -> config::resetMapRadarDefaults;
 			case ARMOR_STATUS -> config::resetArmorStatusDefaults;
+			case ITEM_PICKUP_LOG -> config::resetItemPickupLogDefaults;
+			case BLOCK_OUTLINE -> config::resetBlockOutlineDefaults;
 			case SCOREBOARD -> config::resetScoreboardDefaults;
 			case TAB_LIST -> config::resetTabListDefaults;
 			case ZOOM -> config::resetZoomDefaults;
@@ -610,6 +614,31 @@ public final class HubSettingsRegistry {
 		rows.add(HubSettingRow.Cycle.ofEnum(EMUtilsTexts.OPTION_KEYSTROKES_STYLE, config::keystrokesStyle, config::setKeystrokesStyle, KeystrokesStyle.class, style -> Component.translatable(style.labelKey())));
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_KEYSTROKES_MENU_ACCENT, config::keystrokesMenuAccent, config::setKeystrokesMenuAccent));
 		rows.add(new HubSettingRow.Swatches(EMUtilsTexts.OPTION_KEYSTROKES_PRESSED_COLOR, ACCENT_PRESETS, config::keystrokesPressedColor, config::setKeystrokesPressedColor, () -> !config.keystrokesMenuAccent()));
+		return rows;
+	}
+
+	/** Item Pickup Log (#288). */
+	private static List<HubSettingRow> itemPickupLogRows(Runnable refresh) {
+		EMUtilsConfig config = config();
+		List<HubSettingRow> rows = new ArrayList<>();
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_ITEM_PICKUP_LOG, config::itemPickupLog, config::setItemPickupLog));
+		rows.add(new HubSettingRow.Slider(EMUtilsTexts.OPTION_ITEM_PICKUP_LOG_DURATION, EMUtilsTexts.SUFFIX_SECONDS, EMUtilsConfig.ITEM_PICKUP_LOG_DURATION_MIN, EMUtilsConfig.ITEM_PICKUP_LOG_DURATION_MAX, config::itemPickupLogDuration, config::setItemPickupLogDuration));
+		rows.add(new HubSettingRow.Slider(EMUtilsTexts.OPTION_ITEM_PICKUP_LOG_LINES, EMUtilsTexts.SUFFIX_COUNT, EMUtilsConfig.ITEM_PICKUP_LOG_LINES_MIN, EMUtilsConfig.ITEM_PICKUP_LOG_LINES_MAX, config::itemPickupLogLines, config::setItemPickupLogLines));
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_ITEM_PICKUP_LOG_SHOW_TOTAL, config::itemPickupLogShowTotal, config::setItemPickupLogShowTotal));
+		return rows;
+	}
+
+	/** Block Outline (#289): the outline's color and thickness, then an optional fill. */
+	private static List<HubSettingRow> blockOutlineRows(Runnable refresh) {
+		EMUtilsConfig config = config();
+		List<HubSettingRow> rows = new ArrayList<>();
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_BLOCK_OUTLINE, config::blockOutline, config::setBlockOutline));
+		rows.add(new HubSettingRow.Rgb(EMUtilsTexts.OPTION_BLOCK_OUTLINE_COLOR, config::blockOutlineColor, config::setBlockOutlineColor));
+		rows.add(new HubSettingRow.Slider(EMUtilsTexts.OPTION_BLOCK_OUTLINE_OPACITY, EMUtilsTexts.SUFFIX_PERCENT, 0, 100, config::blockOutlineOpacity, config::setBlockOutlineOpacity));
+		rows.add(new HubSettingRow.Slider(EMUtilsTexts.OPTION_BLOCK_OUTLINE_THICKNESS, EMUtilsTexts.SUFFIX_PIXELS, EMUtilsConfig.BLOCK_OUTLINE_THICKNESS_MIN, EMUtilsConfig.BLOCK_OUTLINE_THICKNESS_MAX, config::blockOutlineThickness, config::setBlockOutlineThickness));
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_BLOCK_OUTLINE_FILL, config::blockOutlineFill, config::setBlockOutlineFill));
+		rows.add(new HubSettingRow.Rgb(EMUtilsTexts.OPTION_BLOCK_OUTLINE_FILL_COLOR, config::blockOutlineFillColor, config::setBlockOutlineFillColor));
+		rows.add(new HubSettingRow.Slider(EMUtilsTexts.OPTION_BLOCK_OUTLINE_FILL_OPACITY, EMUtilsTexts.SUFFIX_PERCENT, 0, 100, config::blockOutlineFillOpacity, config::setBlockOutlineFillOpacity));
 		return rows;
 	}
 
