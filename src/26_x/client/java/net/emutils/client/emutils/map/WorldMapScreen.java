@@ -107,6 +107,19 @@ public final class WorldMapScreen extends Screen {
 	private final List<String> dimensions = new ArrayList<>();
 	/** Each dimension chip's x and width, by the index of its dimension. */
 	private final List<int[]> dimensionChips = new ArrayList<>();
+	private static final String CHIP_SCROLL_KEY = "world-map-chips";
+	/** Where the dimension chips show, x and width; past it they're scrolled out of the top panel (#281). */
+	private int[] chipStrip = new int[0];
+	/** How far the dimension chips are scrolled sideways, as drawn, and where the scroll is heading. */
+	private float chipScroll;
+	private double chipScrollTarget;
+	private int chipScrollMax;
+	/** The dimension the chips were last scrolled to show, so a switch brings its chip into view. */
+	private @Nullable String chipsShownFor;
+	/** Where a press on scrolling chips started, and the scroll then; negative while there's no press. */
+	private double chipDragFrom = -1.0D;
+	private double chipDragScroll;
+	private boolean chipDragMoved;
 	/** The world chip's and the layer chip's place, x, y, width, height each; empty while not shown. */
 	private int[] worldChip = new int[0];
 	private int[] layerChip = new int[0];
@@ -752,19 +765,49 @@ public final class WorldMapScreen extends Screen {
 			chipsWidth += UiText.width(font, label, UiText.Size.SMALL) + 16;
 		}
 		chipsWidth += Math.max(0, labels.size() - 1) * 2;
-		int topWidth = 10 + titleWidth + 10 + chipsWidth + (PANEL_HEIGHT - CHIP_HEIGHT) / 2;
+		int pad = (PANEL_HEIGHT - CHIP_HEIGHT) / 2;
+		int chipStart = MARGIN + 10 + titleWidth + 10;
+		// With many dimensions the chips are wider than the screen (#281): the panel stops at the screen's edge
+		// and the chips scroll sideways inside it, with the wheel or a drag.
+		int topWidth = Math.min(chipStart - MARGIN + chipsWidth + pad, width - 2 * MARGIN);
+		int stripWidth = Math.max(0, MARGIN + topWidth - pad - chipStart);
+		chipStrip = new int[] {chipStart, stripWidth};
+		chipScrollMax = Math.max(0, chipsWidth - stripWidth);
+		if (!dimension.equals(chipsShownFor)) {
+			// Bring the dimension shown into view, at once when the map opens and gliding after a switch.
+			int start = 0;
+			for (int i = 0; i < labels.size(); i++) {
+				int chipWidth = UiText.width(font, labels.get(i), UiText.Size.SMALL) + 16;
+				if (dimensions.get(i).equals(dimension)) {
+					chipScrollTarget = Math.clamp(chipScrollTarget, start + chipWidth - stripWidth, start);
+					break;
+				}
+				start += chipWidth + 2;
+			}
+			chipScrollTarget = Math.clamp(chipScrollTarget, 0.0D, chipScrollMax);
+			if (chipsShownFor == null) {
+				anim.set(CHIP_SCROLL_KEY, (float) chipScrollTarget);
+			}
+			chipsShownFor = dimension;
+		}
+		chipScrollTarget = Math.clamp(chipScrollTarget, 0.0D, chipScrollMax);
+		chipScroll = anim.towards(CHIP_SCROLL_KEY, (float) chipScrollTarget, 18.0F);
 		context.pose().pushMatrix();
 		context.pose().translate(0.0F, -slide);
 		drawPanel(context, theme, MARGIN, MARGIN, topWidth, panelColor);
 		UiText.drawCentered(context, font, title, UiText.Size.LABEL, MARGIN + 10, MARGIN + PANEL_HEIGHT / 2, theme.text());
-		int chipX = MARGIN + 10 + titleWidth + 10;
-		int chipY = MARGIN + (PANEL_HEIGHT - CHIP_HEIGHT) / 2;
+		int chipX = chipStart - Math.round(chipScroll);
+		int chipY = MARGIN + pad;
+		boolean scrolls = chipScrollMax > 0;
+		if (scrolls) {
+			context.enableScissor(chipStart, MARGIN + 1, chipStart + stripWidth, MARGIN + PANEL_HEIGHT - 1);
+		}
 		for (int i = 0; i < labels.size(); i++) {
 			Component label = labels.get(i);
 			int labelWidth = UiText.width(font, label, UiText.Size.SMALL);
 			int chipWidth = labelWidth + 16;
 			boolean selected = dimensions.get(i).equals(dimension);
-			boolean hover = interactive && contains(mouseX, mouseY, chipX, chipY, chipWidth, CHIP_HEIGHT);
+			boolean hover = interactive && chipDragFrom < 0.0D && onChipStrip(mouseX, mouseY) && contains(mouseX, mouseY, chipX, chipY, chipWidth, CHIP_HEIGHT);
 			if (selected || hover) {
 				UiShapes.roundedRect(context, chipX, chipY, chipWidth, CHIP_HEIGHT, CHIP_HEIGHT / 2, selected ? theme.accent() : theme.hover());
 			}
@@ -772,6 +815,22 @@ public final class WorldMapScreen extends Screen {
 			UiText.drawCentered(context, font, label, UiText.Size.SMALL, chipX + (chipWidth - labelWidth) / 2, chipY + CHIP_HEIGHT / 2, textColor);
 			dimensionChips.add(new int[] {chipX, chipWidth});
 			chipX += chipWidth + 2;
+		}
+		if (scrolls) {
+			context.disableScissor();
+			// The chips fade out at a side that has more beyond it, instead of being cut off. Text is drawn
+			// after shapes, so the fade goes on a layer above the chips' names.
+			context.nextStratum();
+			int fade = Math.min(16, stripWidth / 4);
+			for (int i = 0; i < fade; i++) {
+				int color = UiOpacity.apply(UiTheme.fade(panelColor, 1.0F - (i + 0.5F) / fade));
+				if (chipScroll > 0.5F) {
+					context.fill(chipStart + i, chipY, chipStart + i + 1, chipY + CHIP_HEIGHT, color);
+				}
+				if (chipScroll < chipScrollMax - 0.5F) {
+					context.fill(chipStart + stripWidth - i - 1, chipY, chipStart + stripWidth - i, chipY + CHIP_HEIGHT, color);
+				}
+			}
 		}
 		context.pose().popMatrix();
 		panels.add(new int[] {MARGIN, MARGIN, topWidth, PANEL_HEIGHT});
@@ -995,6 +1054,26 @@ public final class WorldMapScreen extends Screen {
 		return false;
 	}
 
+	/** Whether the mouse is where the dimension chips show, not on one scrolled out of the panel. */
+	private boolean onChipStrip(double mouseX, double mouseY) {
+		return chipStrip.length > 0 && contains(mouseX, mouseY, chipStrip[0], MARGIN, chipStrip[1], PANEL_HEIGHT);
+	}
+
+	/** The dimension chip under the mouse, or -1. */
+	private int chipAt(double mouseX, double mouseY) {
+		if (!onChipStrip(mouseX, mouseY)) {
+			return -1;
+		}
+		int chipY = MARGIN + (PANEL_HEIGHT - CHIP_HEIGHT) / 2;
+		for (int i = 0; i < dimensionChips.size(); i++) {
+			int[] chip = dimensionChips.get(i);
+			if (contains(mouseX, mouseY, chip[0], chipY, chip[1], CHIP_HEIGHT)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
 	private static boolean contains(double mouseX, double mouseY, int x, int y, int width, int height) {
 		return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
 	}
@@ -1021,6 +1100,10 @@ public final class WorldMapScreen extends Screen {
 			}
 			return true;
 		}
+		// A press on a long menu's scrollbar drags it instead of closing the menu (#281).
+		if (menu != null && menu.pressScrollbar(mouseX, mouseY)) {
+			return true;
+		}
 		if (menu != null) {
 			// Cleared before the item runs, since an item may open a menu of its own (deleting asks first).
 			UiContextMenu clicked = menu;
@@ -1041,14 +1124,15 @@ public final class WorldMapScreen extends Screen {
 				openLayerMenu();
 				return true;
 			}
-			if (left) {
-				int chipY = MARGIN + (PANEL_HEIGHT - CHIP_HEIGHT) / 2;
-				for (int i = 0; i < dimensionChips.size(); i++) {
-					int[] chip = dimensionChips.get(i);
-					if (contains(mouseX, mouseY, chip[0], chipY, chip[1], CHIP_HEIGHT)) {
-						switchDimension(dimensions.get(i));
-						break;
-					}
+			if (left && chipScrollMax > 0 && onChipStrip(mouseX, mouseY)) {
+				// Chips that scroll switch on release, so a press can also drag them sideways.
+				chipDragFrom = mouseX;
+				chipDragScroll = chipScrollTarget;
+				chipDragMoved = false;
+			} else if (left) {
+				int chip = chipAt(mouseX, mouseY);
+				if (chip >= 0) {
+					switchDimension(dimensions.get(chip));
 				}
 			}
 			return true;
@@ -1187,6 +1271,17 @@ public final class WorldMapScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent click) {
+		if (menu != null && menu.mouseReleased()) {
+			return true;
+		}
+		if (chipDragFrom >= 0.0D) {
+			chipDragFrom = -1.0D;
+			int chip = chipDragMoved ? -1 : chipAt(click.x(), click.y());
+			if (chip >= 0) {
+				switchDimension(dimensions.get(chip));
+			}
+			return true;
+		}
 		dragging = false;
 		WaypointEntry clicked = pressed;
 		pressed = null;
@@ -1203,6 +1298,20 @@ public final class WorldMapScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent click, double dx, double dy) {
+		if (menu != null && menu.mouseDragged(click.y())) {
+			return true;
+		}
+		if (chipDragFrom >= 0.0D) {
+			if (Math.abs(click.x() - chipDragFrom) > CLICK_SLOP) {
+				chipDragMoved = true;
+			}
+			if (chipDragMoved) {
+				// The chips follow the mouse without gliding behind it.
+				chipScrollTarget = Math.clamp(chipDragScroll - (click.x() - chipDragFrom), 0.0D, chipScrollMax);
+				anim.set(CHIP_SCROLL_KEY, (float) chipScrollTarget);
+			}
+			return true;
+		}
 		if (sheet != null) {
 			sheet.mouseDragged(click.x(), click.y());
 			return true;
@@ -1231,7 +1340,15 @@ public final class WorldMapScreen extends Screen {
 		if (scrollY == 0.0D || closingAt >= 0L || sheet != null) {
 			return true;
 		}
+		if (menu != null && menu.mouseScrolled(mouseX, mouseY, scrollY)) {
+			return true;
+		}
 		menu = null;
+		// Over the top panel, the wheel scrolls chips that don't fit instead of zooming the map (#281).
+		if (chipScrollMax > 0 && !panels.isEmpty() && contains(mouseX, mouseY, panels.getFirst()[0], panels.getFirst()[1], panels.getFirst()[2], panels.getFirst()[3])) {
+			chipScrollTarget = Math.clamp(chipScrollTarget - scrollY * 40.0D, 0.0D, chipScrollMax);
+			return true;
+		}
 		// The block under the cursor stays under it while the zoom glides there.
 		MapView before = fullView();
 		anchorWorldX = before.worldX((float) mouseX, (float) mouseY);
@@ -1365,6 +1482,84 @@ public final class WorldMapScreen extends Screen {
 	/** For UI snapshot checks: starts saving the map shown as an image, as its menu item does. */
 	public boolean exportForSnapshot() {
 		return MapExport.start(minecraft, world);
+	}
+
+	/** For UI snapshot checks: the menu that's open, or null. */
+	/**
+	 * The top panel's dimension chips for UI snapshot checks: how far they're scrolled, how far they can, the
+	 * strip they show in (x, width), the top panel's right edge, the dimension shown's chip (x, width), and
+	 * where the scroll is heading.
+	 */
+	public int[] chipsForSnapshot() {
+		int index = dimensions.indexOf(dimension);
+		int[] chip = index >= 0 && index < dimensionChips.size() ? dimensionChips.get(index) : new int[] {0, 0};
+		int[] top = panels.isEmpty() ? new int[] {0, 0, 0, 0} : panels.getFirst();
+		return new int[] {Math.round(chipScroll), chipScrollMax, chipStrip.length > 0 ? chipStrip[0] : 0, chipStrip.length > 0 ? chipStrip[1] : 0, top[0] + top[2], chip[0], chip[1], (int) Math.round(chipScrollTarget)};
+	}
+
+	public List<String> dimensionsForSnapshot() {
+		return List.copyOf(dimensions);
+	}
+
+	public String dimensionForSnapshot() {
+		return dimension;
+	}
+
+	/** Wheels over the top panel, {@code steps} notches (negative scrolls the chips towards the end). */
+	public void scrollChipsForSnapshot(double steps) {
+		int[] top = panels.getFirst();
+		mouseScrolled(top[0] + top[2] - 20.0D, top[1] + top[3] / 2.0D, 0.0D, steps);
+	}
+
+	/** Presses the middle of the chip strip and drags it {@code by} pixels sideways, then lets go. */
+	public void dragChipsForSnapshot(double by) {
+		MouseButtonInfo left = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
+		double x = chipStrip[0] + chipStrip[1] / 2.0D;
+		double y = MARGIN + PANEL_HEIGHT / 2.0D;
+		mouseClicked(new MouseButtonEvent(x, y, left), false);
+		for (int i = 1; i <= 4; i++) {
+			mouseDragged(new MouseButtonEvent(x + by * i / 4.0D, y, left), by / 4.0D, 0.0D);
+		}
+		mouseReleased(new MouseButtonEvent(x + by, y, left));
+	}
+
+	/** Makes {@code count} empty dimension folders in the map's folder, so the top panel has that many more chips. */
+	public static List<Path> makeDimensionsForSnapshot(int count) throws IOException {
+		List<Path> made = new ArrayList<>();
+		Path folder = MapManager.serverFolder();
+		if (folder == null) {
+			return made;
+		}
+		for (int i = 1; i <= count; i++) {
+			made.add(Files.createDirectories(folder.resolve("emutilstest_dimension_" + (i < 10 ? "0" : "") + i)));
+		}
+		return made;
+	}
+
+	/** Deletes the folders {@link #makeDimensionsForSnapshot} made, with whatever the map saved in them; returns how many are left. */
+	public static int removeDimensionsForSnapshot() throws IOException {
+		Path folder = MapManager.serverFolder();
+		if (folder == null || !Files.isDirectory(folder)) {
+			return 0;
+		}
+		List<Path> made;
+		try (Stream<Path> children = Files.list(folder)) {
+			made = children.filter(path -> path.getFileName().toString().startsWith("emutilstest_dimension_")).toList();
+		}
+		for (Path dimensionFolder : made) {
+			try (Stream<Path> files = Files.walk(dimensionFolder)) {
+				for (Path file : files.sorted(java.util.Comparator.reverseOrder()).toList()) {
+					Files.deleteIfExists(file);
+				}
+			}
+		}
+		try (Stream<Path> children = Files.list(folder)) {
+			return (int) children.filter(path -> path.getFileName().toString().startsWith("emutilstest_dimension_")).count();
+		}
+	}
+
+	public @Nullable UiContextMenu menuForSnapshot() {
+		return menu;
 	}
 
 	/** For UI snapshot checks: opens the world chip's menu, or the layer chip's. */

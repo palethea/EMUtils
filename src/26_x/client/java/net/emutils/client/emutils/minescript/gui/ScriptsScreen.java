@@ -1123,6 +1123,10 @@ public final class ScriptsScreen extends UiPanelScreen {
 		double mouseX = click.x();
 		double mouseY = click.y();
 		boolean left = click.button() == InputConstants.MOUSE_BUTTON_LEFT;
+		// A press on a long menu's scrollbar drags it instead of closing the menu (#281).
+		if (menu != null && menu.pressScrollbar(mouseX, mouseY)) {
+			return true;
+		}
 		if (menu != null) {
 			// Any click closes the menu; one on an item also runs it.
 			menu.mouseClicked(mouseX, mouseY);
@@ -1277,6 +1281,9 @@ public final class ScriptsScreen extends UiPanelScreen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+		if (menu != null && menu.mouseDragged(click.y())) {
+			return true;
+		}
 		if (!dialogOpen() && (listScroll.mouseDragged(click.y()) || editor.mouseDragged(click.x(), click.y()))) {
 			return true;
 		}
@@ -1285,6 +1292,9 @@ public final class ScriptsScreen extends UiPanelScreen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent click) {
+		if (menu != null && menu.mouseReleased()) {
+			return true;
+		}
 		boolean list = listScroll.mouseReleased();
 		boolean code = editor.mouseReleased();
 		if (list || code) {
@@ -1296,6 +1306,9 @@ public final class ScriptsScreen extends UiPanelScreen {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
 		if (closing() || dialogOpen()) {
+			return true;
+		}
+		if (menu != null && menu.mouseScrolled(mouseX, mouseY, verticalAmount)) {
 			return true;
 		}
 		menu = null;
