@@ -8,6 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $repo = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'jdk.ps1')
 Use-Jdk25
@@ -100,7 +101,8 @@ try {
     })
 
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $changelogPath) | Out-Null
-    Set-Content -LiteralPath $changelogPath -Value $changelogText -Encoding utf8
+    # UTF-8 without a byte-order mark: Windows PowerShell 5.1's Set-Content -Encoding utf8 writes one (#290).
+    [System.IO.File]::WriteAllText($changelogPath, $changelogText, $utf8NoBom)
 
     if ($DryRun) {
         Write-Host ""
@@ -152,7 +154,8 @@ try {
         } | ConvertTo-Json -Depth 6 -Compress
 
         $payloadPath = Join-Path $repo "build\release-payload-$($release.VersionNumber).json"
-        Set-Content -LiteralPath $payloadPath -Value $payload -Encoding utf8 -NoNewline
+        # Modrinth can't parse a payload that starts with a byte-order mark (#290).
+        [System.IO.File]::WriteAllText($payloadPath, $payload, $utf8NoBom)
 
         Write-Host "Uploading $($release.VersionNumber) to Modrinth..."
         $responseOutput = & curl.exe --fail-with-body -sS -X POST 'https://api.modrinth.com/v2/version' `
