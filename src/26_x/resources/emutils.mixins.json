@@ -36,6 +36,7 @@
 		"HungerManagerAccessor",
 		"PlayerTabOverlayAccessor",
 		"HudFreeCameraMixin",
+		"HudChatHistoryMixin",
 		"InGameHudMixin",
 		"InGameOverlayRendererMixin",
 		"KeyBindingAccessorMixin",

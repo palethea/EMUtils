@@ -436,8 +436,11 @@ Every EMUtils key on one page, opened from the Keybinds card or the keyboard but
 
 ### Chat Features
 
-Improve chat reading, copying, and notifications. The card's switch turns all of them off at once, and each keeps its own setting.
+Improve chat reading, searching, copying, and notifications, and keep more of it. The card's switch turns all of them off at once, and each keeps its own setting.
 
+- Chat History: how many messages chat keeps to scroll back through, from 100 (vanilla) to 2000. 1000 by default.
+- Keep Chat Across Servers: leaving a world or server keeps chat and the messages you sent (the Up arrow history), and a line in chat marks where the next one starts. F3 + D still clears chat. On by default.
+- Chat Search: a search box in the chat screen, above the chat input on the right, shows only the messages with what you type, and how many there are. Ctrl + F jumps to it, Enter goes back to the chat input, and Escape clears it. Closing chat shows all of it again. On by default.
 - Copy Chat: copy full chat messages with Ctrl + left click.
 - Copy Formatting: include formatting when copying chat.
 - Copy Feedback: show feedback after copying.

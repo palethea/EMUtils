@@ -158,6 +158,7 @@ public class EMUtilsClient implements ClientModInitializer {
 			}
 			inventoryToolsManager.onWorldJoin(client);
 			profileManager.onJoin(client);
+			net.emutils.client.emutils.chat.ChatHistory.onJoin(client);
 			// Data files that couldn't be read and were kept as a copy (#250).
 			DataFiles.reportBroken(client);
 		});

@@ -455,6 +455,20 @@ public final class EMUtilsTexts {
         "emutils.option.smart_chat_filters";
     public static final String OPTION_DUPLICATE_MESSAGE_TIME_WINDOW =
         "emutils.option.duplicate_message_time_window";
+    public static final String OPTION_CHAT_HISTORY_LENGTH =
+        "emutils.option.chat_history_length";
+    public static final String OPTION_KEEP_CHAT_ACROSS_SERVERS =
+        "emutils.option.keep_chat_across_servers";
+    public static final String OPTION_CHAT_SEARCH =
+        "emutils.option.chat_search";
+    public static final String CHAT_SEARCH_HINT =
+        "emutils.chat.search.hint";
+    public static final String CHAT_SEARCH_MATCH =
+        "emutils.chat.search.match";
+    public static final String CHAT_SEARCH_MATCHES =
+        "emutils.chat.search.matches";
+    public static final String CHAT_JOINED =
+        "emutils.chat.joined";
     public static final String OPTION_DUPLICATE_MESSAGE_WINDOW =
         "emutils.option.duplicate_message_window";
     public static final String OPTION_CHAT_MENTION_ALERTS =

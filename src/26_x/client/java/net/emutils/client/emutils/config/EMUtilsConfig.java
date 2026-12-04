@@ -93,6 +93,10 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	public static final int ZOOM_OUT_SPEED_MAX = 30;
 	public static final int CHAT_MENTION_VOLUME_MIN = 0;
 	public static final int CHAT_MENTION_VOLUME_MAX = 100;
+	/** Chat History (#287): how many messages chat keeps, in steps of 100; vanilla keeps 100. */
+	public static final int CHAT_HISTORY_MIN = 100;
+	public static final int CHAT_HISTORY_MAX = 2000;
+	public static final int CHAT_HISTORY_DEFAULT = 1000;
 	public static final int DUPLICATE_MESSAGE_WINDOW_MIN = 30;
 	public static final int DUPLICATE_MESSAGE_WINDOW_MAX = 120;
 	public static final int PACK_MANAGER_SEARCH_LIMIT_MIN = 5;
@@ -200,6 +204,9 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	private Integer chatMentionHighlightStyle = 0;
 	private Integer chatMentionAlertVolume = 100;
 	private Integer chatMentionAlertSound = 0;
+	private Integer chatHistoryLength = CHAT_HISTORY_DEFAULT;
+	private Boolean keepChatAcrossServers = Boolean.TRUE;
+	private Boolean chatSearch = Boolean.TRUE;
 	private Boolean hudOverlay = Boolean.FALSE;
 	private String hudOverlayAnchor = HudOverlayAnchor.TOP_LEFT.name();
 	private String hudLayoutMode = HudLayoutMode.ANCHOR.name();
@@ -701,9 +708,49 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	/** Turning chat on with every part off brings back Copy Chat, so the toggle always does something. */
 	public void setChatFeaturesEnabled(boolean enabled) {
 		chatFeaturesEnabled = enabled;
-		if (enabled && !copyChat() && !chatTimestamps() && !smartChatFilters() && !chatMentionAlerts() && !chatMentionHighlight()) {
+		if (enabled && !copyChat() && !chatTimestamps() && !smartChatFilters() && !chatMentionAlerts() && !chatMentionHighlight()
+			&& !keepChatAcrossServers() && !chatSearch()) {
 			copyChat = Boolean.TRUE;
 		}
+		save();
+	}
+
+	/** How many messages chat keeps (#287); vanilla's 100 with Chat Features off. */
+	public int chatHistoryLength() {
+		return clampChatHistory(chatHistoryLength == null ? CHAT_HISTORY_DEFAULT : chatHistoryLength);
+	}
+
+	public int effectiveChatHistoryLength() {
+		return chatFeaturesEnabled() ? chatHistoryLength() : CHAT_HISTORY_MIN;
+	}
+
+	public void setChatHistoryLength(int length) {
+		chatHistoryLength = clampChatHistory(length);
+		save();
+	}
+
+	private static int clampChatHistory(int length) {
+		int rounded = Math.round(length / 100.0F) * 100;
+		return Math.max(CHAT_HISTORY_MIN, Math.min(CHAT_HISTORY_MAX, rounded));
+	}
+
+	/** Leaving a world or server keeps chat and the sent message history (#287). */
+	public boolean keepChatAcrossServers() {
+		return keepChatAcrossServers == null || keepChatAcrossServers;
+	}
+
+	public void setKeepChatAcrossServers(boolean enabled) {
+		keepChatAcrossServers = enabled;
+		save();
+	}
+
+	/** The chat screen's search box (#287). */
+	public boolean chatSearch() {
+		return chatSearch == null || chatSearch;
+	}
+
+	public void setChatSearch(boolean enabled) {
+		chatSearch = enabled;
 		save();
 	}
 
@@ -3287,6 +3334,9 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		chatMentionHighlightStyle = 0;
 		chatMentionAlertVolume = 100;
 		chatMentionAlertSound = 0;
+		chatHistoryLength = CHAT_HISTORY_DEFAULT;
+		keepChatAcrossServers = Boolean.TRUE;
+		chatSearch = Boolean.TRUE;
 		save();
 		ChatFeaturesRefresher.onTimestampSettingsChanged();
 	}
@@ -4605,6 +4655,13 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		autoReconnectMaxTries = autoReconnectMaxTries();
 		screenshotGalleryMaxCount = screenshotGalleryMaxCount();
 		duplicateMessageWindowSeconds = duplicateMessageWindowSeconds();
+		chatHistoryLength = chatHistoryLength();
+		if (keepChatAcrossServers == null) {
+			keepChatAcrossServers = Boolean.TRUE;
+		}
+		if (chatSearch == null) {
+			chatSearch = Boolean.TRUE;
+		}
 		deathWaypointOpacity = deathWaypointOpacity();
 		deathWaypointSize = migrateDeathWaypointSize(deathWaypointSize);
 		deathWaypointSize = deathWaypointSize();

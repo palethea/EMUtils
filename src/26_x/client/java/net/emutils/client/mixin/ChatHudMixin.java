@@ -4,6 +4,7 @@ import java.util.List;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.chat.ChatDisplayFormatter;
 import net.emutils.client.emutils.chat.ChatAddMessageHooks;
+import net.emutils.client.emutils.chat.ChatHistory;
 import net.emutils.client.emutils.chat.ChatHudAccess;
 import net.emutils.client.emutils.chat.ChatMentionAlerts;
 import net.emutils.client.emutils.chat.ChatMentionDetector;
@@ -32,6 +33,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -217,6 +220,48 @@ public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess,
 		}
 	}
  
+	/** Chat History (#287): keeps as many messages as set, instead of vanilla's 100. */
+	@ModifyConstant(method = "addMessageToQueue", constant = @Constant(intValue = 100))
+	private int emutils$messageLimit(int vanilla) {
+		return ChatHistory.messageLimit();
+	}
+
+	/** And as many wrapped lines to scroll through. */
+	@ModifyConstant(method = "addMessageToDisplayQueue", constant = @Constant(intValue = 100))
+	private int emutils$lineLimit(int vanilla) {
+		return ChatHistory.lineLimit();
+	}
+
+	/** Chat Search (#287): while a search is typed, only the messages with it are shown. */
+	@Inject(method = "addMessageToDisplayQueue", at = @At("HEAD"), cancellable = true)
+	private void emutils$showSearchMatchesOnly(GuiMessage message, CallbackInfo ci) {
+		if (!ChatHistory.shows(message)) {
+			ci.cancel();
+		}
+	}
+
+	@Override
+	public void emutils$refreshSearch() {
+		emutils$invokeRefresh();
+		chatScrollbarPos = 0;
+	}
+
+	@Override
+	public int emutils$searchMatches() {
+		int matches = 0;
+		for (GuiMessage message : allMessages) {
+			if (ChatHistory.shows(message)) {
+				matches++;
+			}
+		}
+		return matches;
+	}
+
+	@Override
+	public boolean emutils$hasMessages() {
+		return !allMessages.isEmpty();
+	}
+
 	@Inject(method = "clearMessages", at = @At("TAIL"))
 	private void emutils$clearChatFeatureState(boolean clearHistory, CallbackInfo ci) {
 		emutils$smartChatFilter.clear();
@@ -326,6 +371,9 @@ public abstract class ChatHudMixin implements WaypointChatAccess, ChatHudAccess,
 		int current = 0;
  
 		for (GuiMessage message : allMessages) {
+			if (!ChatHistory.shows(message)) {
+				continue;
+			}
 			int lines = message.splitLines(textRenderer, width).size();
 			if (listIndex >= current && listIndex < current + lines) {
 				return message;

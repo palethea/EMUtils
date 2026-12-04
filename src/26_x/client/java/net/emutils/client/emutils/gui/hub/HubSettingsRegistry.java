@@ -194,6 +194,17 @@ public final class HubSettingsRegistry {
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_COPY_CHAT_FORMATTING, config::copyChatFormatting, config::setCopyChatFormatting));
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_COPY_CHAT_FEEDBACK, config::copyChatFeedback, config::setCopyChatFeedback));
 		rows.add(divider());
+		rows.add(new HubSettingRow.Slider(
+			EMUtilsTexts.OPTION_CHAT_HISTORY_LENGTH,
+			EMUtilsTexts.SUFFIX_COUNT,
+			EMUtilsConfig.CHAT_HISTORY_MIN,
+			EMUtilsConfig.CHAT_HISTORY_MAX,
+			config::chatHistoryLength,
+			config::setChatHistoryLength
+		));
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_KEEP_CHAT_ACROSS_SERVERS, config::keepChatAcrossServers, config::setKeepChatAcrossServers));
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_CHAT_SEARCH, config::chatSearch, config::setChatSearch));
+		rows.add(divider());
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_CHAT_TIMESTAMPS, config::chatTimestamps, config::setChatTimestamps));
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_CHAT_TIMESTAMP_24_HOUR, config::chatTimestamp24Hour, config::setChatTimestamp24Hour));
 		rows.add(divider());
