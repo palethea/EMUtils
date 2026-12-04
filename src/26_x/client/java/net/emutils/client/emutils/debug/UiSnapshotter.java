@@ -4893,6 +4893,8 @@ public final class UiSnapshotter {
 				if (stepTicks == 5) {
 					client.player.setYRot(0.0F);
 					client.player.setXRot(30.0F);
+					// Half broken, so every shot shows whether the breaking cracks still show through the outline.
+					client.level.destroyBlockProgress(BLOCK_OUTLINE_BREAKER, block, 6);
 				}
 				if (stepTicks == 15) {
 					check(client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getBlockPos().equals(block),
@@ -4923,6 +4925,7 @@ public final class UiSnapshotter {
 				if (stepTicks == 55) {
 					client.gui.setScreen(null);
 					config.resetBlockOutlineDefaults();
+					client.level.destroyBlockProgress(BLOCK_OUTLINE_BREAKER, block, -1);
 					command(client, "setblock " + block.getX() + " " + block.getY() + " " + block.getZ() + " minecraft:air");
 					blockOutlineTarget = null;
 					next();
@@ -4951,6 +4954,8 @@ public final class UiSnapshotter {
 	private static boolean xaeroTestMade;
 	private static net.minecraft.core.BlockPos blockOutlineTarget;
 	private static int blockOutlineDrawn;
+	/** The made-up entity id the Block Outline snapshots break the stone block as. */
+	private static final int BLOCK_OUTLINE_BREAKER = -4330;
 
 	private static void deleteTree(java.nio.file.Path root) throws java.io.IOException {
 		if (java.nio.file.Files.isDirectory(root)) {

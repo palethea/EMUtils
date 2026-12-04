@@ -2,6 +2,8 @@ package net.emutils.client.versioned;
 
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.emutils.client.emutils.compat.IrisCompat;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -42,12 +44,33 @@ public final class VersionedRenderTypes {
 		);
 	}
 
+	private static RenderType blockOutlineQuads;
+
 	/**
-	 * Translucent position-color quads for the custom block outline's edges and fill: vanilla's text background,
-	 * which Iris draws with a shader pack on (it skips vanilla's debug quads). Vertices need full-bright light so
-	 * the lightmap leaves the colors unchanged, and must face the camera, as it culls back faces.
+	 * Translucent position-color quads for the custom block outline's edges and fill: vanilla's text background
+	 * setup, which Iris draws with a shader pack on (it skips vanilla's debug quads), but without writing depth.
+	 * Vanilla's text background writes depth, so the fill, just outside the block's faces, hid the breaking cracks
+	 * drawn on them after it. Vertices need full-bright light so the lightmap leaves the colors unchanged, and must
+	 * face the camera, as it culls back faces.
 	 */
 	public static RenderType blockOutlineQuads() {
-		return net.minecraft.client.renderer.rendertype.RenderTypes.textBackground();
+		if (blockOutlineQuads == null) {
+			// Built like RenderPipelines.TEXT_BACKGROUND, with depth writes off.
+			RenderPipeline pipeline = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.TEXT_SNIPPET, RenderPipelines.FOG_SNIPPET)
+				.withLocation("pipeline/emutils_block_outline")
+				.withVertexShader("core/rendertype_text_background")
+				.withFragmentShader("core/rendertype_text_background")
+				.withSampler("Sampler2")
+				.withVertexFormat(DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS)
+				.withBlend(BlendFunction.TRANSLUCENT)
+				.withDepthWrite(false)
+				.build());
+			IrisCompat.shadeLikeVanilla(RenderPipelines.TEXT_BACKGROUND, pipeline);
+			blockOutlineQuads = RenderType.create(
+				"emutils_block_outline",
+				RenderSetup.builder(pipeline).useLightmap().sortOnUpload().createRenderSetup()
+			);
+		}
+		return blockOutlineQuads;
 	}
 }
