@@ -1472,7 +1472,27 @@ public final class UiSnapshotter {
 				if (stepTicks == 1 && client.player != null) {
 					EMUtilsClient.tweaks().freeCamera().placeForSnapshot(client.player.getX(), client.player.getY() - 6, client.player.getZ(), 0.0F, 0.0F);
 				}
-				captureAfter(client, 60, "free camera, inside the ground");
+				if (stepTicks == 60) {
+					grab(client, "free camera, inside the ground");
+				}
+				// In a single block up in the air, so a view that isn't covered shows the bright sky.
+				if (stepTicks == 65 && client.player != null) {
+					BlockPos eye = client.player.blockPosition().above(30);
+					command(client, "setblock " + eye.getX() + " " + eye.getY() + " " + eye.getZ() + " minecraft:stone");
+					EMUtilsClient.tweaks().freeCamera().placeForSnapshot(eye.getX() + 0.5, eye.getY() + 0.5 - client.player.getEyeHeight(), eye.getZ() + 0.5, 0.0F, -20.0F);
+				}
+				if (stepTicks == 90 && client.player != null) {
+					BlockPos camera = BlockPos.containing(client.gameRenderer.mainCamera().position());
+					check(client.level.getBlockState(camera).is(net.minecraft.world.level.block.Blocks.STONE), "the free camera is inside a stone block");
+					grab(client, "free camera, inside a block in the air");
+				}
+				if (stepTicks == 120 && client.player != null) {
+					int brightness = savedBrightness(client, "free camera, inside a block in the air");
+					check(brightness > 60, "the free camera's view stays clear inside a block (brightness " + brightness + " of 255)");
+					BlockPos eye = client.player.blockPosition().above(30);
+					command(client, "setblock " + eye.getX() + " " + eye.getY() + " " + eye.getZ() + " minecraft:air");
+					next();
+				}
 			}
 			case 230 -> {
 				EMUtilsClient.config().setTweakFreeCamera(false);
@@ -6501,10 +6521,33 @@ public final class UiSnapshotter {
 
 	private static boolean screenshotMessageChecked;
 
+	private static String screenshotName(String label) {
+		String slug = label.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+		return String.format(Locale.ROOT, "%03d-%s.png", step, slug);
+	}
+
+	/** The average brightness, 0 to 255, of the middle of a screenshot this step saved a moment ago; -1 if it's not there. */
+	private static int savedBrightness(Minecraft client, String label) {
+		java.nio.file.Path file = client.gameDirectory.toPath().resolve("screenshots").resolve(screenshotName(label));
+		try (java.io.InputStream in = java.nio.file.Files.newInputStream(file); com.mojang.blaze3d.platform.NativeImage image = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+			long sum = 0;
+			int count = 0;
+			for (int y = image.getHeight() / 4; y < image.getHeight() * 3 / 4; y += 8) {
+				for (int x = image.getWidth() / 4; x < image.getWidth() * 3 / 4; x += 8) {
+					int pixel = image.getPixel(x, y);
+					sum += ((pixel >> 16 & 255) + (pixel >> 8 & 255) + (pixel & 255)) / 3;
+					count++;
+				}
+			}
+			return (int) (sum / count);
+		} catch (java.io.IOException exception) {
+			return -1;
+		}
+	}
+
 	/** Saves a screenshot named after the step and {@code label}, replacing one from an earlier run. */
 	private static void grab(Minecraft client, String label) {
-		String slug = label.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
-		String name = String.format(Locale.ROOT, "%03d-%s.png", step, slug);
+		String name = screenshotName(label);
 		EMUtilsClient.LOGGER.info("EMUtils UI snapshot: {} ({})", label, name);
 		Screenshot.grab(client.gameDirectory, name, client.gameRenderer.mainRenderTarget(), 1, message -> {
 			// What the game would put in chat; the snapshots keep it out of the pictures. With the Screenshot Helper on it is EMUtils' own message with its buttons.

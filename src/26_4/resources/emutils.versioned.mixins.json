@@ -17,6 +17,7 @@
 		"FireOverlayMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
+		"FreeCameraBlockOverlayMixin",
 		"HotbarDropMixin",
 		"HudHiddenWhileZoomingMixin",
 		"LightmapRenderStateExtractorMixin",
