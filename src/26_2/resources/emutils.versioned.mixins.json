@@ -12,6 +12,7 @@
 		"ChatAddMessageMixin",
 		"FireOverlayAccessor",
 		"FireOverlayMixin",
+		"FreeCameraBlockOverlayMixin",
 		"FirstPersonHeldItemMixin",
 		"FogRendererMixin",
 		"HotbarDropMixin",

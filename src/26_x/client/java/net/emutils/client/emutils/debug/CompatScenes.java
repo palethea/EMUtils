@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import net.emutils.client.EMUtilsClient;
@@ -24,7 +25,9 @@ import net.emutils.client.emutils.util.EMUtilsTexts;
 import net.emutils.client.emutils.waypoint.Waypoint;
 import net.emutils.client.versioned.VersionedScreens;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.CloudStatus;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -95,8 +98,29 @@ final class CompatScenes {
 		// A shield in the off hand and a totem in the main hand, which Not Enough Animations also moves (#285).
 		new Scene("held-items", "noon", CompatScenes::heldItems, 20),
 		// A chest, with JEI's item list beside it (#285).
-		new Scene("sort-buttons", "noon", (client, on) -> EMUtilsClient.config().setSortButtonsEnabled(on), 20)
+		new Scene("sort-buttons", "noon", (client, on) -> EMUtilsClient.config().setSortButtonsEnabled(on), 20),
+		// Everything else that changes the view (#302): 26.4 drew Free Camera's view dark inside blocks, which only a
+		// picture showed.
+		new Scene("no-pumpkin-overlay", "noon", (client, on) -> EMUtilsClient.config().setTweakNoPumpkinOverlay(on), 20),
+		new Scene("no-nausea-overlay", "noon", (client, on) -> EMUtilsClient.config().setTweakNoNausea(on), 20),
+		new Scene("no-nausea-spin", "noon", (client, on) -> EMUtilsClient.config().setTweakNoNausea(on), 20),
+		new Scene("no-hurt-cam", "noon", (client, on) -> EMUtilsClient.config().setTweakNoHurtCam(on), 20),
+		new Scene("no-fire-overlay", "noon", (client, on) -> EMUtilsClient.config().setTweakNoFireOverlay(on), 40),
+		new Scene("low-fire-overlay", "noon", (client, on) -> EMUtilsClient.config().setTweakLowFireOverlay(on), 40),
+		new Scene("clear-lava", "noon", (client, on) -> EMUtilsClient.config().setTweakClearLava(on), 20),
+		new Scene("zoom", "noon", (client, on) -> hold("key.emutils.zoom", on), 30),
+		new Scene("freelook", "noon", (client, on) -> hold("key.emutils.freelook", on), 20),
+		new Scene("own-nametag", "noon", (client, on) -> EMUtilsClient.config().setTweakOwnNametag(on), 20),
+		// Overlays for what happens to the player don't belong over the free camera's view.
+		new Scene("free-camera-player-in-block", "noon", (client, on) -> EMUtilsClient.config().setTweakFreeCamera(on), 20),
+		new Scene("free-camera-player-on-fire", "noon", (client, on) -> EMUtilsClient.config().setTweakFreeCamera(on), 40)
 	);
+	/** Flames flicker too much to compare two frames; these add up the flames of several frames instead. */
+	private static final Set<String> FLAMES = Set.of("no-fire-overlay", "low-fire-overlay", "free-camera-player-on-fire");
+	/** Ticks over which the frames of a flame scene are added up. */
+	private static final int FLAME_TICKS = 32;
+	/** Nausea builds up over several seconds. */
+	private static final int NAUSEA_SETTLE_TICKS = 260;
 
 	private static final int SCENES_START = 1;
 	private static final int MENUS = SCENES_START + SCENES.size();
@@ -116,10 +140,11 @@ final class CompatScenes {
 	private static @Nullable CloudStatus cloudsBefore;
 	private static boolean bobbingBefore;
 	private static double fovEffectsBefore;
+	private static double screenEffectsBefore;
 	private static int renderDistanceBefore;
 	private static final List<String> results = new ArrayList<>();
 	/** The frames of the scene under way: off, on, off again; null until each comes back from the GPU. */
-	private static final int[][] frames = new int[3][];
+	private static final int[][] frames = new int[4][];
 	private static int frameWidth;
 	private static int frameHeight;
 
@@ -147,8 +172,8 @@ final class CompatScenes {
 				return Outcome.NEXT;
 			}
 			Scene scene = SCENES.get(index - SHADER_SCENES_START);
-			if (scene.id().equals("clear-underwater")) {
-				// A shader pack draws its own water fog, as it does the world's; No Fog's note covers both.
+			if (scene.id().equals("clear-underwater") || scene.id().equals("clear-lava")) {
+				// A shader pack draws its own water and lava fog, as it does the world's; No Fog's note covers them all.
 				return Outcome.NEXT;
 			}
 			return scene.id().equals("no-fog") ? fogNote(client, stepTicks) : scene(client, scene, stepTicks);
@@ -176,6 +201,7 @@ final class CompatScenes {
 			cloudsBefore = client.options.cloudStatus().get();
 			bobbingBefore = client.options.bobView().get();
 			fovEffectsBefore = client.options.fovEffectScale().get();
+			screenEffectsBefore = client.options.screenEffectScale().get();
 			renderDistanceBefore = client.options.renderDistance().get();
 			client.options.chatVisibility().set(ChatVisiblity.HIDDEN);
 			client.options.cloudStatus().set(CloudStatus.OFF);
@@ -191,6 +217,10 @@ final class CompatScenes {
 			config.setTweakFullbright(false);
 			config.setTweakNoFog(false);
 			config.setTweakClearUnderwater(false);
+			config.setUnfairFeatures(true);
+			config.setZoomEnabled(true);
+			config.setTweakFreelook(true);
+			config.setFreelookKeepPerspective(false);
 			config.setFoodHud(false);
 			config.setFoodHudSaturationOverlay(true);
 			config.setFoodHudExhaustionUnderlay(true);
@@ -269,15 +299,41 @@ final class CompatScenes {
 				settle = Math.max(settle, NEW_TIME_SETTLE_TICKS);
 			}
 		}
+		if (stepTicks == 1 && scene.id().startsWith("no-nausea")) {
+			settle = Math.max(settle, NAUSEA_SETTLE_TICKS);
+		}
+		boolean spins = scene.id().equals("no-nausea-spin");
+		boolean flames = FLAMES.contains(scene.id());
 		boolean opensChest = scene.id().equals("sort-buttons");
 		boolean chestOpen = MinecraftClientCompat.screen(client) instanceof ContainerScreen;
 		if (opensChest && stepTicks == settle - 10 && !chestOpen && settle < NEW_TIME_SETTLE_TICKS + 400) {
 			// The chest can take a while to reach the client, as while a shader pack compiles.
 			settle += 10;
 		}
+		if (scene.id().equals("no-hurt-cam")) {
+			// Held at the point where a hit tilts the view the most; a real one is over in half a second.
+			client.player.hurtDuration = 10000;
+			client.player.hurtTime = 8409;
+		}
 		int on = settle + 1;
 		int offAgain = on + scene.onTicks() + 1;
-		int last = offAgain + 20;
+		int last = offAgain + (flames ? 40 : 20);
+		if (flames && stepTicks % 4 == 0) {
+			if (stepTicks > settle - FLAME_TICKS && stepTicks < settle) {
+				grab(client, 0, scene, "off");
+			} else if (stepTicks > on + scene.onTicks() - FLAME_TICKS && stepTicks < on + scene.onTicks()) {
+				grab(client, 1, scene, "on");
+			} else if (stepTicks > last - FLAME_TICKS && stepTicks < last) {
+				grab(client, 2, scene, "off-again");
+			}
+		}
+		if (scene.id().startsWith("free-camera") && stepTicks == on + 3) {
+			// Away from the player, above the platform.
+			EMUtilsClient.tweaks().freeCamera().placeForSnapshot(stage.getX() + 0.5, stage.getY() + 6, stage.getZ() + 0.5, 90.0F, 20.0F);
+		}
+		if (spins && stepTicks == on + scene.onTicks() - 10) {
+			grab(client, 3, scene, "on-before");
+		}
 		if (stepTicks == 1) {
 			client.gui.setScreen(null);
 			scene.toggle().accept(client, false);
@@ -336,13 +392,43 @@ final class CompatScenes {
 
 	/** Where on the platform each scene looks from. */
 	private static void place(Minecraft client, String scene) {
+		boolean burning = scene.contains("fire");
+		command(client, "effect clear @s");
+		if (scene.startsWith("no-nausea")) {
+			command(client, "effect give @s minecraft:nausea infinite 0 true");
+		}
+		if (burning || scene.equals("clear-lava")) {
+			command(client, "effect give @s minecraft:fire_resistance infinite 0 true");
+		}
+		// At 0 nausea is a green overlay, at 1 it spins the view.
+		client.options.screenEffectScale().set(scene.equals("no-nausea-overlay") ? 0.0 : 1.0);
+		client.options.setCameraType(scene.equals("own-nametag") ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
+		client.player.hurtTime = 0;
+		// Lava also sets the player on fire; only its fog is looked at.
+		if (scene.equals("clear-lava")) {
+			EMUtilsClient.config().setTweakNoFireOverlay(true);
+		} else if (!scene.equals("no-fire-overlay")) {
+			EMUtilsClient.config().setTweakNoFireOverlay(false);
+		}
+		command(client, "item replace entity @s armor.head with " + (scene.equals("no-pumpkin-overlay") ? "minecraft:carved_pumpkin" : "minecraft:air"));
+		command(client, "setblock " + at(0, 0, 0) + " " + (burning ? "minecraft:netherrack" : "minecraft:smooth_stone"));
+		command(client, "setblock " + at(0, 1, 0) + " " + (burning ? "minecraft:fire" : "minecraft:air"));
+		// Dark behind the name: with a shader pack on, the sky and the platform are as white as the text.
+		command(client, "fill " + at(-5, 1, -5) + " " + at(-5, 7, 5) + " " + (scene.equals("own-nametag") ? "minecraft:black_concrete" : "minecraft:air"));
+		// Wide enough that the player isn't pushed out of the block, and from the floor up, so there's no room to crawl.
+		boolean inBlock = scene.equals("free-camera-player-in-block");
+		command(client, "fill " + at(-2, 1, -2) + " " + at(2, 2, 2) + (inBlock ? " minecraft:stone" : " minecraft:air replace minecraft:stone"));
+		command(client, "fill " + at(-28, 1, -28) + " " + at(28, 10, 28) + " minecraft:air replace minecraft:lava");
+		if (scene.equals("clear-lava")) {
+			command(client, "fill " + at(-8, 1, -8) + " " + at(8, 5, 7) + " minecraft:lava replace minecraft:air");
+		}
 		// The food bar is small at the scenes' GUI scale; at 4 the saturation outlines change enough to compare.
 		int guiScale = scene.equals("food-hud") ? 4 : 2;
 		if (client.options.guiScale().get() != guiScale) {
 			client.options.guiScale().set(guiScale);
 			client.resizeGui();
 		}
-		command(client, "gamemode " + (scene.equals("food-hud") ? "survival" : "creative"));
+		command(client, "gamemode " + (scene.equals("food-hud") || burning ? "survival" : "creative"));
 		command(client, "item replace entity @s weapon.mainhand with " + (scene.equals("held-items") ? "minecraft:totem_of_undying" : "minecraft:air"));
 		command(client, "item replace entity @s weapon.offhand with " + (scene.equals("held-items") ? "minecraft:shield" : "minecraft:air"));
 		command(client, "setblock " + at(2, 1, 0) + " " + (scene.equals("sort-buttons") ? CHEST : "minecraft:air"));
@@ -370,6 +456,8 @@ final class CompatScenes {
 			case "block-outline" -> at(0, 1, 0) + " 0 30";
 			// Along the platform into the fog, which starts a few blocks before the render distance ends.
 			case "no-fog" -> at(0, 1, 0) + " 90 8";
+			// Up, so the burning block itself stays out of the frame.
+			case "no-fire-overlay", "low-fire-overlay", "free-camera-player-on-fire" -> at(0, 1, 0) + " 90 -45";
 			default -> at(0, 1, 0) + " 90 10";
 		};
 		command(client, "tp @s " + where);
@@ -382,6 +470,10 @@ final class CompatScenes {
 	private static void openChest(Minecraft client) {
 		BlockPos chest = stage.offset(2, 1, 0);
 		client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(chest), Direction.UP, chest, false));
+	}
+
+	private static void hold(String key, boolean down) {
+		KeyMapping.get(key).setDown(down);
 	}
 
 	private static void heldItems(Minecraft client, boolean on) {
@@ -459,6 +551,14 @@ final class CompatScenes {
 				}
 				frameWidth = width;
 				frameHeight = height;
+				if (FLAMES.contains(scene.id()) && frames[slot] != null) {
+					for (int i = 0; i < pixels.length; i++) {
+						if (isFlame(frames[slot][i])) {
+							pixels[i] = frames[slot][i];
+							image.setPixel(i % width, i / width, pixels[i]);
+						}
+					}
+				}
 				frames[slot] = pixels;
 				image.writeToFile(file);
 			} catch (IOException exception) {
@@ -467,7 +567,50 @@ final class CompatScenes {
 		});
 	}
 
+	/** The orange and yellow of the fire on screen; nothing else on the stage has it. */
+	private static boolean isFlame(int pixel) {
+		int red = pixel >> 16 & 0xFF;
+		int blue = pixel & 0xFF;
+		return red > 120 && red - blue > 90;
+	}
+
+	private static int flames(int[] frame) {
+		int count = 0;
+		for (int pixel : frame) {
+			if (isFlame(pixel)) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/** No Fire Overlay and Free Camera leave no flames on screen, Low Fire Overlay leaves 15 to 20%, give or take the flicker. */
+	private static void compareFlames(Scene scene) {
+		int total = frames[0].length;
+		int off = Math.min(flames(frames[0]), flames(frames[2]));
+		int on = flames(frames[1]);
+		boolean low = scene.id().equals("low-fire-overlay");
+		// The player's hand counts a little.
+		boolean passed = off > total / 10 && (low ? on > off / 20 && on < off * 3 / 10 : on < off / 10);
+		check(passed, name(scene) + (low ? " lowers" : " removes") + " the flames on screen: " + on + " flame pixels instead of " + off);
+		results.add(name(scene) + "	" + Math.max(0, off - on) + "	0	" + total + "	" + (passed ? "pass" : "fail"));
+	}
+
 	private static void compare(Minecraft client, Scene scene) {
+		if (FLAMES.contains(scene.id())) {
+			compareFlames(scene);
+			return;
+		}
+		if (scene.id().equals("no-nausea-spin")) {
+			// The view turns all the time without the setting, so what counts is that it stands still with it.
+			int total = frames[0].length;
+			int spinning = changed(frames[0], frames[2], null);
+			int still = frames[3] == null ? total : changed(frames[3], frames[1], null);
+			boolean passed = spinning > total / 50 && still < spinning / 20;
+			check(passed, name(scene) + " stops the view from turning: " + still + " pixels move instead of " + spinning);
+			results.add(name(scene) + "	" + Math.max(0, spinning - still) + "	0	" + total + "	" + (passed ? "pass" : "fail"));
+			return;
+		}
 		if (scene.id().equals("food-hud") && FoodHudHelper.APPLE_SKIN) {
 			appleSkinNote(client, scene);
 			return;
@@ -483,6 +626,10 @@ final class CompatScenes {
 		int back = changed(offAgain, on, null);
 		int signal = Math.min(toOn, back);
 		int needed = Math.max((int) (total * MIN_SHARE), noise * NOISE_FACTOR);
+		if (scene.id().equals("free-camera-player-in-block")) {
+			// From black to the platform: nearly all of it, not just the hotbar.
+			needed = total / 2;
+		}
 		boolean passed = signal >= needed;
 		String share = String.format(Locale.ROOT, "%.2f%%", 100.0 * signal / total);
 		check(passed, name(scene) + " visibly changes the picture: " + signal + " pixels (" + share + "), "
@@ -655,6 +802,7 @@ final class CompatScenes {
 		EMUtilsClient.config().resetBlockOutlineDefaults();
 		EMUtilsClient.config().setSortButtonsEnabled(true);
 		client.gui.setScreen(null);
+		place(client, "");
 		command(client, "clear @s");
 		command(client, "setblock " + at(2, 1, 0) + " minecraft:air");
 		if (waypoint != null) {
@@ -668,6 +816,8 @@ final class CompatScenes {
 		}
 		client.options.bobView().set(bobbingBefore);
 		client.options.fovEffectScale().set(fovEffectsBefore);
+		client.options.screenEffectScale().set(screenEffectsBefore);
+		client.options.setCameraType(CameraType.FIRST_PERSON);
 		client.options.renderDistance().set(renderDistanceBefore);
 		Path file = client.gameDirectory.toPath().resolve("compat-results.tsv");
 		try {
