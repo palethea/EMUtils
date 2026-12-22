@@ -41,6 +41,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -268,6 +269,12 @@ final class CompatScenes {
 				settle = Math.max(settle, NEW_TIME_SETTLE_TICKS);
 			}
 		}
+		boolean opensChest = scene.id().equals("sort-buttons");
+		boolean chestOpen = MinecraftClientCompat.screen(client) instanceof ContainerScreen;
+		if (opensChest && stepTicks == settle - 10 && !chestOpen && settle < NEW_TIME_SETTLE_TICKS + 400) {
+			// The chest can take a while to reach the client, as while a shader pack compiles.
+			settle += 10;
+		}
 		int on = settle + 1;
 		int offAgain = on + scene.onTicks() + 1;
 		int last = offAgain + 20;
@@ -277,7 +284,7 @@ final class CompatScenes {
 			command(client, "time set " + scene.time());
 			place(client, scene.id());
 			java.util.Arrays.fill(frames, null);
-		} else if (stepTicks == 10 && scene.id().equals("sort-buttons")) {
+		} else if (opensChest && stepTicks >= 10 && stepTicks < settle && stepTicks % 10 == 0 && !chestOpen && client.level.getBlockState(stage.offset(2, 1, 0)).is(Blocks.CHEST)) {
 			openChest(client);
 		} else if (stepTicks == 10 && scene.id().equals("food-hud")) {
 			// Full, with all of it saturated: the bar doesn't shake, and peaceful doesn't refill it.
