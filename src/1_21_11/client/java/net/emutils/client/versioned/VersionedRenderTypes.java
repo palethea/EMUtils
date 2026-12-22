@@ -12,6 +12,9 @@ import net.minecraft.resources.Identifier;
 
 /** Minecraft 1.21.11 render pipelines and render types used by EMUtils renderers. */
 public final class VersionedRenderTypes {
+	/** Draws GUI textures with their transparency. */
+	public static final RenderPipeline GUI_TEXTURED = RenderPipelines.GUI_TEXTURED;
+
 	private VersionedRenderTypes() {
 	}
 

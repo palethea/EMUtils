@@ -1,5 +1,6 @@
 package net.emutils.client.emutils.spotify;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -24,9 +25,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedTexture;
+import net.emutils.client.versioned.VersionedTextures;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.glavo.webp.WebPException;
 import org.glavo.webp.WebPFrame;
@@ -306,8 +307,8 @@ public final class SpotifyArtLoader implements AutoCloseable {
 
 		try {
 			Identifier identifier = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "spotify_art/" + ART_COUNTER.incrementAndGet());
-			DynamicTexture texture = new DynamicTexture(() -> "EMUtils Spotify art", image);
-			client.getTextureManager().register(identifier, texture);
+			VersionedTexture texture = VersionedTextures.texture(() -> "EMUtils Spotify art", image);
+			texture.register(identifier);
 			texture.upload();
 			loaded.put(artUrl, new LoadedArt(identifier, image.getWidth(), image.getHeight()));
 		} catch (RuntimeException exception) {

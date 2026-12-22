@@ -12,11 +12,12 @@ import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.spotify.SpotifyArtLoader;
 import net.emutils.client.emutils.spotify.SpotifyTrackState;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedRenderTypes;
+import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -108,9 +109,9 @@ public final class SpotifyPlayerOverlay {
 	}
 
 	public void setVisible(boolean visible) {
-		previousButton.visible = visible;
-		playPauseButton.visible = visible;
-		nextButton.visible = visible;
+		VersionedScreens.setVisible(previousButton, visible);
+		VersionedScreens.setVisible(playPauseButton, visible);
+		VersionedScreens.setVisible(nextButton, visible);
 	}
 
 	public static boolean shouldDisplay(SpotifyTrackState state) {
@@ -249,7 +250,7 @@ public final class SpotifyPlayerOverlay {
 	private static void drawCover(GuiGraphicsExtractor context, Identifier cover, int x, int y, float opacity) {
 		int size = SpotifyArtLoader.TEXTURE_SIZE;
 		int color = UiOpacity.apply(UiTheme.fade(0xFFFFFFFF, opacity));
-		context.blit(RenderPipelines.GUI_TEXTURED, cover, x, y, 0.0F, 0.0F, ART_SIZE, ART_SIZE, size, size, size, size, color);
+		context.blit(VersionedRenderTypes.GUI_TEXTURED, cover, x, y, 0.0F, 0.0F, ART_SIZE, ART_SIZE, size, size, size, size, color);
 	}
 
 	private static void drawText(GuiGraphicsExtractor context, Layout layout, UiTheme theme, SpotifyTrackState state, long shownMs) {

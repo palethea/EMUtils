@@ -1,0 +1,35 @@
+{
+	"required": true,
+	"package": "net.emutils.client.versioned.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"SlotWidgetMixin",
+		"SlotTooltipMixin",
+		"HoveredSlotAccessor",
+		"CreativeSlotsMixin",
+		"ContainerSlotsMixin",
+		"CommandBoxAccessor",
+		"BackgroundWindowMixin",
+		"BackgroundWindowShowMixin",
+		"CameraRenderStateMixin",
+		"ChatAddMessageMixin",
+		"FireOverlayAccessor",
+		"FireOverlayMixin",
+		"FirstPersonHeldItemMixin",
+		"FogRendererMixin",
+		"HotbarDropMixin",
+		"HudHiddenWhileZoomingMixin",
+		"LightmapRenderStateExtractorMixin",
+		"MinecraftClientMixin",
+		"MinecraftPickAccessor",
+		"MouseCursorMixin",
+		"PauseScreenSettingsIconMixin",
+		"TitleScreenMixin",
+		"UnderwaterOverlayMixin",
+		"WeatherTickMixin",
+		"ZoomFovMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

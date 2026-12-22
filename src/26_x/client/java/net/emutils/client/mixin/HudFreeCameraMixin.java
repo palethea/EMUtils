@@ -2,8 +2,6 @@ package net.emutils.client.mixin;
 
 import net.emutils.client.EMUtilsClient;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,11 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.minecraft.client.gui.Hud")
 public abstract class HudFreeCameraMixin {
 	@Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"), cancellable = true)
-	private void emutils$useSpectatorHudDuringFreeCamera(
-		GuiGraphicsExtractor context,
-		DeltaTracker deltaTracker,
-		CallbackInfo ci
-	) {
+	private void emutils$useSpectatorHudDuringFreeCamera(CallbackInfo ci) {
 		if (EMUtilsClient.tweaks() != null && EMUtilsClient.tweaks().freeCamera().shouldUseSpectatorHud()) {
 			ci.cancel();
 		}

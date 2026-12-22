@@ -1,5 +1,6 @@
 package net.emutils.client.emutils.inventory;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -15,29 +16,28 @@ import net.emutils.client.emutils.accessor.KeyBindingAccess;
 import net.emutils.client.emutils.config.EMUtilsConfig;
 import net.emutils.client.mixin.CreativeSlotAccess;
 import net.emutils.client.versioned.VersionedInput;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.emutils.client.versioned.VersionedRenderTypes;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.DispenserScreen;
 import net.minecraft.client.gui.screens.inventory.HopperScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.KeyMapping;
-import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public final class InventoryToolsManager {
@@ -1176,7 +1176,7 @@ public final class InventoryToolsManager {
 		int iconX = x + (SORT_BUTTON_SIZE - SORT_ICON_SIZE) / 2;
 		int iconY = y + (SORT_BUTTON_SIZE - SORT_ICON_SIZE) / 2;
 		context.blit(
-			RenderPipelines.GUI_TEXTURED,
+			VersionedRenderTypes.GUI_TEXTURED,
 			iconFor(mode),
 			iconX,
 			iconY,

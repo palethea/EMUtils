@@ -7,13 +7,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedTexture;
 import net.emutils.client.versioned.VersionedTextures;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
@@ -64,7 +64,7 @@ public final class MapTiles {
 		final int level;
 		final int tileX;
 		final int tileZ;
-		@Nullable DynamicTexture texture;
+		@Nullable VersionedTexture texture;
 		@Nullable NativeImage image;
 		boolean baking;
 		boolean dirty = true;
@@ -83,7 +83,7 @@ public final class MapTiles {
 			this.tileZ = tileZ;
 		}
 
-		@Nullable DynamicTexture texture() {
+		@Nullable VersionedTexture texture() {
 			return texture;
 		}
 
@@ -141,7 +141,7 @@ public final class MapTiles {
 	}
 
 	/** The texture of a tile, or null while it's being drawn for the first time; asks for it like {@link #tile}. */
-	public @Nullable DynamicTexture texture(MapWorld world, int level, int tileX, int tileZ) {
+	public @Nullable VersionedTexture texture(MapWorld world, int level, int tileX, int tileZ) {
 		return tile(world, level, tileX, tileZ).texture;
 	}
 

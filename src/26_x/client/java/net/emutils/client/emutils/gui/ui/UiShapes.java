@@ -5,10 +5,10 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.emutils.client.versioned.VersionedTextures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -61,7 +61,7 @@ public final class UiShapes {
 			return;
 		}
 		Patch patch = patch(Kind.CIRCLE, diameter, 0);
-		context.blit(RenderPipelines.GUI_TEXTURED, patch.id(), x, y, 0.0F, 0.0F, diameter, diameter, patch.textureSize(), patch.textureSize(), patch.textureSize(), patch.textureSize(), UiOpacity.apply(color));
+		context.blit(VersionedRenderTypes.GUI_TEXTURED, patch.id(), x, y, 0.0F, 0.0F, diameter, diameter, patch.textureSize(), patch.textureSize(), patch.textureSize(), patch.textureSize(), UiOpacity.apply(color));
 	}
 
 	/** A rounded rect with a 1px border; the fill is drawn inside the border. */
@@ -133,7 +133,7 @@ public final class UiShapes {
 		}
 
 		Identifier id = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "ui_shape/" + kind.name().toLowerCase(Locale.ROOT) + "_" + radius + "_" + blur + "_" + scale);
-		Minecraft.getInstance().getTextureManager().register(id, VersionedTextures.smoothTexture(() -> "EMUtils UI shape " + id.getPath(), image));
+		VersionedTextures.smoothTexture(() -> "EMUtils UI shape " + id.getPath(), image).register(id);
 		return new Patch(id, size, border * scale, border);
 	}
 
@@ -152,7 +152,7 @@ public final class UiShapes {
 			}
 		}
 		Identifier id = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "ui_shape/circle_" + diameter + "_" + scale);
-		Minecraft.getInstance().getTextureManager().register(id, VersionedTextures.smoothTexture(() -> "EMUtils UI circle", image));
+		VersionedTextures.smoothTexture(() -> "EMUtils UI circle", image).register(id);
 		return new Patch(id, size, 0, 0);
 	}
 
@@ -204,7 +204,7 @@ public final class UiShapes {
 		if (width <= 0 || height <= 0) {
 			return;
 		}
-		context.blit(RenderPipelines.GUI_TEXTURED, patch.id(), x, y, u, v, width, height, regionWidth, regionHeight, patch.textureSize(), patch.textureSize(), UiOpacity.apply(color));
+		context.blit(VersionedRenderTypes.GUI_TEXTURED, patch.id(), x, y, u, v, width, height, regionWidth, regionHeight, patch.textureSize(), patch.textureSize(), UiOpacity.apply(color));
 	}
 
 	private enum Kind {

@@ -6,10 +6,10 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.emutils.client.versioned.VersionedTextures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -38,7 +38,7 @@ public final class UiIcons {
 		if (texture == null) {
 			return;
 		}
-		context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, pixels, pixels, pixels, pixels, UiOpacity.apply(color));
+		context.blit(VersionedRenderTypes.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, pixels, pixels, pixels, pixels, UiOpacity.apply(color));
 	}
 
 	public static void clearCache() {
@@ -74,7 +74,7 @@ public final class UiIcons {
 		}
 
 		Identifier id = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "ui_icon/" + icon.getPath().replace('/', '_').replace(".png", "") + "_" + pixels);
-		Minecraft.getInstance().getTextureManager().register(id, VersionedTextures.smoothTexture(() -> "EMUtils UI icon " + id.getPath(), target));
+		VersionedTextures.smoothTexture(() -> "EMUtils UI icon " + id.getPath(), target).register(id);
 		return id;
 	}
 

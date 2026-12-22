@@ -3,11 +3,11 @@ package net.emutils.client.mixin;
 import java.util.Optional;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.food.FoodHudRenderer;
-import net.minecraft.client.gui.Hud;
+import net.emutils.client.emutils.hud.layout.HudLayoutEditorContext;
+import net.emutils.client.versioned.VersionedMixinTargets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.emutils.client.emutils.hud.layout.HudLayoutEditorContext;
-import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.equipment.Equippable;
@@ -76,15 +76,15 @@ public abstract class InGameHudMixin {
 			: overlay;
 	}
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("HEAD"))
-	private void emutils$beginVanillaHudDimForLayoutEditor(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
+	@Inject(method = VersionedMixinTargets.HUD_EXTRACT, at = @At("HEAD"))
+	private void emutils$beginVanillaHudDimForLayoutEditor(CallbackInfo ci) {
 		if (HudLayoutEditorContext.isActive(Minecraft.getInstance())) {
 			HudLayoutEditorContext.beginVanillaHudDim();
 		}
 	}
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("RETURN"))
-	private void emutils$endVanillaHudDimForLayoutEditor(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
+	@Inject(method = VersionedMixinTargets.HUD_EXTRACT, at = @At("RETURN"))
+	private void emutils$endVanillaHudDimForLayoutEditor(CallbackInfo ci) {
 		HudLayoutEditorContext.endVanillaHudDim();
 	}
 }

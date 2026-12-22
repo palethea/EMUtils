@@ -1,14 +1,14 @@
 package net.emutils.client.emutils.inventory;
 
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.NonNullList;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.resources.Identifier;
-import net.minecraft.core.NonNullList;
-import net.minecraft.util.ARGB;
 
 public final class ShulkerStylePanelRenderer {
 	public static final Identifier SHULKER_PREVIEW_SPRITE = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "shulker_preview");
@@ -32,7 +32,7 @@ public final class ShulkerStylePanelRenderer {
 	}
 
 	public static void drawPanel(GuiGraphicsExtractor context, int x, int y, int rows, float opacity) {
-		context.blitSprite(RenderPipelines.GUI_TEXTURED, SHULKER_PREVIEW_SPRITE, x, y, WIDTH, heightForRows(rows), opacity);
+		context.blitSprite(VersionedRenderTypes.GUI_TEXTURED, SHULKER_PREVIEW_SPRITE, x, y, WIDTH, heightForRows(rows), opacity);
 	}
 
 	public static void drawContents(

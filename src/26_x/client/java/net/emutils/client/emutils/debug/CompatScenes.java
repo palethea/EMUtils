@@ -1,5 +1,6 @@
 package net.emutils.client.emutils.debug;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -17,10 +18,11 @@ import net.emutils.client.emutils.food.FoodHudHelper;
 import net.emutils.client.emutils.gui.hub.HubFeature;
 import net.emutils.client.emutils.gui.hub.HubFeatureCatalog;
 import net.emutils.client.emutils.gui.settings.SettingsScreen;
-import net.emutils.client.emutils.util.EMUtilsTexts;
 import net.emutils.client.emutils.render.BeaconRadiusRenderer;
 import net.emutils.client.emutils.render.LightLevelOverlayRenderer;
+import net.emutils.client.emutils.util.EMUtilsTexts;
 import net.emutils.client.emutils.waypoint.Waypoint;
+import net.emutils.client.versioned.VersionedScreens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
@@ -33,15 +35,14 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.tutorial.TutorialSteps;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.entity.player.ChatVisiblity;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -555,7 +556,7 @@ final class CompatScenes {
 			List<AbstractWidget> widgets = new ArrayList<>();
 			if (screen != null) {
 				for (GuiEventListener child : screen.children()) {
-					if (child instanceof AbstractWidget widget && widget.visible) {
+					if (child instanceof AbstractWidget widget && VersionedScreens.isVisible(widget)) {
 						widgets.add(widget);
 					}
 				}

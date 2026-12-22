@@ -1,12 +1,9 @@
 package net.emutils.client.emutils.debug;
 
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.Executors;
-import net.emutils.client.emutils.packs.modrinth.ModrinthFile;
-import net.emutils.client.emutils.packs.modrinth.ModrinthClient;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -19,81 +16,75 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
 import java.util.stream.Stream;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.EMUtilsHudElements;
 import net.emutils.client.emutils.accessor.KeyBindingAccess;
 import net.emutils.client.emutils.capes.CapeAnimations;
 import net.emutils.client.emutils.capes.CapeSource;
 import net.emutils.client.emutils.capes.CustomCapeManager;
-import net.emutils.client.emutils.gui.ui.UiCodeFont;
-import net.emutils.client.emutils.gui.ui.UiFontFamily;
-import net.emutils.client.emutils.gui.ui.UiText;
-import net.emutils.client.emutils.gui.ui.UiTheme;
-import net.emutils.client.emutils.gui.ui.UiAnim;
-import net.emutils.client.emutils.gui.ui.UiMotion;
-import net.emutils.client.emutils.gui.hub.HubFeature;
-import net.emutils.client.emutils.profile.Profile;
-import net.emutils.client.emutils.profile.ProfileColor;
-import net.emutils.client.emutils.profile.ProfileIcon;
-import net.emutils.client.emutils.profile.ProfileManager;
-import net.emutils.client.emutils.profile.gui.ProfilesScreen;
-import net.emutils.client.EMUtilsHudElements;
 import net.emutils.client.emutils.chat.ChatSearchBox;
-import net.emutils.client.emutils.compat.MinecraftClientCompat;
 import net.emutils.client.emutils.commandshortcuts.CommandShortcut;
 import net.emutils.client.emutils.commandshortcuts.gui.CommandShortcutsScreen;
+import net.emutils.client.emutils.compat.MinecraftClientCompat;
 import net.emutils.client.emutils.compat.MinescriptCompat;
+import net.emutils.client.emutils.compat.XaeroMapIntegration;
+import net.emutils.client.emutils.config.ConfigTransfer;
+import net.emutils.client.emutils.config.EMUtilsConfig;
+import net.emutils.client.emutils.gui.hub.HubFeature;
 import net.emutils.client.emutils.gui.hub.HubIcons;
 import net.emutils.client.emutils.gui.settings.KeybindsScreen;
-import net.emutils.client.emutils.hud.ArmorStatusDisplay;
-import net.emutils.client.emutils.map.MapBlockLook;
-import net.emutils.client.emutils.map.MapBlockLooks;
-import net.emutils.client.emutils.map.MapLoadSpeed;
-import net.emutils.client.emutils.map.MapManager;
-import net.emutils.client.emutils.map.MapDraw;
-import net.emutils.client.emutils.map.MapExport;
-import net.emutils.client.emutils.map.MapRadar;
-import net.emutils.client.emutils.map.RadarGroup;
-import net.emutils.client.emutils.map.MinimapRenderer;
-import net.emutils.client.emutils.map.MinimapShape;
-import net.emutils.client.emutils.map.MinimapZoom;
+import net.emutils.client.emutils.gui.settings.MapSettingsScreen;
+import net.emutils.client.emutils.gui.settings.SettingsIconButton;
+import net.emutils.client.emutils.gui.settings.SettingsScreen;
+import net.emutils.client.emutils.gui.ui.UiAnim;
+import net.emutils.client.emutils.gui.ui.UiCodeFont;
 import net.emutils.client.emutils.gui.ui.UiContextMenu;
-import net.emutils.client.emutils.map.WorldMapScreen;
-import net.emutils.client.emutils.map.MapServerRules;
+import net.emutils.client.emutils.gui.ui.UiFontFamily;
+import net.emutils.client.emutils.gui.ui.UiFontRenderer;
+import net.emutils.client.emutils.gui.ui.UiLoadingOverlay;
+import net.emutils.client.emutils.gui.ui.UiMotion;
+import net.emutils.client.emutils.gui.ui.UiText;
+import net.emutils.client.emutils.gui.ui.UiTextField;
+import net.emutils.client.emutils.gui.ui.UiTheme;
+import net.emutils.client.emutils.hud.ArmorStatusDisplay;
 import net.emutils.client.emutils.hud.ArmorStatusRenderer;
 import net.emutils.client.emutils.hud.ClickCounter;
-import net.emutils.client.emutils.tweaks.AutoToolEnchantment;
-import net.emutils.client.emutils.tweaks.AutoToolManager;
-import net.emutils.client.emutils.tweaks.FreeCameraManager;
+import net.emutils.client.emutils.hud.HudFont;
 import net.emutils.client.emutils.hud.HudOverlayData;
 import net.emutils.client.emutils.hud.HudOverlayLine;
-import net.emutils.client.emutils.hud.HudFont;
-import net.emutils.client.emutils.hud.ScoreboardRenderer;
-import net.emutils.client.emutils.hud.HudStyle;
-import net.emutils.client.emutils.hud.ScoreboardTitleAlignment;
-import net.emutils.client.emutils.hud.TabListPing;
-import net.emutils.client.emutils.hud.TabListRenderer;
-import net.emutils.client.emutils.hud.TabListSort;
 import net.emutils.client.emutils.hud.HudOverlayRenderer;
+import net.emutils.client.emutils.hud.HudStyle;
 import net.emutils.client.emutils.hud.HudTextShadow;
 import net.emutils.client.emutils.hud.HudTpsTracker;
 import net.emutils.client.emutils.hud.KeystrokesStyle;
 import net.emutils.client.emutils.hud.LookAtInfoData;
-import net.emutils.client.emutils.gui.settings.SettingsIconButton;
-import net.emutils.client.emutils.gui.settings.MapSettingsScreen;
-import net.emutils.client.emutils.gui.settings.SettingsScreen;
-import net.emutils.client.emutils.config.ConfigTransfer;
-import net.emutils.client.emutils.config.EMUtilsConfig;
-import net.emutils.client.emutils.gui.ui.UiFontRenderer;
-import net.emutils.client.emutils.gui.ui.UiLoadingOverlay;
-import net.emutils.client.emutils.gui.ui.UiTextField;
+import net.emutils.client.emutils.hud.ScoreboardRenderer;
+import net.emutils.client.emutils.hud.ScoreboardTitleAlignment;
+import net.emutils.client.emutils.hud.TabListPing;
+import net.emutils.client.emutils.hud.TabListRenderer;
+import net.emutils.client.emutils.hud.TabListSort;
 import net.emutils.client.emutils.hud.editor.HudEditorScreen;
 import net.emutils.client.emutils.hud.layout.HudLayoutDraft;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
 import net.emutils.client.emutils.inventory.InventorySearch;
-import net.emutils.client.emutils.inventory.gui.MassDropItemsScreen;
 import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
+import net.emutils.client.emutils.inventory.gui.MassDropItemsScreen;
+import net.emutils.client.emutils.map.MapBlockLook;
+import net.emutils.client.emutils.map.MapBlockLooks;
+import net.emutils.client.emutils.map.MapDraw;
+import net.emutils.client.emutils.map.MapExport;
+import net.emutils.client.emutils.map.MapLoadSpeed;
+import net.emutils.client.emutils.map.MapManager;
+import net.emutils.client.emutils.map.MapRadar;
+import net.emutils.client.emutils.map.MapServerRules;
+import net.emutils.client.emutils.map.MinimapRenderer;
+import net.emutils.client.emutils.map.MinimapShape;
+import net.emutils.client.emutils.map.MinimapZoom;
+import net.emutils.client.emutils.map.RadarGroup;
+import net.emutils.client.emutils.map.WorldMapScreen;
 import net.emutils.client.emutils.minescript.MinescriptKeyBinding;
 import net.emutils.client.emutils.minescript.MinescriptKeybindStore;
 import net.emutils.client.emutils.minescript.MinescriptPython;
@@ -101,95 +92,103 @@ import net.emutils.client.emutils.minescript.gui.ScriptsScreen;
 import net.emutils.client.emutils.packs.PackType;
 import net.emutils.client.emutils.packs.ResourcePackController;
 import net.emutils.client.emutils.packs.gui.PacksScreen;
-import net.emutils.client.emutils.screenshot.gui.GalleryScreen;
-import net.emutils.client.emutils.screenshot.ScreenshotMessage;
-import net.emutils.client.emutils.spotify.SpotifyTrackState;
+import net.emutils.client.emutils.packs.modrinth.ModrinthClient;
+import net.emutils.client.emutils.packs.modrinth.ModrinthFile;
+import net.emutils.client.emutils.profile.Profile;
+import net.emutils.client.emutils.profile.ProfileColor;
+import net.emutils.client.emutils.profile.ProfileIcon;
+import net.emutils.client.emutils.profile.ProfileManager;
+import net.emutils.client.emutils.profile.gui.ProfilesScreen;
+import net.emutils.client.emutils.reconnect.AutoReconnectManager;
 import net.emutils.client.emutils.render.BeaconRadiusRenderer;
 import net.emutils.client.emutils.render.LightLevelOverlayRenderer;
+import net.emutils.client.emutils.render.MapLineClip;
+import net.emutils.client.emutils.screenshot.ScreenshotMessage;
+import net.emutils.client.emutils.screenshot.gui.GalleryScreen;
+import net.emutils.client.emutils.spotify.SpotifyTrackState;
 import net.emutils.client.emutils.tweaks.AntiDurabilityBreak;
 import net.emutils.client.emutils.tweaks.AntiDurabilityUnit;
+import net.emutils.client.emutils.tweaks.AutoToolEnchantment;
+import net.emutils.client.emutils.tweaks.AutoToolManager;
+import net.emutils.client.emutils.tweaks.FreeCameraManager;
 import net.emutils.client.emutils.tweaks.FreelookManager;
 import net.emutils.client.emutils.tweaks.SkyFlashAccess;
-import net.emutils.client.emutils.waypoint.ExplorerMaps;
-import net.emutils.client.emutils.waypoint.Waypoint;
-import net.emutils.client.versioned.VersionedGame;
-import net.emutils.client.versioned.VersionedInput;
-import net.fabricmc.loader.api.FabricLoader;
-import net.emutils.client.emutils.compat.XaeroMapIntegration;
-import net.emutils.client.emutils.render.MapLineClip;
-import net.emutils.client.emutils.waypoint.WaypointReachAction;
-import net.emutils.client.emutils.waypoint.WaypointType;
-import net.emutils.client.emutils.waypoint.SharedWaypoint;
-import net.emutils.client.emutils.waypoint.WaypointTarget;
-import net.emutils.client.emutils.waypoint.WaypointShareFormat;
-import net.emutils.client.emutils.waypoint.WaypointShare;
-import net.emutils.client.emutils.waypoint.WaypointChatShare;
-import net.emutils.client.emutils.waypoint.WaypointSort;
-import net.emutils.client.emutils.waypoint.WaypointManager;
-import net.emutils.client.emutils.waypoint.WaypointClickHandler;
-import net.emutils.client.emutils.waypoint.WaypointMessage;
-import net.emutils.client.emutils.waypoint.XaeroWaypointImport;
-import net.emutils.client.emutils.waypoint.WaypointEntry;
-import net.emutils.client.emutils.waypoint.WaypointDimensions;
-import net.emutils.client.emutils.waypoint.WaypointCoordinateFormat;
-import net.emutils.client.emutils.waypoint.WaypointMarkerRenderer;
-import net.emutils.client.emutils.waypoint.WaypointCoordinates;
-import net.emutils.client.emutils.waypoint.gui.WaypointsScreen;
-import net.emutils.client.emutils.zoom.ZoomManager;
 import net.emutils.client.emutils.util.ChatActions;
 import net.emutils.client.emutils.util.DataFiles;
 import net.emutils.client.emutils.util.EMUtilsPaths;
+import net.emutils.client.emutils.waypoint.ExplorerMaps;
+import net.emutils.client.emutils.waypoint.SharedWaypoint;
+import net.emutils.client.emutils.waypoint.Waypoint;
+import net.emutils.client.emutils.waypoint.WaypointChatShare;
+import net.emutils.client.emutils.waypoint.WaypointClickHandler;
+import net.emutils.client.emutils.waypoint.WaypointCoordinateFormat;
+import net.emutils.client.emutils.waypoint.WaypointCoordinates;
+import net.emutils.client.emutils.waypoint.WaypointDimensions;
+import net.emutils.client.emutils.waypoint.WaypointEntry;
+import net.emutils.client.emutils.waypoint.WaypointManager;
+import net.emutils.client.emutils.waypoint.WaypointMarkerRenderer;
+import net.emutils.client.emutils.waypoint.WaypointMessage;
+import net.emutils.client.emutils.waypoint.WaypointReachAction;
+import net.emutils.client.emutils.waypoint.WaypointShare;
+import net.emutils.client.emutils.waypoint.WaypointShareFormat;
+import net.emutils.client.emutils.waypoint.WaypointSort;
+import net.emutils.client.emutils.waypoint.WaypointTarget;
+import net.emutils.client.emutils.waypoint.WaypointType;
+import net.emutils.client.emutils.waypoint.XaeroWaypointImport;
+import net.emutils.client.emutils.waypoint.gui.WaypointsScreen;
+import net.emutils.client.emutils.zoom.ZoomManager;
+import net.emutils.client.mixin.HandledScreenAccessor;
+import net.emutils.client.mixin.MouseAccess;
+import net.emutils.client.versioned.VersionedGame;
+import net.emutils.client.versioned.VersionedInput;
 import net.emutils.client.versioned.VersionedScreens;
-import net.minecraft.client.gui.components.EditBox;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.emutils.client.emutils.reconnect.AutoReconnectManager;
-import net.minecraft.client.multiplayer.ServerList;
-import net.emutils.client.mixin.MouseAccess;
-import net.emutils.client.mixin.HandledScreenAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.BeaconScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.inventory.BeaconScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.ServerList;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -573,11 +572,11 @@ public final class UiSnapshotter {
 			case 78 -> captureAfter(client, 30, "scripts, gui scale 2, dark");
 			case 79 -> {
 				if (MinecraftClientCompat.screen(client) instanceof ScriptsScreen screen) {
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_END, 0, 0));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_DOWN, 0, 0));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_DOWN, 0, 0));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_END, 0, 0));
 					" # edited".codePoints().forEach(codepoint -> screen.charTyped(VersionedInput.characterEvent(codepoint)));
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_UP, 0, InputConstants.MOD_SHIFT));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_UP, 0, InputConstants.MOD_SHIFT));
 				}
 				next();
 			}
@@ -590,7 +589,7 @@ public final class UiSnapshotter {
 			}
 			case 82 -> {
 				if (stepTicks >= 10 && MinecraftClientCompat.screen(client) instanceof ScriptsScreen screen) {
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_K, 0, InputConstants.MOD_CONTROL));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_K, 0, InputConstants.MOD_CONTROL));
 					next();
 				}
 			}
@@ -664,7 +663,7 @@ public final class UiSnapshotter {
 				if (stepTicks >= 10 && MinecraftClientCompat.screen(client) instanceof ScriptsScreen screen) {
 					screen.keyPressed(selectAll());
 					type(screen, TEST_SCRIPT_FOLDER + "/made/new_script");
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_RETURN, 0, 0));
 					next();
 				}
 			}
@@ -675,7 +674,7 @@ public final class UiSnapshotter {
 					// Replace the template with a line that leaves a marker, save with Ctrl+S, and run it.
 					screen.keyPressed(selectAll());
 					type(screen, "open(__file__[:-3] + \".marker\", \"w\").write(\"ok\")");
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_S, 0, InputConstants.MOD_CONTROL));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_S, 0, InputConstants.MOD_CONTROL));
 					check(readTestScript("made/new_script.py").startsWith("open(__file__"), "Ctrl+S saves the edited script");
 					screen.runForSnapshot();
 					next();
@@ -729,7 +728,7 @@ public final class UiSnapshotter {
 				client.gui.setScreen(null);
 				// A keybind on a script that gets moved below, so the move can check it comes along.
 				MinescriptKeybindStore store = MinescriptKeybindStore.load();
-				MinescriptKeyBinding binding = MinescriptKeyBinding.from(TEST_SCRIPT_FOLDER + "/tools/marker", new KeyEvent(InputConstants.KEY_K, 'k', InputConstants.MOD_CONTROL | InputConstants.MOD_ALT));
+				MinescriptKeyBinding binding = MinescriptKeyBinding.from(TEST_SCRIPT_FOLDER + "/tools/marker", VersionedInput.keyEvent(InputConstants.KEY_K, 'k', InputConstants.MOD_CONTROL | InputConstants.MOD_ALT));
 				if (binding != null) {
 					store.put(binding);
 				}
@@ -908,7 +907,7 @@ public final class UiSnapshotter {
 					// A new shortcut starts in the text field; Tab goes on to the keys, and again to the name.
 					type(screen, "/home");
 					press(screen, InputConstants.KEY_TAB, 0);
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_H, 'h', InputConstants.MOD_CONTROL));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_H, 'h', InputConstants.MOD_CONTROL));
 					press(screen, InputConstants.KEY_TAB, 0);
 					type(screen, "Home");
 					press(screen, InputConstants.KEY_RETURN, 0);
@@ -921,7 +920,7 @@ public final class UiSnapshotter {
 					screen.openSheetForSnapshot(null);
 					type(screen, "hello everyone");
 					press(screen, InputConstants.KEY_TAB, 0);
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_H, 'h', InputConstants.MOD_CONTROL));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_H, 'h', InputConstants.MOD_CONTROL));
 					int before = EMUtilsClient.commandShortcuts().store().shortcuts().size();
 					press(screen, InputConstants.KEY_RETURN, 0);
 					check(EMUtilsClient.commandShortcuts().store().shortcuts().size() == before, "keys another shortcut uses aren't saved");
@@ -933,7 +932,7 @@ public final class UiSnapshotter {
 				if (MinecraftClientCompat.screen(client) instanceof CommandShortcutsScreen screen) {
 					press(screen, InputConstants.KEY_TAB, InputConstants.MOD_SHIFT);
 					press(screen, InputConstants.KEY_TAB, 0);
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_G, 'g', InputConstants.MOD_CONTROL));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_G, 'g', InputConstants.MOD_CONTROL));
 					press(screen, InputConstants.KEY_RETURN, 0);
 					check(EMUtilsClient.commandShortcuts().store().shortcuts().stream().anyMatch(shortcut -> shortcut.displayText().equals("hello everyone") && !shortcut.isCommand()), "other keys save it as a chat message");
 				}
@@ -1953,7 +1952,7 @@ public final class UiSnapshotter {
 					setGuiScale(client, 2);
 					EMUtilsClient.config().setSettingsUiDark(true);
 					KeyMapping freelook = KeyMapping.get("key.emutils.freelook");
-					freelook.setKey(InputConstants.getKey(new KeyEvent(InputConstants.KEY_Q, 0, 0)));
+					freelook.setKey(InputConstants.getKey(VersionedInput.keyEvent(InputConstants.KEY_Q, 0, 0)));
 					KeyMapping.resetMapping();
 					client.gui.setScreen(new KeybindsScreen(new SettingsScreen(null)));
 				}
@@ -1980,7 +1979,7 @@ public final class UiSnapshotter {
 			case 288 -> {
 				if (MinecraftClientCompat.screen(client) instanceof KeybindsScreen screen) {
 					KeyMapping zoom = KeyMapping.get("key.emutils.zoom");
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_ESCAPE, 0, 0));
 					check(!zoom.isUnbound() && MinecraftClientCompat.screen(client) == screen, "Esc cancels waiting for a key and keeps the page open");
 					screen.clickClearForSnapshot("key.emutils.zoom");
 					check(zoom.isUnbound(), "the x unbinds the key right away");
@@ -1992,7 +1991,7 @@ public final class UiSnapshotter {
 					// /emutils export and import (#157) carry the keybinds along with the settings.
 					EMUtilsConfig config = EMUtilsClient.config();
 					boolean fullbright = config.tweakFullbright();
-					zoom.setKey(InputConstants.getKey(new KeyEvent(InputConstants.KEY_G, 0, 0)));
+					zoom.setKey(InputConstants.getKey(VersionedInput.keyEvent(InputConstants.KEY_G, 0, 0)));
 					KeyMapping.resetMapping();
 					String exported = ConfigTransfer.export();
 					zoom.setKey(zoom.getDefaultKey());
@@ -3476,7 +3475,7 @@ public final class UiSnapshotter {
 				}
 				if (stepTicks == 5) {
 					Screen chat = MinecraftClientCompat.screen(client);
-					chat.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+					chat.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_RETURN, 0, 0));
 				}
 				if (stepTicks == 20) {
 					check(MinecraftClientCompat.screen(client) instanceof SettingsScreen, "typing /emutils in chat opens the menu, screen is " + MinecraftClientCompat.screen(client));
@@ -4792,10 +4791,10 @@ public final class UiSnapshotter {
 				}
 				if (stepTicks == 5 && MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.ChatScreen screen) {
 					// Keys and clicks that move focus between widgets leave it in the chat input (#296).
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_UP, SDL_KEYCODE_UP, 0));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_UP, SDL_KEYCODE_UP, 0));
 					check(chatInputFocused(screen), "Up recalls a sent message and stays in the chat input");
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, SDL_KEYCODE_DOWN, 0));
-					screen.keyPressed(new KeyEvent(InputConstants.KEY_TAB, SDL_KEYCODE_TAB, 0));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_DOWN, SDL_KEYCODE_DOWN, 0));
+					screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_TAB, SDL_KEYCODE_TAB, 0));
 					check(chatInputFocused(screen), "Tab stays in the chat input");
 					for (double[] spot : new double[][] {{0.5, 0.5}, {0.02, 0.9}, {0.5, 0.99}, {0.7, 0.96}, {0.98, 0.5}}) {
 						chatClick(screen, screen.width * spot[0], screen.height * spot[1]);
@@ -4827,7 +4826,7 @@ public final class UiSnapshotter {
 						chatClick(screen, screen.width / 2.0, screen.height / 2.0);
 						check(chatInputFocused(screen), "a click elsewhere goes from the search box back to the chat input");
 						check(search.isOpen() && access.emutils$searchMatches() == 4, "and keeps the search");
-						KeyEvent escape = new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0);
+						KeyEvent escape = VersionedInput.keyEvent(InputConstants.KEY_ESCAPE, 0, 0);
 						chatClick(screen, search.getX() + 40, search.getY() + 8);
 						screen.keyPressed(escape);
 						check(!search.isOpen() && access.emutils$searchMatches() == 200, "Escape in the search box closes it and shows all of chat again");
@@ -5380,19 +5379,19 @@ public final class UiSnapshotter {
 		}
 		KeyMapping freelook = KeyMapping.get("key.emutils.freelook");
 		String before = freelook.saveString();
-		screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0));
+		screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_ESCAPE, 0, 0));
 		boolean escKeepsBound = freelook.saveString().equals(before) && screen.sheetOpen();
 
 		screen.listenForKeyInSheet();
-		screen.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0));
+		screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_BACKSPACE, 0, 0));
 		boolean backspaceUnbinds = freelook.isUnbound();
 
 		screen.listenForKeyInSheet();
-		screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0));
+		screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_ESCAPE, 0, 0));
 		boolean escKeepsUnbound = freelook.isUnbound() && screen.sheetOpen();
 
 		screen.listenForKeyInSheet();
-		screen.keyPressed(new KeyEvent(InputConstants.KEY_G, 0, 0));
+		screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_G, 0, 0));
 		boolean keyBinds = freelook.saveString().equals("key.keyboard.g");
 
 		freelook.setKey(freelook.getDefaultKey());
@@ -6173,7 +6172,7 @@ public final class UiSnapshotter {
 
 	/** Ctrl+A; 26.3 reads shortcuts from the key's layout character, so the event carries it too. */
 	private static KeyEvent selectAll() {
-		return new KeyEvent(InputConstants.KEY_A, 'a', InputConstants.MOD_CONTROL);
+		return VersionedInput.keyEvent(InputConstants.KEY_A, 'a', InputConstants.MOD_CONTROL);
 	}
 
 	/** How the search sees the first slot of the screen holding {@code item}, or NONE if there's none. */
@@ -6200,7 +6199,7 @@ public final class UiSnapshotter {
 	}
 
 	private static void press(Screen screen, int key, int modifiers) {
-		screen.keyPressed(new KeyEvent(key, 0, modifiers));
+		screen.keyPressed(VersionedInput.keyEvent(key, 0, modifiers));
 	}
 
 	private static void type(Screen screen, String text) {
@@ -6249,9 +6248,9 @@ public final class UiSnapshotter {
 		});
 		check(field.text().equals("aX" + emoji + "b"), "a caret placed inside an emoji moves before it");
 		field.select(5, 5);
-		field.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0), () -> {
+		field.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_BACKSPACE, 0, 0), () -> {
 		});
-		field.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0), () -> {
+		field.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_BACKSPACE, 0, 0), () -> {
 		});
 		check(field.text().equals("aX"), "Backspace removes a whole emoji");
 		field.setFocused(false);
@@ -6490,7 +6489,7 @@ public final class UiSnapshotter {
 		for (GuiEventListener child : screen.children()) {
 			if (child instanceof Button button && button.getMessage().equals(label)) {
 				screen.setFocused(button);
-				screen.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+				screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_RETURN, 0, 0));
 				return;
 			}
 		}
@@ -6500,7 +6499,7 @@ public final class UiSnapshotter {
 	private static void escape(Minecraft client) {
 		Screen screen = MinecraftClientCompat.screen(client);
 		if (screen != null) {
-			screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0));
+			screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_ESCAPE, 0, 0));
 		}
 	}
 

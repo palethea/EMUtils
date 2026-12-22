@@ -451,7 +451,7 @@ final class ShowcaseScenes {
 			client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(chest), Direction.UP, chest, false));
 		}
 		if (t == 35 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
-			screen.keyPressed(new KeyEvent(InputConstants.KEY_F, 0, InputConstants.MOD_CONTROL));
+			screen.keyPressed(VersionedInput.keyEvent(InputConstants.KEY_F, 0, InputConstants.MOD_CONTROL));
 			"diamond".codePoints().forEach(codepoint -> screen.charTyped(VersionedInput.characterEvent(codepoint)));
 		}
 	}

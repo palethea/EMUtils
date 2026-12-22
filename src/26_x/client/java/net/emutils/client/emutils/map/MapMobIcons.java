@@ -10,11 +10,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -22,8 +22,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import org.jspecify.annotations.Nullable;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Mob faces for the entity radar (#224), like Xaero's radar icons, drawn from the mob's own texture, so its
@@ -181,7 +181,7 @@ final class MapMobIcons {
 				continue;
 			}
 			context.blit(
-				RenderPipelines.GUI_TEXTURED, icon.texture(), x0, y0,
+				VersionedRenderTypes.GUI_TEXTURED, icon.texture(), x0, y0,
 				piece.u0() * UV_SCALE, piece.v0() * UV_SCALE, x1 - x0, y1 - y0,
 				Math.round((piece.u1() - piece.u0()) * UV_SCALE), Math.round((piece.v1() - piece.v0()) * UV_SCALE),
 				UV_SCALE, UV_SCALE, color

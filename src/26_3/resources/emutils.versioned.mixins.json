@@ -3,6 +3,9 @@
 	"package": "net.emutils.client.versioned.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"HoveredSlotAccessor",
+		"CreativeSlotsMixin",
+		"ContainerSlotsMixin",
 		"BackgroundWindowMixin",
 		"CameraRenderStateMixin",
 		"ChatAddMessageMixin",

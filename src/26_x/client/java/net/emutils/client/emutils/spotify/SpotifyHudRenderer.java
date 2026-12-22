@@ -2,9 +2,10 @@ package net.emutils.client.emutils.spotify;
 
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.config.EMUtilsConfig;
-import net.emutils.client.emutils.spotify.gui.SpotifyPlayerOverlay;
 import net.emutils.client.emutils.hud.layout.HudElementId;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
+import net.emutils.client.emutils.spotify.gui.SpotifyPlayerOverlay;
+import net.emutils.client.versioned.VersionedFabric;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
@@ -19,7 +20,7 @@ public final class SpotifyHudRenderer {
 	}
 
 	public static void register() {
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, (context, tickCounter) -> render(context));
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, VersionedFabric.hudElement((context, tickCounter) -> render(context)));
 	}
 
 	private static void render(GuiGraphicsExtractor context) {

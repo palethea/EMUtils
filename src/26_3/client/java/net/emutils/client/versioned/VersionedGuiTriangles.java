@@ -7,7 +7,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
@@ -24,7 +23,7 @@ public final class VersionedGuiTriangles {
 	 * Textured triangles in the current pose: {@code xy} holds x, y for each corner and {@code uv} the
 	 * texture coordinates for each, three corners per triangle. Only the first {@code corners} are drawn.
 	 */
-	public static void textured(GuiGraphicsExtractor context, AbstractTexture texture, float[] xy, float[] uv, int corners, int color) {
+	public static void textured(GuiGraphicsExtractor context, VersionedTexture texture, float[] xy, float[] uv, int corners, int color) {
 		if (corners < 3) {
 			return;
 		}

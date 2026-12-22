@@ -15,9 +15,9 @@ import net.emutils.client.emutils.gui.ui.UiTextField;
 import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.util.EMUtilsTexts;
 import net.emutils.client.versioned.VersionedFabric;
+import net.emutils.client.versioned.VersionedWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -310,7 +310,7 @@ public final class InventorySearch {
 	}
 
 	/** The search box: a rounded card like the HUD's, with a search icon and the menus' text field. */
-	private static final class SearchBox extends AbstractWidget {
+	private static final class SearchBox extends VersionedWidget {
 		private static final int RADIUS = 6;
 		private static final int ICON_SIZE = 9;
 		private static final int PADDING = 6;
@@ -338,7 +338,12 @@ public final class InventorySearch {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+		protected boolean takesTyping() {
+			return field.focused();
+		}
+
+		@Override
+		protected void drawWidget(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 			UiTheme theme = UiTheme.current();
 			int x = getX();
 			int y = getY();

@@ -3,13 +3,14 @@ package net.emutils.client.emutils.food;
 import java.util.Random;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.config.EMUtilsConfig;
+import net.emutils.client.emutils.util.Clamp;
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.food.FoodData;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
+import net.minecraft.world.item.ItemStack;
 
 public final class FoodHudRenderer {
 	private static final int FOOD_BARS = 10;
@@ -39,7 +40,7 @@ public final class FoodHudRenderer {
 		} else if (unclampedFlashAlpha <= -0.5F) {
 			alphaDir = 1;
 		}
-		flashAlpha = Mth.clamp(unclampedFlashAlpha, 0.0F, 1.0F) * MAX_FLASH_ALPHA;
+		flashAlpha = Clamp.clamp(unclampedFlashAlpha, 0.0F, 1.0F) * MAX_FLASH_ALPHA;
 	}
 
 	public static void renderExhaustion(GuiGraphicsExtractor context, Player player, int top, int right) {
@@ -48,13 +49,13 @@ public final class FoodHudRenderer {
 			return;
 		}
 
-		int width = Mth.floor(Mth.clamp(FoodHudHelper.exhaustion(player) / MAX_EXHAUSTION, 0.0F, 1.0F) * EXHAUSTION_WIDTH);
+		int width = Mth.floor(Clamp.clamp(FoodHudHelper.exhaustion(player) / MAX_EXHAUSTION, 0.0F, 1.0F) * EXHAUSTION_WIDTH);
 		if (width <= 0) {
 			return;
 		}
 
 		context.blit(
-			RenderPipelines.GUI_TEXTURED,
+			VersionedRenderTypes.GUI_TEXTURED,
 			FoodHudTextures.ICONS,
 			right - width,
 			top,
@@ -108,14 +109,14 @@ public final class FoodHudRenderer {
 			return;
 		}
 
-		float modifiedSaturation = Mth.clamp(saturationLevel + saturationGained, 0.0F, 20.0F);
+		float modifiedSaturation = Clamp.clamp(saturationLevel + saturationGained, 0.0F, 20.0F);
 		int startSaturationBar = saturationGained == 0.0F ? 0 : Math.max((int) (saturationLevel / 2.0F), 0);
 		int endSaturationBar = (int) Math.ceil(modifiedSaturation / 2.0F);
 		for (int i = startSaturationBar; i < endSaturationBar && i < offsets.length; i++) {
 			Offset offset = offsets[i];
 			float effectiveSaturation = (modifiedSaturation / 2.0F) - i;
 			int u = effectiveSaturation >= 1.0F ? 27 : effectiveSaturation > 0.5F ? 18 : effectiveSaturation > 0.25F ? 9 : 0;
-			context.blit(RenderPipelines.GUI_TEXTURED, FoodHudTextures.ICONS, offset.x(), offset.y(), u, 0.0F, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE, 256, 256, color);
+			context.blit(VersionedRenderTypes.GUI_TEXTURED, FoodHudTextures.ICONS, offset.x(), offset.y(), u, 0.0F, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE, 256, 256, color);
 		}
 	}
 
@@ -124,16 +125,16 @@ public final class FoodHudRenderer {
 			return;
 		}
 
-		int modifiedFood = Mth.clamp(foodLevel + hungerRestored, 0, 20);
+		int modifiedFood = Clamp.clamp(foodLevel + hungerRestored, 0, 20);
 		int startFoodBars = Math.max(0, foodLevel / 2);
 		int endFoodBars = (int) Math.ceil(modifiedFood / 2.0F);
 		for (int i = startFoodBars; i < endFoodBars && i < offsets.length; i++) {
 			Offset offset = offsets[i];
 			int x = offset.x();
 			int y = offset.y();
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, FoodHudTextures.empty(rotten), x, y, ICON_SIZE, ICON_SIZE, alpha * 0.25F);
+			context.blitSprite(VersionedRenderTypes.GUI_TEXTURED, FoodHudTextures.empty(rotten), x, y, ICON_SIZE, ICON_SIZE, alpha * 0.25F);
 			boolean half = i * 2 + 1 == modifiedFood;
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, half ? FoodHudTextures.half(rotten) : FoodHudTextures.full(rotten), x, y, ICON_SIZE, ICON_SIZE, alpha);
+			context.blitSprite(VersionedRenderTypes.GUI_TEXTURED, half ? FoodHudTextures.half(rotten) : FoodHudTextures.full(rotten), x, y, ICON_SIZE, ICON_SIZE, alpha);
 		}
 	}
 
@@ -157,7 +158,7 @@ public final class FoodHudRenderer {
 	}
 
 	private static int alphaColor(float alpha) {
-		int alphaByte = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
+		int alphaByte = Clamp.clamp(Math.round(alpha * 255.0F), 0, 255);
 		return (alphaByte << 24) | 0x00FFFFFF;
 	}
 

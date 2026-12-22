@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.emutils.client.versioned.VersionedTexture;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -20,7 +20,7 @@ public final class CapeAnimations {
 	}
 
 	/** Starts animating {@code texture} through {@code frames}, replacing an earlier animation of the same texture. */
-	static void start(Identifier textureId, DynamicTexture texture, List<NativeImage> frames, int ticksPerFrame) {
+	static void start(Identifier textureId, VersionedTexture texture, List<NativeImage> frames, int ticksPerFrame) {
 		stop(textureId);
 		ANIMATIONS.put(textureId, new Animation(texture, frames, Math.max(1, ticksPerFrame)));
 	}
@@ -59,13 +59,13 @@ public final class CapeAnimations {
 	}
 
 	private static final class Animation {
-		private final DynamicTexture texture;
+		private final VersionedTexture texture;
 		private final List<NativeImage> frames;
 		private final int ticksPerFrame;
 		/** The frame the texture holds now; it starts with the first. */
 		private int shown;
 
-		private Animation(DynamicTexture texture, List<NativeImage> frames, int ticksPerFrame) {
+		private Animation(VersionedTexture texture, List<NativeImage> frames, int ticksPerFrame) {
 			this.texture = texture;
 			this.frames = frames;
 			this.ticksPerFrame = ticksPerFrame;

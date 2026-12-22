@@ -1,44 +1,29 @@
 package net.emutils.client.mixin;
 
-import java.util.List;
-import java.util.Optional;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.hud.editor.HudLayoutEditorOverlay;
-import net.emutils.client.emutils.food.FoodHudHelper;
-import net.emutils.client.emutils.food.FoodTooltipData;
 import net.emutils.client.emutils.inventory.InventorySearch;
-import net.emutils.client.emutils.tweaks.TooltipPreviewRenderer;
-import net.emutils.client.versioned.VersionedMixinTargets;
+import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class HandledScreenMixin<T extends AbstractContainerMenu> {
-	@Shadow
-	@Nullable
-	protected Slot hoveredSlot;
-
 	@Shadow
 	protected T menu;
 
@@ -51,75 +36,11 @@ public abstract class HandledScreenMixin<T extends AbstractContainerMenu> {
 	@Shadow
 	protected int imageWidth;
 
-	// extractTooltip's single setTooltipForNextFrame call differs between versions (26.3 adds a boolean), so the
-	// descriptor comes from VersionedMixinTargets. It must be there: without one the target doesn't remap on
-	// 1.21.11, and the game crashes at launch. Argument 1 is always the tooltip line list.
-	@ModifyArg(
-		method = "extractTooltip",
-		at = @At(
-			value = "INVOKE",
-			target = VersionedMixinTargets.CONTAINER_TOOLTIP_CALL
-		),
-		index = 1
-	)
-	private List<Component> emutils$stripShulkerContainerText(List<Component> tooltip) {
-		if (this.hoveredSlot == null || !this.hoveredSlot.hasItem()) {
-			return tooltip;
-		}
-
-		ItemStack stack = this.hoveredSlot.getItem();
-		if (TooltipPreviewRenderer.shouldPreviewShulker(stack)) {
-			return TooltipPreviewRenderer.stripContainerLines(tooltip);
-		}
-
-		return tooltip;
-	}
-
-	// The same call; argument 2 is always the tooltip image.
-	@ModifyArg(
-		method = "extractTooltip",
-		at = @At(
-			value = "INVOKE",
-			target = VersionedMixinTargets.CONTAINER_TOOLTIP_CALL
-		),
-		index = 2
-	)
-	private Optional<TooltipComponent> emutils$injectContainerPreview(Optional<TooltipComponent> tooltipData) {
-		if (this.hoveredSlot == null || !this.hoveredSlot.hasItem()) {
-			return tooltipData;
-		}
-
-		ItemStack stack = this.hoveredSlot.getItem();
-		if (TooltipPreviewRenderer.shouldPreviewShulker(stack)) {
-			return Optional.of(TooltipPreviewRenderer.createShulkerTooltipData(stack));
-		}
-
-		BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
-		if (bundle != null && !bundle.isEmpty() && !EMUtilsClient.config().tweakBundleTooltipPreview()) {
-			return Optional.empty();
-		}
-
-		if (tooltipData.isEmpty()) {
-			FoodTooltipData foodData = FoodHudHelper.tooltipData(stack, Minecraft.getInstance().player);
-			if (foodData != null) {
-				return Optional.of(foodData);
-			}
-		}
-
-		return tooltipData;
-	}
-
-	@Inject(method = "extractSlot", at = @At("TAIL"))
-	private void emutils$drawInventoryToolSlotOverlay(GuiGraphicsExtractor context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-		InventorySearch.drawSlot((Screen) (Object) this, context, slot);
-		Inventory inventory = emutils$playerInventory();
-		if (inventory != null) {
-			EMUtilsClient.inventoryTools().drawSlotOverlay(context, menu, slot, inventory);
-		}
-	}
-
 	@Inject(method = "extractContents", at = @At("TAIL"))
-	private void emutils$drawInventoryToolDragLine(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
+	private void emutils$drawInventoryToolDragLine(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor context) {
+		int mouseX = VersionedScreens.mouseX(context);
+		int mouseY = VersionedScreens.mouseY(context);
+		Slot hoveredSlot = VersionedScreens.hoveredSlot((AbstractContainerScreen<?>) (Object) this);
 		InventorySearch.follow((Screen) (Object) this, leftPos, topPos);
 		Inventory inventory = emutils$playerInventory();
 		Minecraft client = Minecraft.getInstance();
@@ -133,8 +54,8 @@ public abstract class HandledScreenMixin<T extends AbstractContainerMenu> {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	private void emutils$renderHudLayoutEditorOverlay(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-		HudLayoutEditorOverlay.render(context, mouseX, mouseY, deltaTicks);
+	private void emutils$renderHudLayoutEditorOverlay(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor context) {
+		HudLayoutEditorOverlay.render(context, VersionedScreens.mouseX(context), VersionedScreens.mouseY(context), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks());
 	}
 
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
@@ -160,7 +81,7 @@ public abstract class HandledScreenMixin<T extends AbstractContainerMenu> {
 		}
 
 		Inventory inventory = emutils$playerInventory();
-		if (inventory != null && EMUtilsClient.inventoryTools().handleKeyPressed(menu, hoveredSlot, input, inventory)) {
+		if (inventory != null && EMUtilsClient.inventoryTools().handleKeyPressed(menu, VersionedScreens.hoveredSlot((AbstractContainerScreen<?>) (Object) this), input, inventory)) {
 			cir.setReturnValue(true);
 		}
 	}
@@ -239,42 +160,6 @@ public abstract class HandledScreenMixin<T extends AbstractContainerMenu> {
 		Slot slot = emutils$slotAt(click.x(), click.y());
 		if (EMUtilsClient.inventoryTools().handleHoverTransferMouseDragged(client, menu, slot, click.button(), click.hasShiftDown(), inventory)) {
 			cir.setReturnValue(true);
-		}
-	}
-
-	@Inject(
-		method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V",
-		at = @At("HEAD"),
-		cancellable = true
-	)
-	private void emutils$guardInventoryToolSlotMouseButtonEvent(
-		@Nullable Slot slot,
-		int slotId,
-		int button,
-		ContainerInput actionType,
-		CallbackInfo ci
-	) {
-		if (HudLayoutEditorOverlay.isActive()) {
-			ci.cancel();
-			return;
-		}
-
-		Inventory inventory = emutils$playerInventory();
-		Minecraft client = Minecraft.getInstance();
-		if (inventory == null || client == null) {
-			return;
-		}
-
-		if (EMUtilsClient.inventoryTools().guardSlotMouseButtonEvent(
-			client,
-			menu,
-			slot,
-			button,
-			actionType,
-			menu.getCarried(),
-			inventory
-		)) {
-			ci.cancel();
 		}
 	}
 

@@ -2,11 +2,12 @@ package net.emutils.client.emutils.tweaks;
 
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.inventory.AutoRefillManager;
-import net.minecraft.world.level.material.FogType;
-import net.minecraft.client.KeyMapping;
+import net.emutils.client.versioned.VersionedGame;
 import net.minecraft.client.Camera;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FogType;
 
 public final class TweaksManager {
 	private final FreelookManager freelook = new FreelookManager();
@@ -74,7 +75,7 @@ public final class TweaksManager {
 			return true;
 		}
 
-		FogType submersion = camera.getFluidInCamera();
+		FogType submersion = VersionedGame.cameraFluid(camera);
 		if (submersion == FogType.WATER && EMUtilsClient.config().tweakClearUnderwater()) {
 			return true;
 		}

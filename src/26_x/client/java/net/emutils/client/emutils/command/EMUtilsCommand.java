@@ -6,18 +6,18 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.compat.MinecraftClientCompat;
 import net.emutils.client.emutils.config.ConfigTransfer;
-import net.emutils.client.emutils.gui.settings.SettingsScreen;
 import net.emutils.client.emutils.gui.hub.HubFeature;
 import net.emutils.client.emutils.gui.hub.HubFeatureCatalog;
+import net.emutils.client.emutils.gui.settings.SettingsScreen;
 import net.emutils.client.emutils.profile.Profile;
 import net.emutils.client.emutils.profile.ProfileManager;
 import net.emutils.client.emutils.text.EmUtilsChatPrefix;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedFabric;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -26,11 +26,11 @@ import static net.emutils.client.versioned.VersionedFabric.literal;
 
 public final class EMUtilsCommand {
 	private static final SuggestionProvider<FabricClientCommandSource> TOGGLE_SUGGESTIONS =
-		(context, builder) -> SharedSuggestionProvider.suggest(HubFeatureCatalog.toggleableIds(), builder);
+		(context, builder) -> VersionedFabric.suggest(HubFeatureCatalog.toggleableIds().stream(), builder);
 	private static final SuggestionProvider<FabricClientCommandSource> RESET_SUGGESTIONS =
-		(context, builder) -> SharedSuggestionProvider.suggest(HubFeatureCatalog.resettableIds(), builder);
+		(context, builder) -> VersionedFabric.suggest(HubFeatureCatalog.resettableIds().stream(), builder);
 	private static final SuggestionProvider<FabricClientCommandSource> PROFILE_SUGGESTIONS =
-		(context, builder) -> SharedSuggestionProvider.suggest(EMUtilsClient.profiles().profiles().stream().map(profile -> profile.name().getString()), builder);
+		(context, builder) -> VersionedFabric.suggest(EMUtilsClient.profiles().profiles().stream().map(profile -> profile.name().getString()), builder);
 
 	private EMUtilsCommand() {
 	}

@@ -10,11 +10,11 @@ import net.emutils.client.emutils.gui.ui.UiTextField;
 import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.gui.ui.UiWidgets;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.input.CharacterEvent;
@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * into a search card in the look of Inventory Search. It only gets focus from a click or Ctrl + F, never from the
  * arrow keys or Tab, so those stay with the chat input.
  */
-public final class ChatSearchBox extends AbstractWidget {
+public final class ChatSearchBox extends VersionedWidget {
 	public static final int SIZE = 16;
 	private static final int OPEN_WIDTH = 190;
 	private static final int MAX_LENGTH = 100;
@@ -164,7 +164,12 @@ public final class ChatSearchBox extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected boolean takesTyping() {
+		return field.focused();
+	}
+
+	@Override
+	protected void drawWidget(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		Minecraft client = Minecraft.getInstance();
 		Font font = client.font;
 		UiTheme theme = UiTheme.current();

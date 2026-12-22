@@ -3,10 +3,14 @@ package net.emutils.client.versioned;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -23,6 +27,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -84,5 +89,15 @@ public final class VersionedFabric {
 	/** The screen's widgets, which a widget can be added to after the screen is initialized. */
 	public static List<AbstractWidget> screenWidgets(Screen screen) {
 		return Screens.getButtons(screen);
+	}
+
+	/** A HUD element drawn by {@code drawer}. */
+	public static HudElement hudElement(BiConsumer<GuiGraphicsExtractor, DeltaTracker> drawer) {
+		return drawer::accept;
+	}
+
+	/** Suggests the values that match what's typed so far. */
+	public static CompletableFuture<Suggestions> suggest(Stream<String> values, SuggestionsBuilder builder) {
+		return SharedSuggestionProvider.suggest(values, builder);
 	}
 }

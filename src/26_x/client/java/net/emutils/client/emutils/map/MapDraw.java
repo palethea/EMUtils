@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.emutils.client.versioned.VersionedGuiTriangles;
+import net.emutils.client.versioned.VersionedTexture;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 /**
  * Draws the map's tiles into a shape on screen (#212, #215), for the minimap and the world map alike. Tiles
@@ -124,7 +124,7 @@ public final class MapDraw {
 				clip = clipToRect(outline, view, x0, z0, blocks);
 				drawStandIns(context, tiles, world, view, clip, level, at[0], at[1], color);
 			}
-			DynamicTexture texture = tile.texture();
+			VersionedTexture texture = tile.texture();
 			if (texture != null) {
 				if (clip == null) {
 					clip = clipToRect(outline, view, x0, z0, blocks);
@@ -195,7 +195,7 @@ public final class MapDraw {
 	}
 
 	/** Draws a convex polygon with a tile's texture, its texture coordinates worked out from the world position of each corner. */
-	private static void drawClipped(GuiGraphicsExtractor context, DynamicTexture texture, MapView view, float[] polygon, double x0, double z0, int blocks, int color) {
+	private static void drawClipped(GuiGraphicsExtractor context, VersionedTexture texture, MapView view, float[] polygon, double x0, double z0, int blocks, int color) {
 		int corners = polygon.length / 2;
 		if (corners < 3) {
 			return;

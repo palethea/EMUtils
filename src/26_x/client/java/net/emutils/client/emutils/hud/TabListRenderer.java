@@ -17,7 +17,9 @@ import net.emutils.client.emutils.gui.ui.UiRasterScale;
 import net.emutils.client.emutils.gui.ui.UiShapes;
 import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
+import net.emutils.client.emutils.util.Clamp;
 import net.emutils.client.versioned.VersionedFabric;
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.emutils.client.versioned.VersionedScreens;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -26,7 +28,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -190,11 +191,11 @@ public final class TabListRenderer {
 	}
 
 	public static void register() {
-		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, vanilla -> (context, tickCounter) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, vanilla -> VersionedFabric.hudElement((context, tickCounter) -> {
 			if (!render(context)) {
 				VersionedFabric.drawHudElement(vanilla, context, tickCounter);
 			}
-		});
+		}));
 	}
 
 	// ---- What is shown -------------------------------------------------------------------------
@@ -656,7 +657,7 @@ public final class TabListRenderer {
 			} else {
 				sprite = PING_1_SPRITE;
 			}
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, right - PING_ICON_WIDTH, cellY + (layout.rowHeight() - PING_ICON_HEIGHT) / 2, PING_ICON_WIDTH, PING_ICON_HEIGHT, UiOpacity.apply(-1));
+			context.blitSprite(VersionedRenderTypes.GUI_TEXTURED, sprite, right - PING_ICON_WIDTH, cellY + (layout.rowHeight() - PING_ICON_HEIGHT) / 2, PING_ICON_WIDTH, PING_ICON_HEIGHT, UiOpacity.apply(-1));
 			numberRight = right - PING_ICON_WIDTH - PING_NUMBER_GAP;
 		}
 		if (layout.ping().number()) {
@@ -682,7 +683,7 @@ public final class TabListRenderer {
 		int spacing = Mth.floor(Math.min((float) (end - start - 4) / (float) total, 9.0F));
 		int rowY = y + (layout.rowHeight() - 9) / 2;
 		if (spacing <= 3) {
-			float ratio = Mth.clamp(score / 20.0F, 0.0F, 1.0F);
+			float ratio = Clamp.clamp(score / 20.0F, 0.0F, 1.0F);
 			int color = ((int) ((1.0F - ratio) * 255.0F) << 16) | ((int) (ratio * 255.0F) << 8);
 			float hp = score / 2.0F;
 			Component full = Component.translatable("multiplayer.player.list.hp", hp);
@@ -716,7 +717,7 @@ public final class TabListRenderer {
 	}
 
 	private static void heart(GuiGraphicsExtractor context, Identifier sprite, int x, int y) {
-		context.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 9, 9, UiOpacity.apply(-1));
+		context.blitSprite(VersionedRenderTypes.GUI_TEXTURED, sprite, x, y, 9, 9, UiOpacity.apply(-1));
 	}
 
 	/**

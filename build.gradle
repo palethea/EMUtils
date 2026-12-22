@@ -53,6 +53,22 @@ def mcTargets = [
 		modMenuVersion: "21.0.0",
 		popularMods: ["appleskin:PHjDtQay", "jei:s5IfQyC6", "mezzconfig:26GXFp06", "immediatelyfast:3MP9UR23",
 			"sodium-extra:fs5l9Q1U", "not-enough-animations:bznXVEiI", "mouse-tweaks:LeMuMhLv"]
+	],
+	// Built against 26.4.1; the same jar runs on 26.4 (#297).
+	"26.4": [
+		minecraftVersion: "26.4.1",
+		fabricApiVersion: "0.170.0+26.4.1",
+		mappingFile: "gradle/mappings/26.4-official-identity.tiny",
+		// Fabric API for 26.4 needs this loader.
+		loaderVersion: "0.20.1",
+		minLoaderVersion: "0.20.0",
+		minecraftDependency: ">=26.4- <26.5-",
+		sodiumVersion: "mc26.4-0.9.4-fabric",
+		minescriptVersion: "5.1-fabric-26.4.1",
+		irisVersion: "1.12.5+26.4.1-fabric",
+		modMenuVersion: "22.0.0-rc.3",
+		popularMods: ["appleskin:isur8gjV", "jei:91ezNmj9", "mezzconfig:KqcEYBc0", "immediatelyfast:VMPIPJjH",
+			"sodium-extra:tYzJ2H4y", "not-enough-animations:I7yBq24r", "mouse-tweaks:pzdze2tj"]
 	]
 ]
 // The shader pack the compatibility tests turn on (#246), from Modrinth. Only downloaded into the test runs.
@@ -121,8 +137,8 @@ def mcFamilies = [
 		fabricApiVersion: "popular" in compatMods && selected26.popularFabricApiVersion ? selected26.popularFabricApiVersion : selected26.fabricApiVersion,
 		// The loader the dev runs use; Minescript 5.0 needs 0.19.5 in the test runs, and Sodium Extra 0.20.1 in the
 		// popular compatibility runs (#285). Players only need minLoaderVersion.
-		loaderVersion: "popular" in compatMods ? "0.20.1" : "0.19.5",
-		minLoaderVersion: "0.19.3",
+		loaderVersion: "popular" in compatMods ? "0.20.1" : (selected26.loaderVersion ?: "0.19.5"),
+		minLoaderVersion: selected26.minLoaderVersion ?: "0.19.3",
 		javaVersion: selected26.javaVersion ?: 25,
 		mappingNamespace: selected26.obfuscated ? "intermediary" : "mojang",
 		mappingFile: selected26.mappingFile,

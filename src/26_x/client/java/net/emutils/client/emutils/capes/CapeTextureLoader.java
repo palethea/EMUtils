@@ -3,6 +3,7 @@ package net.emutils.client.emutils.capes;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -16,9 +17,9 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedTexture;
+import net.emutils.client.versioned.VersionedTextures;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -151,8 +152,8 @@ final class CapeTextureLoader {
 		CompletableFuture<LoadedCape> registration = new CompletableFuture<>();
 		client.execute(() -> {
 			try {
-				DynamicTexture texture = new DynamicTexture(textureId::toString, capeImage);
-				client.getTextureManager().register(textureId, texture);
+				VersionedTexture texture = VersionedTextures.texture(textureId::toString, capeImage);
+				texture.register(textureId);
 				if (frames.size() > 1) {
 					CapeAnimations.start(textureId, texture, frames, ticksPerFrame);
 				} else {

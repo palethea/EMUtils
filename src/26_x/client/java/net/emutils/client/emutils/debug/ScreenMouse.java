@@ -1,6 +1,8 @@
 package net.emutils.client.emutils.debug;
 
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.minecraft.client.InputType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 
@@ -14,6 +16,7 @@ final class ScreenMouse {
 	}
 
 	static boolean click(Screen screen, MouseButtonEvent event) {
+		useMouse();
 		if (!ScreenMouseEvents.allowMouseClick(screen).invoker().allowMouseClick(screen, event)) {
 			return true;
 		}
@@ -23,6 +26,7 @@ final class ScreenMouse {
 	}
 
 	static boolean drag(Screen screen, MouseButtonEvent event, double dx, double dy) {
+		useMouse();
 		if (!ScreenMouseEvents.allowMouseDrag(screen).invoker().allowMouseDrag(screen, event, dx, dy)) {
 			return true;
 		}
@@ -32,11 +36,17 @@ final class ScreenMouse {
 	}
 
 	static boolean release(Screen screen, MouseButtonEvent event) {
+		useMouse();
 		if (!ScreenMouseEvents.allowMouseRelease(screen).invoker().allowMouseRelease(screen, event)) {
 			return true;
 		}
 		ScreenMouseEvents.beforeMouseRelease(screen).invoker().beforeMouseRelease(screen, event);
 		boolean result = screen.mouseReleased(event);
 		return result | ScreenMouseEvents.afterMouseRelease(screen).invoker().afterMouseRelease(screen, event, result);
+	}
+
+	/** The game notes that the mouse is in use; since 26.4 widgets ignore it otherwise. */
+	private static void useMouse() {
+		Minecraft.getInstance().setLastInputType(InputType.MOUSE);
 	}
 }

@@ -1,7 +1,7 @@
 package net.emutils.client.emutils.food;
 
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
@@ -66,13 +66,13 @@ public final class FoodTooltipComponent implements ClientTooltipComponent {
 		int modifiedHunger = modifiedValues.hunger();
 		int drawX = x + (hungerBars - 1) * HUNGER_ICON_SIZE;
 		for (int i = 0; i < hungerBars * 2; i += 2) {
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, FoodHudTextures.empty(rotten), drawX, y, HUNGER_ICON_SIZE, HUNGER_ICON_SIZE, 0.45F);
+			context.blitSprite(VersionedRenderTypes.GUI_TEXTURED, FoodHudTextures.empty(rotten), drawX, y, HUNGER_ICON_SIZE, HUNGER_ICON_SIZE, 0.45F);
 			if (modifiedHunger > i) {
 				boolean half = modifiedHunger - 1 == i;
-				context.blitSprite(RenderPipelines.GUI_TEXTURED, half ? FoodHudTextures.half(rotten) : FoodHudTextures.full(rotten), drawX, y, HUNGER_ICON_SIZE, HUNGER_ICON_SIZE);
+				context.blitSprite(VersionedRenderTypes.GUI_TEXTURED, half ? FoodHudTextures.half(rotten) : FoodHudTextures.full(rotten), drawX, y, HUNGER_ICON_SIZE, HUNGER_ICON_SIZE);
 			} else if (defaultHunger > i) {
 				boolean half = defaultHunger - 1 == i;
-				context.blitSprite(RenderPipelines.GUI_TEXTURED, half ? FoodHudTextures.half(rotten) : FoodHudTextures.full(rotten), drawX, y, HUNGER_ICON_SIZE, HUNGER_ICON_SIZE, 0.25F);
+				context.blitSprite(VersionedRenderTypes.GUI_TEXTURED, half ? FoodHudTextures.half(rotten) : FoodHudTextures.full(rotten), drawX, y, HUNGER_ICON_SIZE, HUNGER_ICON_SIZE, 0.25F);
 			}
 			drawX -= HUNGER_ICON_SIZE;
 		}
@@ -90,7 +90,7 @@ public final class FoodTooltipComponent implements ClientTooltipComponent {
 			int u = effectiveSaturation >= 1.0F ? 21 : effectiveSaturation > 0.5F ? 14 : effectiveSaturation > 0.25F ? 7 : effectiveSaturation > 0.0F ? 0 : 28;
 			int v = saturation >= 0.0F ? 27 : 34;
 			int color = absoluteSaturation <= i ? 0x88FFFFFF : 0xFFFFFFFF;
-			context.blit(RenderPipelines.GUI_TEXTURED, FoodHudTextures.ICONS, drawX, y, u, v, SATURATION_ICON_SIZE, SATURATION_ICON_SIZE, SATURATION_ICON_SIZE, SATURATION_ICON_SIZE, 256, 256, color);
+			context.blit(VersionedRenderTypes.GUI_TEXTURED, FoodHudTextures.ICONS, drawX, y, u, v, SATURATION_ICON_SIZE, SATURATION_ICON_SIZE, SATURATION_ICON_SIZE, SATURATION_ICON_SIZE, 256, 256, color);
 			drawX -= SATURATION_ICON_SIZE;
 		}
 		if (saturationText != null) {
