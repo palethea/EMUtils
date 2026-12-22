@@ -463,6 +463,10 @@ public final class EMUtilsTexts {
         "emutils.option.chat_search";
     public static final String CHAT_SEARCH_HINT =
         "emutils.chat.search.hint";
+    public static final String CHAT_SEARCH_TOOLTIP =
+        "emutils.chat.search.tooltip";
+    public static final String CHAT_SEARCH_NO_MATCHES =
+        "emutils.chat.search.no_matches";
     public static final String CHAT_SEARCH_MATCH =
         "emutils.chat.search.match";
     public static final String CHAT_SEARCH_MATCHES =
