@@ -2,6 +2,7 @@ package net.emutils.client.versioned.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.emutils.tweaks.FreeCameraManager;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
@@ -10,7 +11,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Clear Underwater: skips the first-person underwater overlay. */
+/** Clear Underwater: skips the first-person underwater overlay, and so does Free Camera. */
 @Mixin(ScreenEffectRenderer.class)
 public abstract class UnderwaterOverlayMixin {
 	@Shadow
@@ -33,7 +34,7 @@ public abstract class UnderwaterOverlayMixin {
 		PoseStack poseStack,
 		SubmitNodeCollector submitNodeCollector
 	) {
-		if (EMUtilsClient.config().tweakClearUnderwater()) {
+		if (FreeCameraManager.hidesPlayerOverlays() || EMUtilsClient.config().tweakClearUnderwater()) {
 			return;
 		}
 

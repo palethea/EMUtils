@@ -104,6 +104,14 @@ public final class FreeCameraManager {
 		return camera != null;
 	}
 
+	/**
+	 * Whether to leave out what covers the screen because of the player: flames, water, or the block they're in. The
+	 * free camera is somewhere else, so it doesn't belong over its view (#303).
+	 */
+	public static boolean hidesPlayerOverlays() {
+		return EMUtilsClient.tweaks() != null && EMUtilsClient.tweaks().freeCamera().isActive();
+	}
+
 	public boolean shouldUseSpectatorHud() {
 		return isActive() && EMUtilsClient.config().freeCameraHudMode() == FreeCameraHudMode.SPECTATOR;
 	}

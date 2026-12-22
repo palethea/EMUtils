@@ -10,9 +10,9 @@ import java.util.stream.Stream;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.compat.MinecraftClientCompat;
 import net.emutils.client.emutils.config.EMUtilsConfig;
+import net.emutils.client.emutils.gui.hub.HubIcons;
 import net.emutils.client.emutils.gui.settings.MapSettingsScreen;
 import net.emutils.client.emutils.gui.ui.UiAnim;
-import net.emutils.client.emutils.gui.hub.HubIcons;
 import net.emutils.client.emutils.gui.ui.UiContextMenu;
 import net.emutils.client.emutils.gui.ui.UiIcons;
 import net.emutils.client.emutils.gui.ui.UiOpacity;
@@ -28,7 +28,9 @@ import net.emutils.client.emutils.waypoint.WaypointManager;
 import net.emutils.client.emutils.waypoint.WaypointMarkerRenderer;
 import net.emutils.client.emutils.waypoint.gui.WaypointSheet;
 import net.emutils.client.emutils.waypoint.gui.WaypointsScreen;
+import net.emutils.client.versioned.VersionedGame;
 import net.emutils.client.versioned.VersionedGuiTriangles;
+import net.emutils.client.versioned.VersionedScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -62,7 +64,7 @@ import org.jspecify.annotations.Nullable;
  * north-up and losing its round shape on the way, and shrinks back into it when closed. The map's panels
  * fade and slide in with it.
  */
-public final class WorldMapScreen extends Screen {
+public final class WorldMapScreen extends VersionedScreen {
 	private static final float MIN_ZOOM = 1.0F / 64.0F;
 	private static final float MAX_ZOOM = 16.0F;
 	private static final float ZOOM_STEP = 1.25F;
@@ -475,13 +477,13 @@ public final class WorldMapScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected void drawBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		// The map covers the screen; while it grows, the world dims behind it instead of blurring.
 		context.fill(0, 0, width, height, UiTheme.fade(DIM, progress()));
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		anim.frame();
 		glideZoom();
 		float progress = progress();
@@ -1215,7 +1217,7 @@ public final class WorldMapScreen extends Screen {
 			return false;
 		}
 		String root = custom == null ? "tp" : custom.split(" ", 2)[0];
-		return connection.getCommands().getRoot().getChild(root) != null;
+		return VersionedGame.hasCommand(connection, root);
 	}
 
 	private void teleport(int x, int y, int z) {

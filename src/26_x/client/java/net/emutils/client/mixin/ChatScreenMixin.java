@@ -3,9 +3,9 @@ package net.emutils.client.mixin;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.emutils.client.emutils.chat.ChatCopyHandler;
 import net.emutils.client.emutils.chat.ChatHistory;
-import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.emutils.chat.ChatSearchBox;
+import net.emutils.client.emutils.compat.MinecraftClientCompat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,21 +23,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin extends Screen {
-	@Unique
-	private static final int SEARCH_WIDTH = 150;
-
 	@Shadow
 	protected EditBox input;
 
-	/** Chat Search (#287): the search box above the chat input, on the right. */
+	/** Chat Search (#287): the search button above the chat input, on the right, that opens into a search box. */
 	@Unique
-	private @Nullable EditBox emutils$search;
-
-	@Unique
-	private int emutils$matches;
-
-	@Unique
-	private long emutils$matchesCountedAt;
+	private @Nullable ChatSearchBox emutils$search;
 
 	protected ChatScreenMixin(Component title) {
 		super(title);
@@ -45,22 +36,24 @@ public abstract class ChatScreenMixin extends Screen {
 
 	@Inject(method = "init", at = @At("TAIL"))
 	private void emutils$addSearchBox(CallbackInfo ci) {
+		boolean open = emutils$search != null && emutils$search.isOpen();
 		emutils$search = null;
 		if (!ChatHistory.searchEnabled()) {
 			ChatHistory.search(Minecraft.getInstance(), "");
 			return;
 		}
-		int boxWidth = Math.min(SEARCH_WIDTH, width / 3);
-		EditBox search = new EditBox(font, width - 4 - boxWidth, height - 29, boxWidth, 14, Component.translatable(EMUtilsTexts.CHAT_SEARCH_HINT));
-		search.setHint(Component.translatable(EMUtilsTexts.CHAT_SEARCH_HINT).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
-		search.setMaxLength(100);
-		search.setValue(ChatHistory.typed());
-		search.setResponder(text -> {
-			emutils$matches = ChatHistory.search(Minecraft.getInstance(), text);
-			emutils$matchesCountedAt = System.currentTimeMillis();
-		});
-		emutils$search = addRenderableWidget(search);
-		emutils$matches = ChatHistory.search(Minecraft.getInstance(), search.getValue());
+		// 14 is the height of the chat input's row.
+		emutils$search = addRenderableWidget(new ChatSearchBox(width - 4, height - 14 - 4 - ChatSearchBox.SIZE, width, open, this::emutils$focusSearch));
+	}
+
+	/**
+	 * Moves the keyboard between the chat input and the search box. Vanilla keeps the input from losing focus, which
+	 * would leave its cursor blinking while the search box is typed in, so that's lifted for as long as it is.
+	 */
+	@Unique
+	private void emutils$focusSearch(boolean search) {
+		input.setCanLoseFocus(search);
+		setFocused(search ? emutils$search : input);
 	}
 
 	/** Closing chat shows all of it again. */
@@ -71,31 +64,20 @@ public abstract class ChatScreenMixin extends Screen {
 
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void emutils$searchKeys(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-		EditBox search = emutils$search;
+		ChatSearchBox search = emutils$search;
 		if (search == null) {
 			return;
 		}
 		if (event.key() == InputConstants.KEY_F && event.hasControlDownWithQuirk()) {
-			setFocused(search);
+			search.open();
 			cir.setReturnValue(true);
 			return;
 		}
-		if (getFocused() != search) {
-			return;
-		}
 		// The search box keeps its keys: Enter and the arrows would otherwise send or recall what's in the chat input.
-		if (event.key() == InputConstants.KEY_ESCAPE) {
-			if (search.getValue().isEmpty()) {
-				setFocused(input);
-			} else {
-				search.setValue("");
-			}
-		} else if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
-			setFocused(input);
-		} else {
-			search.keyPressed(event);
+		// Page Up and Page Down still scroll chat, to look through what was found.
+		if (getFocused() == search && event.key() != InputConstants.KEY_PAGEUP && event.key() != InputConstants.KEY_PAGEDOWN) {
+			cir.setReturnValue(search.keyPressed(event));
 		}
-		cir.setReturnValue(true);
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
@@ -111,22 +93,20 @@ public abstract class ChatScreenMixin extends Screen {
 		}
 	}
 
-	/** How many messages the search found, left of the box; counted again each second, for new messages. */
-	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	private void emutils$drawSearchMatches(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-		EditBox search = emutils$search;
-		if (search == null || !ChatHistory.searching()) {
+	/** A click anywhere but the open search box goes back to the chat input (#296). */
+	@Inject(method = "mouseClicked", at = @At("RETURN"))
+	private void emutils$focusAfterClick(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
+		ChatSearchBox search = emutils$search;
+		// The click can have closed chat, such as one on a link.
+		if (search == null || MinecraftClientCompat.screen(Minecraft.getInstance()) != this) {
 			return;
 		}
-		long now = System.currentTimeMillis();
-		if (now - emutils$matchesCountedAt > 1000) {
-			emutils$matches = ChatHistory.search(Minecraft.getInstance(), search.getValue());
-			emutils$matchesCountedAt = now;
+		if (!search.isOpen()) {
+			if (getFocused() == search) {
+				emutils$focusSearch(false);
+			}
+		} else if (!search.isMouseOver(click.x(), click.y())) {
+			search.leave();
 		}
-		Component label = emutils$matches == 1
-			? Component.translatable(EMUtilsTexts.CHAT_SEARCH_MATCH)
-			: Component.translatable(EMUtilsTexts.CHAT_SEARCH_MATCHES, emutils$matches);
-		int x = search.getX() - 6 - font.width(label);
-		context.text(font, label, x, search.getY() + 3, emutils$matches == 0 ? 0xFFFF7777 : 0xFFAAAAAA, true);
 	}
 }

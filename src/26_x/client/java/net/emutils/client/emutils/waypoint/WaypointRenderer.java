@@ -1,17 +1,18 @@
 package net.emutils.client.emutils.waypoint;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.render.LevelDraw;
+import net.emutils.client.versioned.VersionedFabric;
 import net.emutils.client.versioned.VersionedLevelRender;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.resources.Identifier;
 
 public final class WaypointRenderer {
@@ -28,7 +29,7 @@ public final class WaypointRenderer {
 
 	public static void register() {
 		VersionedLevelRender.afterTranslucentTerrain(WaypointRenderer::render);
-		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, LABEL_HUD_ID, WaypointMarkerRenderer::render);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, LABEL_HUD_ID, VersionedFabric.hudElement(WaypointMarkerRenderer::render));
 	}
 
 	private static void render(LevelDraw context) {

@@ -5,9 +5,9 @@ import java.util.List;
 import net.emutils.client.emutils.gui.ui.UiText;
 import net.emutils.client.emutils.map.MapRadar;
 import net.emutils.client.versioned.VersionedGame;
+import net.emutils.client.versioned.VersionedScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player;
  * the ones that don't come out well can be seen at a glance. The mobs are made on the client only, never
  * added to the world.
  */
-final class RadarFaceGallery extends Screen {
+final class RadarFaceGallery extends VersionedScreen {
 	private static final int ICON = 18;
 	private static final int CELL_WIDTH = 52;
 	private static final int CELL_HEIGHT = 36;
@@ -66,7 +66,7 @@ final class RadarFaceGallery extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		context.fill(0, 0, width, height, 0xFF6E8A4E);
 		int columns = Math.max(1, (width - 8) / CELL_WIDTH);
 		faceless = 0;

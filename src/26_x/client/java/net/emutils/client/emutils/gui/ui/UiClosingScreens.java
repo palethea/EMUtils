@@ -28,7 +28,7 @@ public final class UiClosingScreens {
 	}
 
 	public static void register() {
-		HudElementRegistry.addLast(ID, (context, tickCounter) -> renderOnHud(context));
+		HudElementRegistry.addLast(ID, VersionedFabric.hudElement((context, tickCounter) -> renderOnHud(context)));
 		// Fabric recreates a screen's events whenever it's initialized again, such as on a window resize,
 		// so the hook that draws fades over a screen is added every time, not once when the fade starts.
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) ->

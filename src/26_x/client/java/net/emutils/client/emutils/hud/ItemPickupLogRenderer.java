@@ -11,6 +11,7 @@ import net.emutils.client.emutils.gui.ui.UiRasterScale;
 import net.emutils.client.emutils.gui.ui.UiText;
 import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
+import net.emutils.client.versioned.VersionedFabric;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
@@ -69,7 +70,7 @@ public final class ItemPickupLogRenderer {
 	}
 
 	public static void register() {
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, (context, tickCounter) -> render(context));
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, VersionedFabric.hudElement((context, tickCounter) -> render(context)));
 	}
 
 	/** Called when the server says the player picked up {@code amount} of {@code stack}. */

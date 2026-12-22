@@ -14,13 +14,14 @@ import net.emutils.client.emutils.gui.ui.UiShapes;
 import net.emutils.client.emutils.gui.ui.UiText;
 import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
+import net.emutils.client.versioned.VersionedFabric;
+import net.emutils.client.versioned.VersionedGame;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
@@ -108,7 +109,7 @@ public final class ArmorStatusRenderer {
 	}
 
 	public static void register() {
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, (context, tickCounter) -> render(context));
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, VersionedFabric.hudElement((context, tickCounter) -> render(context)));
 	}
 
 	/** Plays the low durability sound when a shown item drops to Low Durability, or one that low is put on. */
@@ -138,7 +139,7 @@ public final class ArmorStatusRenderer {
 		}
 		if (play) {
 			sounds++;
-			client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), 0.8F, 0.6F));
+			client.getSoundManager().play(VersionedGame.uiSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.8F, 0.6F));
 		}
 	}
 

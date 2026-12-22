@@ -9,6 +9,7 @@ import java.util.Optional;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.compat.XaeroMapIntegration;
 import net.emutils.client.mixin.BeaconBlockEntityAccessor;
+import net.emutils.client.versioned.VersionedGame;
 import net.emutils.client.versioned.VersionedLevelRender;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Camera;
@@ -234,7 +235,7 @@ public final class BeaconRadiusRenderer {
 		Holder<MobEffect> effect = ((BeaconBlockEntityAccessor) beacon).emutils$getPrimaryPower();
 		int beam = sections.getFirst().getColor() & 0x00FFFFFF;
 		// An undyed beam is white glass's off-white; its cage is drawn plain white.
-		int rgb = effect != null ? effect.value().getColor() : beam == (DyeColor.WHITE.getTextureDiffuseColor() & 0x00FFFFFF) ? 0xFFFFFF : beam;
+		int rgb = effect != null ? effect.value().getColor() : beam == (VersionedGame.tintColor(DyeColor.WHITE) & 0x00FFFFFF) ? 0xFFFFFF : beam;
 		return new Outline(pos.immutable(), bounds, rgb & 0x00FFFFFF);
 	}
 

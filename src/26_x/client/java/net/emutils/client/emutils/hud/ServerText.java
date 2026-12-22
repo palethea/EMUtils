@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import net.emutils.client.emutils.gui.ui.UiOpacity;
 import net.emutils.client.emutils.gui.ui.UiText;
+import net.emutils.client.versioned.VersionedChat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -133,7 +134,7 @@ final class ServerText {
 	 */
 	private List<Run> collect(Component text, boolean bold) {
 		List<Run> runs = new ArrayList<>();
-		text.visit((style, string) -> {
+		VersionedChat.visit(text, (style, string) -> {
 			StringBuilder piece = new StringBuilder();
 			Style current = style;
 			for (int i = 0; i < string.length(); i++) {

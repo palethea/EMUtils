@@ -1,5 +1,6 @@
 package net.emutils.client.emutils.hud.editor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,8 +15,8 @@ import net.emutils.client.emutils.hud.layout.HudLayoutManager;
 import net.emutils.client.emutils.hud.layout.HudLayoutRegistry;
 import net.emutils.client.emutils.hud.layout.HudLayoutSnapping;
 import net.emutils.client.emutils.util.EMHelpersTexts;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.emutils.client.versioned.VersionedInput;
+import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -173,9 +174,9 @@ public final class HudLayoutEditorOverlay {
 
 	private void renderButtons(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, int width, int height) {
 		positionButtons(width, height);
-		resetButton.extractRenderState(context, mouseX, mouseY, delta);
-		saveButton.extractRenderState(context, mouseX, mouseY, delta);
-		cancelButton.extractRenderState(context, mouseX, mouseY, delta);
+		VersionedScreens.drawWidget(resetButton, context, mouseX, mouseY, delta);
+		VersionedScreens.drawWidget(saveButton, context, mouseX, mouseY, delta);
+		VersionedScreens.drawWidget(cancelButton, context, mouseX, mouseY, delta);
 	}
 
 	private boolean mouseClicked(MouseButtonEvent click) {

@@ -25,6 +25,7 @@ import net.emutils.client.emutils.hud.layout.HudLayoutRegistry;
 import net.emutils.client.emutils.hud.layout.HudLayoutSnapping;
 import net.emutils.client.emutils.util.EMUtilsTexts;
 import net.emutils.client.versioned.VersionedInput;
+import net.emutils.client.versioned.VersionedScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -44,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * Show menu hides elements from the editor only, so what is under them can be reached; the HUD in the game and
  * the saved layout don't change.
  */
-public final class HudEditorScreen extends Screen {
+public final class HudEditorScreen extends VersionedScreen {
 	private static final int TOOLBAR_HEIGHT = 32;
 	private static final int TOOLBAR_MARGIN = 8;
 	private static final int TOOLBAR_BUTTON = 20;
@@ -242,16 +243,16 @@ public final class HudEditorScreen extends Screen {
 	// ---- drawing --------------------------------------------------------------------------------
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected void drawBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		// The game stays visible, lightly dimmed, so elements are placed against the real view.
 		context.fill(0, 0, width, height, 0x38000000);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		anim.frame();
 		UiTheme theme = UiTheme.current();
-		extractBackground(context, mouseX, mouseY, delta);
+		drawBackground(context, mouseX, mouseY, delta);
 		HudLayoutConfig config = HudLayoutManager.editorConfig();
 		if (config == null) {
 			return;

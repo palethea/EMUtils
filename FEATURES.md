@@ -456,7 +456,7 @@ Improve chat reading, searching, copying, and notifications, and keep more of it
 
 - Chat History: how many messages chat keeps to scroll back through, from 100 (vanilla) to 2000. 1000 by default.
 - Keep Chat Across Servers: leaving a world or server keeps chat and the messages you sent (the Up arrow history), and a line in chat marks where the next one starts. F3 + D still clears chat. On by default.
-- Chat Search: a search box in the chat screen, above the chat input on the right, shows only the messages with what you type, and how many there are. Ctrl + F jumps to it, Enter goes back to the chat input, and Escape clears it. Closing chat shows all of it again. On by default.
+- Chat Search: a search button in the chat screen, above the chat input on the right, opens a search box in the EMUtils card look that shows only the messages with what you type, and how many there are. Ctrl + F opens it too. Enter or a click elsewhere goes back to the chat input and keeps the search, and Escape or its X closes it. Closing chat shows all of it again. On by default.
 - Copy Chat: copy full chat messages with Ctrl + left click.
 - Copy Formatting: include formatting when copying chat.
 - Copy Feedback: show feedback after copying.

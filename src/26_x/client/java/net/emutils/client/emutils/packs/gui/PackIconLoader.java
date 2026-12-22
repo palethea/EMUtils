@@ -1,5 +1,6 @@
 package net.emutils.client.emutils.packs.gui;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,7 +22,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.versioned.VersionedTextures;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.resources.Identifier;
 import org.glavo.webp.WebPException;
 import org.glavo.webp.WebPFrame;
@@ -217,7 +217,7 @@ public final class PackIconLoader implements AutoCloseable {
 		try {
 			Identifier identifier = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "pack_icon/" + ICON_COUNTER.incrementAndGet());
 			// Smooth filtering keeps icons clean when they are drawn smaller or larger than their pixels.
-			client.getTextureManager().register(identifier, VersionedTextures.smoothTexture(() -> "EMUtils pack icon", image));
+			VersionedTextures.smoothTexture(() -> "EMUtils pack icon", image).register(identifier);
 			sizes.put(iconUrl, new int[] {image.getWidth(), image.getHeight()});
 			loaded.put(iconUrl, identifier);
 			inFlight.remove(iconUrl);

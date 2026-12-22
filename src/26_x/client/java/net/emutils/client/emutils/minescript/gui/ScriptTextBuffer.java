@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import net.emutils.client.emutils.util.Clamp;
 import net.emutils.client.versioned.VersionedInput;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.util.Mth;
 
 /**
  * The text of a script being edited: its lines, the caret and selection, undo and redo, and every
@@ -77,12 +77,12 @@ public final class ScriptTextBuffer {
 
 	/** Selects columns {@code start} to {@code end} of {@code line}, with the caret at the end. */
 	public void select(int line, int start, int end) {
-		int row = Mth.clamp(line, 0, lines.size() - 1);
+		int row = Clamp.clamp(line, 0, lines.size() - 1);
 		int length = lines.get(row).length();
 		anchorLine = row;
-		anchorColumn = Mth.clamp(start, 0, length);
+		anchorColumn = Clamp.clamp(start, 0, length);
 		caretLine = row;
-		caretColumn = Mth.clamp(end, 0, length);
+		caretColumn = Clamp.clamp(end, 0, length);
 		caretListener.run();
 	}
 
@@ -173,8 +173,8 @@ public final class ScriptTextBuffer {
 
 	/** Moves the caret; with {@code selecting}, the selection stretches to it instead of collapsing. */
 	public void setCaret(int line, int column, boolean selecting) {
-		caretLine = Mth.clamp(line, 0, lines.size() - 1);
-		caretColumn = Mth.clamp(column, 0, lines.get(caretLine).length());
+		caretLine = Clamp.clamp(line, 0, lines.size() - 1);
+		caretColumn = Clamp.clamp(column, 0, lines.get(caretLine).length());
 		if (!selecting) {
 			anchorLine = caretLine;
 			anchorColumn = caretColumn;
@@ -184,9 +184,9 @@ public final class ScriptTextBuffer {
 
 	/** Selects the word, or the run of symbols or spaces, around {@code column}. */
 	public void selectWordAt(int line, int column) {
-		int row = Mth.clamp(line, 0, lines.size() - 1);
+		int row = Clamp.clamp(line, 0, lines.size() - 1);
 		String text = lines.get(row);
-		int at = Mth.clamp(column, 0, text.length());
+		int at = Clamp.clamp(column, 0, text.length());
 		if (text.isEmpty()) {
 			setCaret(row, 0, false);
 			return;
@@ -793,7 +793,7 @@ public final class ScriptTextBuffer {
 	}
 
 	private void moveVertical(int amount, boolean selecting) {
-		int targetLine = Mth.clamp(caretLine + amount, 0, lines.size() - 1);
+		int targetLine = Clamp.clamp(caretLine + amount, 0, lines.size() - 1);
 		setCaret(targetLine, Math.min(caretColumn, lines.get(targetLine).length()), selecting);
 	}
 

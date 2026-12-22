@@ -37,14 +37,14 @@ Every feature has its own on/off switch. The full list with every setting is in 
 ## Install
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api).
-2. Download the jar for your Minecraft version from [Modrinth](https://modrinth.com/mod/emutils) or [Releases](https://github.com/palethea/EMUtils/releases), for example `EMUtils-26.3.jar`.
+2. Download the jar for your Minecraft version from [Modrinth](https://modrinth.com/mod/emutils) or [Releases](https://github.com/palethea/EMUtils/releases), for example `EMUtils-26.4.jar`.
 3. Drop it in your `mods` folder and launch.
 
 Open the settings with the pause menu button, the `/emutils` command, or Mod Menu.
 
-**Supports:** Minecraft 1.21.11, 26.2 and 26.3 · Java 25 (Java 21 on 1.21.11) · Fabric Loader 0.19.3+
+**Supports:** Minecraft 1.21.11, 26.2, 26.3 and 26.4 (with 26.4.1) · Java 25 (Java 21 on 1.21.11) · Fabric Loader 0.19.3+ (0.20.0+ on 26.4)
 
-EMUtils follows the two latest Minecraft releases, plus 1.21.11. Other older versions live on the [`legacy/26.1.x`](https://github.com/palethea/EMUtils/tree/legacy/26.1.x) and [`legacy/1.21.x`](https://github.com/palethea/EMUtils/tree/legacy/1.21.x) branches.
+EMUtils supports 1.21.11 and every Minecraft release since 26.2. Other older versions live on the [`legacy/26.1.x`](https://github.com/palethea/EMUtils/tree/legacy/26.1.x) and [`legacy/1.21.x`](https://github.com/palethea/EMUtils/tree/legacy/1.21.x) branches.
 
 <details>
 <summary><strong>Optional integrations</strong></summary>
@@ -60,10 +60,10 @@ EMUtils follows the two latest Minecraft releases, plus 1.21.11. Other older ver
 <summary><strong>Building from source</strong></summary>
 
 ```bash
-./gradlew -PmcFamily=26.x -PmcVersion=26.3 build
+./gradlew -PmcFamily=26.x -PmcVersion=26.4 build
 ```
 
-The jar lands in `build/libs/EMUtils-26.3.jar`. Leave out `-PmcVersion` to build the latest supported version. Shared code lives in `src/26_x`, and anything version-specific lives in that version's folder, such as `src/26_3` or `src/1_21_11`. 1.21.11 builds the same shared code through a mapping layer that gives its classes their 26.x names.
+The jar lands in `build/libs/EMUtils-26.4.jar`. Leave out `-PmcVersion` to build the latest supported version. Shared code lives in `src/26_x`, and anything version-specific lives in that version's folder, such as `src/26_4` or `src/1_21_11`. 1.21.11 builds the same shared code through a mapping layer that gives its classes their 26.x names.
 
 </details>
 

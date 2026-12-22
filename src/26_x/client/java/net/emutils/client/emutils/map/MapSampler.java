@@ -1,8 +1,8 @@
 package net.emutils.client.emutils.map;
 
+import net.emutils.client.versioned.VersionedGame;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -274,7 +274,7 @@ final class MapSampler {
 		public int biome(int localX, int y, int localZ) {
 			int x = chunk.getPos().getMinBlockX() + localX;
 			int z = chunk.getPos().getMinBlockZ() + localZ;
-			return biomes.getId(chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).value());
+			return biomes.getId(VersionedGame.biome(chunk, x, y, z).value());
 		}
 	}
 }

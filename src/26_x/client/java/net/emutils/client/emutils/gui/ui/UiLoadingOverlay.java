@@ -4,10 +4,11 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import net.emutils.client.emutils.gui.hub.HubIcons;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedOverlay;
+import net.emutils.client.versioned.VersionedRenderTypes;
+import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Overlay;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ReloadInstance;
@@ -24,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * reload is started only once the card is fully shown (its last frame then is a clean card), and the bar
  * is indeterminate instead of a made-up percentage.
  */
-public final class UiLoadingOverlay extends Overlay {
+public final class UiLoadingOverlay extends VersionedOverlay {
 	private static final long FADE_IN_MILLIS = 160L;
 	private static final long DONE_MILLIS = 260L;
 	private static final long FADE_OUT_MILLIS = 200L;
@@ -102,7 +103,7 @@ public final class UiLoadingOverlay extends Overlay {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected void drawOverlay(GuiGraphicsExtractor context, float delta) {
 		long now = Util.getMillis();
 		float fadeIn = Math.clamp((now - openedAt) / (float) FADE_IN_MILLIS, 0.0F, 1.0F);
 		float fadeOut = doneAt < 0L ? 1.0F : 1.0F - Math.clamp((now - doneAt - DONE_MILLIS) / (float) FADE_OUT_MILLIS, 0.0F, 1.0F);
@@ -113,7 +114,7 @@ public final class UiLoadingOverlay extends Overlay {
 		framesShown++;
 		// Minecraft doesn't draw the screen while an overlay is up, so the card draws it underneath, like its own loading screen does.
 		if (minecraft.gui.screen() != null) {
-			minecraft.gui.screen().extractRenderStateWithTooltipAndSubtitles(context, Integer.MIN_VALUE / 2, Integer.MIN_VALUE / 2, delta);
+			VersionedScreens.drawWithoutMouse(minecraft.gui.screen(), context, delta);
 		}
 		float alpha = easeOut(fadeIn) * fadeOut;
 		UiTheme theme = UiTheme.current();
@@ -193,7 +194,7 @@ public final class UiLoadingOverlay extends Overlay {
 			context.pose().pushMatrix();
 			context.pose().translate(x + (ICON - drawWidth) / 2.0F, y + (ICON - drawHeight) / 2.0F);
 			context.pose().scale(scale, scale);
-			context.blit(RenderPipelines.GUI_TEXTURED, icon.texture(), 0, 0, 0.0F, 0.0F, icon.width(), icon.height(), icon.width(), icon.height(), icon.width(), icon.height(), UiTheme.fade(0xFFFFFFFF, alpha));
+			context.blit(VersionedRenderTypes.GUI_TEXTURED, icon.texture(), 0, 0, 0.0F, 0.0F, icon.width(), icon.height(), icon.width(), icon.height(), icon.width(), icon.height(), UiTheme.fade(0xFFFFFFFF, alpha));
 			context.pose().popMatrix();
 			return;
 		}

@@ -14,7 +14,6 @@ import java.time.Instant;
 import java.util.List;
 import net.emutils.client.emutils.text.EmUtilsChatPrefix;
 import net.emutils.client.emutils.util.EMUtilsPaths;
-import net.emutils.client.mixin.HandledScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -87,9 +86,7 @@ public final class DebugGuiDumper {
                 "focusedSlot",
                 serializeSlot(
                     client,
-                    (
-                        (HandledScreenAccessor) handledScreen
-                    ).emutils$getFocusedSlot()
+                    net.emutils.client.versioned.VersionedScreens.hoveredSlot(handledScreen)
                 )
             );
             object.add("slots", serializeSlots(client, handler));

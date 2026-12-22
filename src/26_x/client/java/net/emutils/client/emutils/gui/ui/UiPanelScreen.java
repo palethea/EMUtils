@@ -1,8 +1,9 @@
 package net.emutils.client.emutils.gui.ui;
 
+import net.emutils.client.versioned.VersionedRenderTypes;
+import net.emutils.client.versioned.VersionedScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * when the theme switches. Subclasses lay out and draw what goes inside the panel, plus anything that
  * floats above it, such as sheets.
  */
-public abstract class UiPanelScreen extends Screen {
+public abstract class UiPanelScreen extends VersionedScreen {
 	protected static final int PANEL_RADIUS = 14;
 	private static final int MARGIN = 14;
 	private static final float OPEN_SECONDS = 0.2F;
@@ -165,8 +166,8 @@ public abstract class UiPanelScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		super.extractBackground(context, mouseX, mouseY, delta);
+	protected void drawBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+		super.drawBackground(context, mouseX, mouseY, delta);
 		context.fill(0, 0, width, height, UiTheme.fade(theme().dim(), backgroundProgress() * UiStyle.dim()));
 	}
 
@@ -184,12 +185,12 @@ public abstract class UiPanelScreen extends Screen {
 		}
 		float background = (fadesBlur() ? backgroundProgress() : 1.0F) * dim;
 		if (background > 0.0F) {
-			context.blit(RenderPipelines.GUI_TEXTURED, INWORLD_MENU_BACKGROUND, 0, 0, 0.0F, 0.0F, width, height, width, height, 32, 32, UiTheme.fade(0xFFFFFFFF, background));
+			context.blit(VersionedRenderTypes.GUI_TEXTURED, INWORLD_MENU_BACKGROUND, 0, 0, 0.0F, 0.0F, width, height, width, height, 32, 32, UiTheme.fade(0xFFFFFFFF, background));
 		}
 	}
 
 	@Override
-	public final void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected final void drawScreen(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		if (UiText.layoutVersion() != textLayout) {
 			relayout();
 		}
@@ -332,7 +333,7 @@ public abstract class UiPanelScreen extends Screen {
 		extractMenuBackground(context);
 		context.fill(0, 0, width, height, UiTheme.fade(theme().dim(), background * UiStyle.dim()));
 		// The mouse is back in the game, so nothing in the panel is hovered.
-		extractRenderState(context, Integer.MIN_VALUE / 2, Integer.MIN_VALUE / 2, 0.0F);
+		drawScreen(context, Integer.MIN_VALUE / 2, Integer.MIN_VALUE / 2, 0.0F);
 		return openProgress > 0.0F;
 	}
 

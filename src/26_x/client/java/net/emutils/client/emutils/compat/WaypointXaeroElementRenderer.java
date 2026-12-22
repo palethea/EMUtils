@@ -9,16 +9,14 @@ import net.emutils.client.emutils.waypoint.Waypoint;
 import net.emutils.client.emutils.waypoint.WaypointEntry;
 import net.emutils.client.emutils.waypoint.WaypointManager;
 import net.emutils.client.emutils.waypoint.WaypointMarkerRenderer;
+import net.emutils.client.versioned.VersionedXaeroMinimapRenderer;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
-import xaero.common.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider;
 import xaero.hud.minimap.element.render.MinimapElementGraphics;
 import xaero.hud.minimap.element.render.MinimapElementReader;
 import xaero.hud.minimap.element.render.MinimapElementRenderInfo;
 import xaero.hud.minimap.element.render.MinimapElementRenderLocation;
 import xaero.hud.minimap.element.render.MinimapElementRenderProvider;
-import xaero.hud.minimap.element.render.MinimapElementRenderer;
-import xaero.lib.client.graphics.XaeroBufferProvider;
 
 /**
  * Draws EMUtils waypoints on Xaero's Minimap (#185; the World Map has {@link WaypointWorldMapElementRenderer}) as the same rounded colored marker with the
@@ -26,7 +24,7 @@ import xaero.lib.client.graphics.XaeroBufferProvider;
  * the placing: it puts each element where it is on the map and pins the ones past the minimap's edge to it, like
  * its own waypoints, so the renderer only draws a marker at the origin it is given.
  */
-final class WaypointXaeroElementRenderer extends MinimapElementRenderer<WaypointEntry, Object> {
+final class WaypointXaeroElementRenderer extends VersionedXaeroMinimapRenderer<WaypointEntry, Object> {
 	private static final Object CONTEXT = new Object();
 	/** Half a marker's width: the colored area is 9 pixels across, like Xaero's, with a 1 pixel dark border around it. */
 	private static final int HALF = 4;
@@ -51,18 +49,7 @@ final class WaypointXaeroElementRenderer extends MinimapElementRenderer<Waypoint
 	}
 
 	@Override
-	public boolean renderElement(
-		WaypointEntry entry,
-		boolean highlighted,
-		boolean outOfBounds,
-		double depth,
-		float optionalScale,
-		double partialX,
-		double partialZ,
-		MinimapElementRenderInfo renderInfo,
-		MinimapElementGraphics graphics,
-		XaeroBufferProvider buffers
-	) {
+	protected boolean draw(WaypointEntry entry, boolean outOfBounds, double depth, float optionalScale, MinimapElementRenderInfo renderInfo, MinimapElementGraphics graphics) {
 		EMUtilsConfig config = EMUtilsClient.config();
 		int maxDistance = config.waypointMaxDistance();
 		if (maxDistance > 0) {
@@ -114,22 +101,9 @@ final class WaypointXaeroElementRenderer extends MinimapElementRenderer<Waypoint
 	}
 
 	@Override
-	public void preRender(
-		MinimapElementRenderInfo renderInfo,
-		XaeroBufferProvider buffers,
-		MultiTextureRenderTypeRendererProvider renderTypes
-	) {
+	protected void renderingWith(@Nullable MinimapElementRenderInfo renderInfo) {
 		// Xaero calls this right before it asks for the elements, so the provider knows which dimension the map shows.
 		provider.renderInfo = renderInfo;
-	}
-
-	@Override
-	public void postRender(
-		MinimapElementRenderInfo renderInfo,
-		XaeroBufferProvider buffers,
-		MultiTextureRenderTypeRendererProvider renderTypes
-	) {
-		provider.renderInfo = null;
 	}
 
 	@Override

@@ -2,21 +2,21 @@ package net.emutils.client.emutils.minescript.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
-import org.jspecify.annotations.Nullable;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.gui.ui.UiAnim;
 import net.emutils.client.emutils.gui.ui.UiOpacity;
 import net.emutils.client.emutils.gui.ui.UiScrollArea;
-import net.emutils.client.emutils.gui.ui.UiTheme;
 import net.emutils.client.emutils.gui.ui.UiText;
+import net.emutils.client.emutils.gui.ui.UiTheme;
+import net.emutils.client.emutils.util.Clamp;
 import net.emutils.client.versioned.VersionedInput;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Script Manager's editor (#118): text editing through {@link ScriptTextBuffer}, set in
@@ -116,7 +116,7 @@ final class ScriptCodeEditor {
 
 	/** Moves the caret to the start of {@code line}'s code and brings it into view. */
 	void goToLine(int line) {
-		int row = Mth.clamp(line, 0, buffer.lineCount() - 1);
+		int row = Clamp.clamp(line, 0, buffer.lineCount() - 1);
 		String text = buffer.line(row);
 		buffer.setCaret(row, text.length() - text.stripLeading().length(), false);
 	}
@@ -318,11 +318,11 @@ final class ScriptCodeEditor {
 		} else if (caretX > horizontalTarget + room - 8.0F) {
 			horizontalTarget = caretX - room + room / 3.0F;
 		}
-		horizontalTarget = Mth.clamp(horizontalTarget, 0.0F, maxHorizontal());
+		horizontalTarget = Clamp.clamp(horizontalTarget, 0.0F, maxHorizontal());
 	}
 
 	private int lineAt(double mouseY) {
-		return Mth.clamp((int) Math.floor((mouseY - y - PAD_TOP + scroll.exactOffset()) / lineHeight()), 0, buffer.lineCount() - 1);
+		return Clamp.clamp((int) Math.floor((mouseY - y - PAD_TOP + scroll.exactOffset()) / lineHeight()), 0, buffer.lineCount() - 1);
 	}
 
 	private int columnAtMouse(int line, double mouseX) {
@@ -495,7 +495,7 @@ final class ScriptCodeEditor {
 		}
 		double sideways = horizontalAmount != 0.0 ? horizontalAmount : shift ? verticalAmount : 0.0;
 		if (sideways != 0.0) {
-			horizontalTarget = Mth.clamp(horizontalTarget - (float) sideways * advance() * 4.0F, 0.0F, maxHorizontal());
+			horizontalTarget = Clamp.clamp(horizontalTarget - (float) sideways * advance() * 4.0F, 0.0F, maxHorizontal());
 			return true;
 		}
 		scroll.scroll(mouseX, mouseY, verticalAmount);

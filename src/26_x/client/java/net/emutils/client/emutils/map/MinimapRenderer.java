@@ -13,6 +13,7 @@ import net.emutils.client.emutils.waypoint.Waypoint;
 import net.emutils.client.emutils.waypoint.WaypointEntry;
 import net.emutils.client.emutils.waypoint.WaypointManager;
 import net.emutils.client.emutils.waypoint.WaypointMarkerRenderer;
+import net.emutils.client.versioned.VersionedFabric;
 import net.emutils.client.versioned.VersionedGuiTriangles;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -59,7 +60,7 @@ public final class MinimapRenderer {
 	}
 
 	public static void register() {
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, MinimapRenderer::render);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, VersionedFabric.hudElement(MinimapRenderer::render));
 	}
 
 	/** For UI snapshot checks: the average time a frame of the minimap took to put together, and starts over. */

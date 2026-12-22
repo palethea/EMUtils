@@ -1,5 +1,6 @@
 package net.emutils.client.emutils.inventory;
 
+import com.mojang.blaze3d.platform.Window;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.config.EMUtilsConfig;
 import net.emutils.client.mixin.MouseAccess;
@@ -7,7 +8,6 @@ import net.emutils.client.versioned.VersionedInput;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import com.mojang.blaze3d.platform.Window;
 import org.jspecify.annotations.Nullable;
 
 public final class InventoryCursorManager {
@@ -26,8 +26,8 @@ public final class InventoryCursorManager {
 		}
 
 		MouseHandler mouse = client.mouseHandler;
-		savedX = mouse.xpos();
-		savedY = mouse.ypos();
+		savedX = ((MouseAccess) mouse).emutils$getX();
+		savedY = ((MouseAccess) mouse).emutils$getY();
 		savedLeavingHandled = true;
 		closeGraceTicks = 0;
 	}

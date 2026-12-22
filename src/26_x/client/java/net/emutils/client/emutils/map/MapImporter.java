@@ -8,9 +8,9 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
-import java.nio.file.StandardOpenOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -418,7 +418,7 @@ final class MapImporter {
 			// unpacked. One saved by an older game version is read whole, since upgrading it needs all of it.
 			CollectFields wanted = new CollectFields(
 				new FieldSelector(IntTag.TYPE, "DataVersion"),
-				new FieldSelector(StringTag.TYPE, "Status"),
+				new FieldSelector(StringTag.TYPE, VersionedGame.CHUNK_STATUS_KEY),
 				new FieldSelector(IntTag.TYPE, "xPos"),
 				new FieldSelector(IntTag.TYPE, "zPos"),
 				new FieldSelector(ListTag.TYPE, "sections")

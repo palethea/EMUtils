@@ -2,10 +2,11 @@ package net.emutils.client.emutils.chat;
 
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
+import net.emutils.client.versioned.VersionedChat;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import org.jspecify.annotations.Nullable;
 
 public final class ChatLegacyFormatting {
@@ -19,7 +20,7 @@ public final class ChatLegacyFormatting {
 		StringBuilder builder = new StringBuilder();
 		Style[] previous = new Style[] {Style.EMPTY};
 		boolean[] forceStyleRefresh = new boolean[] {false};
-		text.visit((style, string) -> {
+		VersionedChat.visit(text, (style, string) -> {
 			if (forceStyleRefresh[0] || !stylesEqual(previous[0], style)) {
 				if (forceStyleRefresh[0] || !previous[0].isEmpty()) {
 					builder.append(AMPERSAND_FORMAT_PREFIX).append(formattingCode(ChatFormatting.RESET));

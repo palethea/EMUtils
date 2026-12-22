@@ -1,6 +1,7 @@
 package net.emutils.client.emutils.map;
 
 import java.util.Optional;
+import net.emutils.client.versioned.VersionedGame;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -57,7 +58,7 @@ final class SavedChunk implements MapSampler.Columns {
 	 * version, whose layout may differ; those show up once you visit them.
 	 */
 	static @Nullable SavedChunk parse(CompoundTag tag, int dataVersion, int minY, int height, int ceiling, Registry<Biome> biomes) {
-		if (tag.getIntOr("DataVersion", -1) != dataVersion || !tag.getStringOr("Status", "").equals("minecraft:full")) {
+		if (tag.getIntOr("DataVersion", -1) != dataVersion || !tag.getStringOr(VersionedGame.CHUNK_STATUS_KEY, "").equals("minecraft:full")) {
 			return null;
 		}
 		int minSection = minY >> 4;
@@ -176,6 +177,8 @@ final class SavedChunk implements MapSampler.Columns {
 		if (s < 0 || s >= sections.length || sections[s] == null) {
 			return -1;
 		}
-		return sections[s].biome((((y & 15) >> 2) * 4 + (localZ >> 2)) * 4 + (localX >> 2));
+		int bits = VersionedGame.BIOME_AXIS_BITS;
+		int blocks = 4 - bits;
+		return sections[s].biome(((((y & 15) >> blocks) << bits | localZ >> blocks) << bits) | localX >> blocks);
 	}
 }

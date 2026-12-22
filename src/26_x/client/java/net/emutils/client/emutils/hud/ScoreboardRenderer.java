@@ -60,11 +60,11 @@ public final class ScoreboardRenderer {
 	}
 
 	public static void register() {
-		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, vanilla -> (context, tickCounter) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, vanilla -> VersionedFabric.hudElement((context, tickCounter) -> {
 			if (!render(context)) {
 				VersionedFabric.drawHudElement(vanilla, context, tickCounter);
 			}
-		});
+		}));
 	}
 
 	/** The sidebar's own lines, or a sample in the layout editor while the server sends none. */

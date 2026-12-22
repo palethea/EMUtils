@@ -3,10 +3,10 @@ package net.emutils.client.emutils.tweaks;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.config.EMUtilsConfig;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedGame;
 import net.emutils.client.versioned.VersionedScreens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -76,7 +76,7 @@ public final class AntiDurabilityBreak {
 		Component message = Component.translatable(EMUtilsTexts.ANTI_DURABILITY_WARNING, stack.getHoverName(), remaining)
 			.withStyle(ChatFormatting.GOLD);
 		VersionedScreens.hud(client).setOverlayMessage(message, false);
-		client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), 0.8F, 0.6F));
+		client.getSoundManager().play(VersionedGame.uiSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.8F, 0.6F));
 	}
 
 	/** What one hand held last tick, so a warning only fires when something changes. */

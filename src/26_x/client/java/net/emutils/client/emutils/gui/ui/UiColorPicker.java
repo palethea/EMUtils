@@ -5,14 +5,14 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedRenderTypes;
+import net.emutils.client.versioned.VersionedTexture;
 import net.emutils.client.versioned.VersionedTextures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -222,7 +222,7 @@ public final class UiColorPicker {
 		context.pose().scale(1.0F / scale, 1.0F / scale);
 		int pixelWidth = width * scale;
 		int pixelHeight = height * scale;
-		context.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0.0F, 0.0F, pixelWidth, pixelHeight, pixelWidth, pixelHeight, pixelWidth, pixelHeight, UiOpacity.apply(color));
+		context.blit(VersionedRenderTypes.GUI_TEXTURED, texture, 0, 0, 0.0F, 0.0F, pixelWidth, pixelHeight, pixelWidth, pixelHeight, pixelWidth, pixelHeight, UiOpacity.apply(color));
 		context.pose().popMatrix();
 	}
 
@@ -280,7 +280,7 @@ public final class UiColorPicker {
 	/** A texture that is recreated when its size changes (for example with the GUI scale) and otherwise rewritten in place. */
 	private static final class Baked {
 		private final String name;
-		private DynamicTexture texture;
+		private VersionedTexture texture;
 		private Identifier id;
 		private int width;
 		private int height;
@@ -302,7 +302,7 @@ public final class UiColorPicker {
 			this.height = height;
 			texture = VersionedTextures.smoothTexture(() -> "EMUtils color picker " + name, new NativeImage(width, height, true));
 			id = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "ui_color/" + name + "_" + width + "x" + height);
-			Minecraft.getInstance().getTextureManager().register(id, texture);
+			texture.register(id);
 			return true;
 		}
 	}

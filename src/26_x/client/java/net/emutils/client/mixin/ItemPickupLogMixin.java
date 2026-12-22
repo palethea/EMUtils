@@ -1,6 +1,7 @@
 package net.emutils.client.mixin;
 
 import net.emutils.client.emutils.hud.ItemPickupLogRenderer;
+import net.emutils.client.versioned.VersionedPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket;
@@ -24,12 +25,12 @@ public abstract class ItemPickupLogMixin {
 		if (!client.isSameThread() || client.level == null || client.player == null) {
 			return;
 		}
-		if (packet.getPlayerId() != client.player.getId()) {
+		if (VersionedPackets.pickupPlayerId(packet) != client.player.getId()) {
 			return;
 		}
-		Entity entity = client.level.getEntity(packet.getItemId());
+		Entity entity = client.level.getEntity(VersionedPackets.pickupItemId(packet));
 		if (entity instanceof ItemEntity item) {
-			ItemPickupLogRenderer.onPickup(item.getItem(), packet.getAmount());
+			ItemPickupLogRenderer.onPickup(item.getItem(), VersionedPackets.pickupAmount(packet));
 		}
 	}
 }

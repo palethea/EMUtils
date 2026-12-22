@@ -5,11 +5,11 @@ import java.util.Locale;
 import java.util.Map;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.util.EMUtilsTexts;
+import net.emutils.client.versioned.VersionedGame;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 
 public final class ChatMentionAlerts {
 	private static final long MESSAGE_DEBOUNCE_MILLIS = 7_000L;
@@ -64,7 +64,7 @@ public final class ChatMentionAlerts {
 		int soundIndex = Math.max(0, Math.min(SOUND_NAMES.length - 1, EMUtilsClient.config().chatMentionAlertSound()));
 		float volume = EMUtilsClient.config().chatMentionAlertVolume() / 100.0F;
 		if (volume > 0.0F) {
-			client.getSoundManager().play(SimpleSoundInstance.forUI(getSoundEvent(soundIndex), volume, ALERT_PITCH));
+			client.getSoundManager().play(VersionedGame.uiSound(getSoundEvent(soundIndex), volume, ALERT_PITCH));
 		}
 		String preview = content.length() > TOAST_PREVIEW_LIMIT ? content.substring(0, TOAST_PREVIEW_LIMIT - 3) + "..." : content;
 		SystemToast.addOrUpdate(

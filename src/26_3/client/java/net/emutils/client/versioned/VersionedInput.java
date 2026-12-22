@@ -88,4 +88,9 @@ public final class VersionedInput {
 	public static CharacterEvent characterEvent(int codepoint) {
 		return new CharacterEvent(codepoint);
 	}
+
+	/** A key press; {@code keycode} is the layout keycode on 26.3 and later, and the scancode before. */
+	public static KeyEvent keyEvent(int key, int keycode, int modifiers) {
+		return new KeyEvent(key, keycode, modifiers);
+	}
 }

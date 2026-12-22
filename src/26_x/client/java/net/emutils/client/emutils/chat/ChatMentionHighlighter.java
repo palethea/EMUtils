@@ -9,9 +9,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.config.EMUtilsConfig;
+import net.emutils.client.versioned.VersionedChat;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 
 public final class ChatMentionHighlighter {
@@ -44,7 +45,7 @@ public final class ChatMentionHighlighter {
 		boolean[] pendingHighlight = new boolean[] {false};
 		int[] charIndex = {0};
 
-		message.visit((style, string) -> {
+		VersionedChat.visit(message, (style, string) -> {
 			for (int index = 0; index < string.length(); index++) {
 				boolean highlight = highlighted[charIndex[0]++];
 				if (run.length() > 0 && (!Objects.equals(style, pendingStyle[0]) || highlight != pendingHighlight[0])) {

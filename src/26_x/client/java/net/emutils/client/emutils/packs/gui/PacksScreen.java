@@ -39,6 +39,7 @@ import net.emutils.client.emutils.packs.modrinth.ModrinthSearchResult;
 import net.emutils.client.emutils.text.EmUtilsChatPrefix;
 import net.emutils.client.emutils.util.EMUtilsTexts;
 import net.emutils.client.versioned.VersionedPlatform;
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -46,7 +47,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -651,7 +651,7 @@ public final class PacksScreen extends UiPanelScreen {
 			context.pose().pushMatrix();
 			context.pose().translate(x + (ICON - drawWidth) / 2.0F, y + (ICON - drawHeight) / 2.0F);
 			context.pose().scale(scale, scale);
-			context.blit(RenderPipelines.GUI_TEXTURED, icon.texture(), 0, 0, 0.0F, 0.0F, icon.width(), icon.height(), icon.width(), icon.height(), icon.width(), icon.height(), UiOpacity.apply(UiTheme.fade(0xFFFFFFFF, fade)));
+			context.blit(VersionedRenderTypes.GUI_TEXTURED, icon.texture(), 0, 0, 0.0F, 0.0F, icon.width(), icon.height(), icon.width(), icon.height(), icon.width(), icon.height(), UiOpacity.apply(UiTheme.fade(0xFFFFFFFF, fade)));
 			context.pose().popMatrix();
 			if (fade >= 1.0F) {
 				return;

@@ -1,7 +1,7 @@
 package net.emutils.client.emutils.gui.ui;
 
+import net.emutils.client.emutils.util.Clamp;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -80,7 +80,7 @@ public final class UiScrollArea {
 
 	/** Jumps to {@code position} at once, without easing. */
 	public void jumpTo(double position) {
-		target = Mth.clamp(position, 0.0, maxScroll());
+		target = Clamp.clamp(position, 0.0, maxScroll());
 		offset = target;
 	}
 
@@ -91,7 +91,7 @@ public final class UiScrollArea {
 
 	/** Scrolls smoothly to {@code target}, for example to keep a caret in view. */
 	public void scrollTo(double target) {
-		this.target = Mth.clamp(target, 0.0, maxScroll());
+		this.target = Clamp.clamp(target, 0.0, maxScroll());
 	}
 
 	public boolean contains(double mouseX, double mouseY) {
@@ -102,7 +102,7 @@ public final class UiScrollArea {
 		if (!contains(mouseX, mouseY) || maxScroll() <= 0) {
 			return false;
 		}
-		target = Mth.clamp(target - amount * SCROLL_STEP, 0.0, maxScroll());
+		target = Clamp.clamp(target - amount * SCROLL_STEP, 0.0, maxScroll());
 		return true;
 	}
 
@@ -127,7 +127,7 @@ public final class UiScrollArea {
 		int thumbY = thumbY();
 		int thumbHeight = thumbHeight();
 		if (mouseY < thumbY || mouseY >= thumbY + thumbHeight) {
-			target = Mth.clamp((mouseY - thumbHeight / 2.0 - (y + 4)) / thumbTravel() * maxScroll(), 0.0, maxScroll());
+			target = Clamp.clamp((mouseY - thumbHeight / 2.0 - (y + 4)) / thumbTravel() * maxScroll(), 0.0, maxScroll());
 		}
 		dragging = true;
 		dragStartMouse = mouseY;
@@ -140,7 +140,7 @@ public final class UiScrollArea {
 		if (!dragging) {
 			return false;
 		}
-		target = Mth.clamp(dragStartOffset + (mouseY - dragStartMouse) / thumbTravel() * maxScroll(), 0.0, maxScroll());
+		target = Clamp.clamp(dragStartOffset + (mouseY - dragStartMouse) / thumbTravel() * maxScroll(), 0.0, maxScroll());
 		offset = target;
 		if (anim != null) {
 			anim.set(key, (float) target);
@@ -201,7 +201,7 @@ public final class UiScrollArea {
 	}
 
 	private void clamp() {
-		target = Mth.clamp(target, 0.0, maxScroll());
-		offset = Mth.clamp(offset, 0.0, maxScroll());
+		target = Clamp.clamp(target, 0.0, maxScroll());
+		offset = Clamp.clamp(offset, 0.0, maxScroll());
 	}
 }

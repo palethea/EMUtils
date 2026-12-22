@@ -3,10 +3,10 @@ package net.emutils.client.emutils.gui.ui;
 import java.util.ArrayList;
 import java.util.List;
 import net.emutils.client.EMUtilsClient;
+import net.emutils.client.versioned.VersionedRenderTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
@@ -254,7 +254,7 @@ public final class UiText {
 		int left = Math.round(x * scale) - rendered.left();
 		context.pose().pushMatrix();
 		context.pose().scale(1.0F / scale, 1.0F / scale);
-		context.blit(RenderPipelines.GUI_TEXTURED, rendered.texture(), left, top, 0.0F, 0.0F, rendered.width(), rendered.height(), rendered.width(), rendered.height(), rendered.width(), rendered.height(), UiOpacity.apply(color));
+		context.blit(VersionedRenderTypes.GUI_TEXTURED, rendered.texture(), left, top, 0.0F, 0.0F, rendered.width(), rendered.height(), rendered.width(), rendered.height(), rendered.width(), rendered.height(), UiOpacity.apply(color));
 		context.pose().popMatrix();
 	}
 
@@ -297,7 +297,7 @@ public final class UiText {
 			UiFontRenderer.Rendered rendered = glyph.rendered();
 			if (codepoint != ' ') {
 				int left = Math.round(pen) - rendered.left();
-				context.blit(RenderPipelines.GUI_TEXTURED, rendered.texture(), left, baseline - rendered.baseline(), 0.0F, 0.0F, rendered.width(), rendered.height(), rendered.width(), rendered.height(), rendered.width(), rendered.height(), tint);
+				context.blit(VersionedRenderTypes.GUI_TEXTURED, rendered.texture(), left, baseline - rendered.baseline(), 0.0F, 0.0F, rendered.width(), rendered.height(), rendered.width(), rendered.height(), rendered.width(), rendered.height(), tint);
 			}
 			pen += glyph.advance();
 		}

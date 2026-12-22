@@ -422,7 +422,7 @@ public final class UiFontRenderer {
 		}
 
 		Identifier id = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "ui_text/" + texturesMade++);
-		Minecraft.getInstance().getTextureManager().register(id, VersionedTextures.smoothTexture(() -> "EMUtils UI text", image));
+		VersionedTextures.smoothTexture(() -> "EMUtils UI text", image).register(id);
 		return new Rendered(id, width, height, baseline, PADDING);
 	}
 

@@ -1,11 +1,11 @@
 package net.emutils.client.emutils.tweaks;
 
 import net.emutils.client.EMUtilsClient;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.KeyMapping;
+import net.emutils.client.emutils.util.Clamp;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.util.Mth;
 
 public final class FreelookManager {
 	private KeyMapping keyBinding;
@@ -68,7 +68,7 @@ public final class FreelookManager {
 		}
 		// The same scale as Entity.turn.
 		yawOffset += (float) (yawDelta * 0.15D);
-		pitchOffset = Mth.clamp(pitchOffset + (float) (pitchDelta * 0.15D), -90.0F - playerPitch, 90.0F - playerPitch);
+		pitchOffset = Clamp.clamp(pitchOffset + (float) (pitchDelta * 0.15D), -90.0F - playerPitch, 90.0F - playerPitch);
 		return true;
 	}
 
@@ -85,7 +85,7 @@ public final class FreelookManager {
 	}
 
 	public float cameraPitch() {
-		return Mth.clamp(playerPitch + pitchOffset, -90.0F, 90.0F);
+		return Clamp.clamp(playerPitch + pitchOffset, -90.0F, 90.0F);
 	}
 
 	private void lockPlayerRotation(Player player) {
