@@ -4,21 +4,19 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import net.emutils.client.emutils.render.BeaconRadiusRenderer;
 import net.emutils.client.emutils.render.BeaconRadiusRenderer.MapRect;
+import net.emutils.client.emutils.render.BeaconRadiusRenderer;
 import net.emutils.client.emutils.render.MapLineClip;
+import net.emutils.client.versioned.VersionedXaeroMinimapRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
-import xaero.common.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider;
 import xaero.hud.minimap.element.render.MinimapElementGraphics;
 import xaero.hud.minimap.element.render.MinimapElementReader;
 import xaero.hud.minimap.element.render.MinimapElementRenderInfo;
 import xaero.hud.minimap.element.render.MinimapElementRenderLocation;
 import xaero.hud.minimap.element.render.MinimapElementRenderProvider;
-import xaero.hud.minimap.element.render.MinimapElementRenderer;
-import xaero.lib.client.graphics.XaeroBufferProvider;
 
 /**
  * Draws the beacon cages on Xaero's maps (#188). Xaero runs every element through its whole pipeline each frame
@@ -27,7 +25,7 @@ import xaero.lib.client.graphics.XaeroBufferProvider;
  * zoom and rotation and trimmed to what it shows. Where that can't be done (the World Map, or if Xaero changes)
  * the cages are dots along their edges.
  */
-final class BeaconXaeroElementRenderer extends MinimapElementRenderer<BeaconXaeroElementRenderer.Dot, Object> {
+final class BeaconXaeroElementRenderer extends VersionedXaeroMinimapRenderer<BeaconXaeroElementRenderer.Dot, Object> {
 	private static final Object CONTEXT = new Object();
 	/** Turns a line to its direction; PoseStack's rotation methods differ between versions, multiplying by a matrix doesn't. */
 	private static final Matrix4f ROTATION = new Matrix4f();
@@ -55,18 +53,7 @@ final class BeaconXaeroElementRenderer extends MinimapElementRenderer<BeaconXaer
 	}
 
 	@Override
-	public boolean renderElement(
-		Dot dot,
-		boolean highlighted,
-		boolean outOfBounds,
-		double depth,
-		float optionalScale,
-		double partialX,
-		double partialZ,
-		MinimapElementRenderInfo renderInfo,
-		MinimapElementGraphics graphics,
-		XaeroBufferProvider buffers
-	) {
+	protected boolean draw(Dot dot, boolean outOfBounds, double depth, float optionalScale, MinimapElementRenderInfo renderInfo, MinimapElementGraphics graphics) {
 		if (outOfBounds) {
 			return false;
 		}
@@ -86,22 +73,9 @@ final class BeaconXaeroElementRenderer extends MinimapElementRenderer<BeaconXaer
 	}
 
 	@Override
-	public void preRender(
-		MinimapElementRenderInfo renderInfo,
-		XaeroBufferProvider buffers,
-		MultiTextureRenderTypeRendererProvider renderTypes
-	) {
+	protected void renderingWith(@Nullable MinimapElementRenderInfo renderInfo) {
 		// Xaero calls this right before it asks for the elements, so the provider knows where the map is centered.
 		dots.renderInfo = renderInfo;
-	}
-
-	@Override
-	public void postRender(
-		MinimapElementRenderInfo renderInfo,
-		XaeroBufferProvider buffers,
-		MultiTextureRenderTypeRendererProvider renderTypes
-	) {
-		dots.renderInfo = null;
 	}
 
 	@Override

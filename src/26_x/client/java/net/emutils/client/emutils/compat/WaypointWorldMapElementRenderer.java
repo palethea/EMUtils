@@ -8,15 +8,12 @@ import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.waypoint.WaypointEntry;
 import net.emutils.client.emutils.waypoint.WaypointManager;
 import net.emutils.client.emutils.waypoint.WaypointMarkerRenderer;
+import net.emutils.client.versioned.VersionedXaeroWorldMapRenderer;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
-import xaero.lib.client.graphics.XaeroBufferProvider;
-import xaero.map.element.MapElementGraphics;
 import xaero.map.element.render.ElementRenderInfo;
 import xaero.map.element.render.ElementRenderLocation;
 import xaero.map.element.render.ElementRenderProvider;
-import xaero.map.element.render.ElementRenderer;
-import xaero.map.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider;
 import xaero.map.mods.SupportMods;
 import xaero.map.mods.gui.Waypoint;
 import xaero.map.mods.gui.WaypointReader;
@@ -30,11 +27,10 @@ import xaero.map.mods.gui.WaypointRenderer;
  * isn't in any of Xaero's lists; the only thing replaced is the color, which Xaero keeps to 16 and EMUtils doesn't.
  * Right-clicking one offers nothing, because Xaero's edit, teleport and delete options act on its own waypoints.
  */
-final class WaypointWorldMapElementRenderer extends ElementRenderer<Waypoint, WaypointRenderContext, WaypointRenderer> {
+final class WaypointWorldMapElementRenderer extends VersionedXaeroWorldMapRenderer {
 	/** Where waypoints sit among the map's elements: just below Xaero's own (200). */
 	private static final int ORDER = 190;
 
-	private final WaypointRenderer real;
 	private final Provider provider;
 
 	/** The renderer, or null while Xaero's own isn't set up yet. */
@@ -47,8 +43,7 @@ final class WaypointWorldMapElementRenderer extends ElementRenderer<Waypoint, Wa
 	}
 
 	private WaypointWorldMapElementRenderer(WaypointRenderer real, Provider provider) {
-		super(real.getContext(), provider, new Reader());
-		this.real = real;
+		super(real, provider, new Reader());
 		this.provider = provider;
 	}
 
@@ -69,47 +64,9 @@ final class WaypointWorldMapElementRenderer extends ElementRenderer<Waypoint, Wa
 	}
 
 	@Override
-	public void preRender(ElementRenderInfo renderInfo, XaeroBufferProvider buffers, MultiTextureRenderTypeRendererProvider renderTypes, boolean shadow) {
-		real.preRender(renderInfo, buffers, renderTypes, shadow);
+	protected void renderingWith(@Nullable ElementRenderInfo renderInfo) {
 		// Xaero calls this right before it asks for the elements, so the provider knows which dimension the map shows.
 		provider.renderInfo = renderInfo;
-	}
-
-	@Override
-	public void postRender(ElementRenderInfo renderInfo, XaeroBufferProvider buffers, MultiTextureRenderTypeRendererProvider renderTypes, boolean shadow) {
-		real.postRender(renderInfo, buffers, renderTypes, shadow);
-		provider.renderInfo = null;
-	}
-
-	@Override
-	public void renderElementShadow(
-		Waypoint element,
-		boolean hovered,
-		float optionalScale,
-		double partialX,
-		double partialY,
-		ElementRenderInfo renderInfo,
-		MapElementGraphics graphics,
-		XaeroBufferProvider buffers,
-		MultiTextureRenderTypeRendererProvider renderTypes
-	) {
-		real.renderElementShadow(element, hovered, optionalScale, partialX, partialY, renderInfo, graphics, buffers, renderTypes);
-	}
-
-	@Override
-	public boolean renderElement(
-		Waypoint element,
-		boolean hovered,
-		double optionalDepth,
-		float optionalScale,
-		double partialX,
-		double partialY,
-		ElementRenderInfo renderInfo,
-		MapElementGraphics graphics,
-		XaeroBufferProvider buffers,
-		MultiTextureRenderTypeRendererProvider renderTypes
-	) {
-		return real.renderElement(element, hovered, optionalDepth, optionalScale, partialX, partialY, renderInfo, graphics, buffers, renderTypes);
 	}
 
 	/** A waypoint of EMUtils as Xaero's World Map sees one. */

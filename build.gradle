@@ -236,6 +236,13 @@ sourceSets {
 	if (mcFamily == "26.x") {
 		xaeroApi {
 			java.srcDirs = ["src/26_x/xaero_api/java"]
+			// A version whose Xaero differs (#301) has its own copies of those classes, used instead of the shared ones.
+			def versionStubs = file("${versionPath}/xaero_api/java")
+			if (versionStubs.isDirectory()) {
+				java.srcDir versionStubs
+				def own = fileTree(versionStubs).collect { versionStubs.toPath().relativize(it.toPath()).toString().replace("\\", "/") }
+				java.exclude { element -> own.contains(element.relativePath.pathString) && !element.file.toPath().startsWith(versionStubs.toPath()) }
+			}
 		}
 	}
 }
@@ -475,10 +482,10 @@ tasks.matching { it.name == "runClient" }.configureEach {
 	}
 }
 
-// Obfuscated versions (1.21.11) also get a smoke launch of the real game with the remapped jar, as a launcher
-// loads it. The dev runs use Mojang names, so a mixin target that doesn't remap only fails here (#279: a
-// target without a descriptor crashed 1.21.11 at launch while every dev run passed).
-if (selected26.obfuscated) {
+// A launch of the real game with the built jar, as a launcher loads it. The dev runs use Mojang names, so on
+// 1.21.11 a mixin target that doesn't remap only fails here (#279: a target without a descriptor crashed it at launch
+// while every dev run passed). With -PemutilsProdMods it also checks a player's mod set on any version (#301).
+if (mcFamily == "26.x") {
 	configurations {
 		prodSmokeMods {
 			canBeConsumed = false
@@ -489,15 +496,20 @@ if (selected26.obfuscated) {
 		prodSmokeMods "net.fabricmc.fabric-api:fabric-api:${selectedMc.fabricApiVersion}"
 	}
 	tasks.register("prodSmokeClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		// A test, so it runs every time.
+		outputs.upToDateWhen { false }
 		// -PemutilsUiSnapshot=true runs UI snapshot steps in the real game instead (with -PemutilsUiSnapshotFrom/To),
 		// and -PemutilsProdMods=<folder> adds the mods in that folder, such as a player's mod set.
 		def prodSnapshot = findProperty("emutilsUiSnapshot")?.toString()?.toBoolean()
 		def extraMods = findProperty("emutilsProdMods")
 		def runDir = file(prodSnapshot ? "run/26x-prod-ui/${selected26Version}" : "run/26x-prod/${selected26Version}")
 		mods.from(tasks.named("remapJar"))
-		mods.from(configurations.prodSmokeMods)
+		// A mod set brings its own Fabric API.
+		if (extraMods == null || fileTree(extraMods) { include "fabric-api-*.jar" }.isEmpty()) {
+			mods.from(configurations.prodSmokeMods)
+		}
 		if (extraMods != null) {
-			mods.from(fileTree(extraMods) { include "*.jar"; exclude "EMUtils*", "fabric-api-*" })
+			mods.from(fileTree(extraMods) { include "*.jar"; exclude "EMUtils*" })
 		}
 		getRunDir().set(runDir)
 		// The Java players run that version on (21 for 1.21.11), not the Java 25 the dev runs use.
