@@ -3731,6 +3731,14 @@ public final class UiSnapshotter {
 				int farZ = client.player.getBlockZ();
 				if (stepTicks == 1) {
 					command(client, "forceload add " + (farX - 40) + " " + (farZ - 40) + " " + (farX + 40) + " " + (farZ + 40));
+					// A patch of another biome, off the 4-block grid where the version allows it, for the check below.
+					BlockPos patch = biomePatch(client);
+					command(client, "fillbiome " + (patch.getX() + 3) + " " + (patch.getY() - 9) + " " + (patch.getZ() + 5) + " " + (patch.getX() + 8) + " " + (patch.getY() - 3) + " " + (patch.getZ() + 7) + " minecraft:desert");
+				}
+				if (stepTicks == 40) {
+					var server = client.getSingleplayerServer();
+					int[] biomes = server.submit(() -> MapManager.savedBiomesForSnapshot(server.getLevel(client.level.dimension()), biomePatch(client))).join();
+					check(biomes[0] == 0 && biomes[1] >= 2, "a chunk's saved biomes read the same as in the world (" + biomes[0] + " wrong, " + biomes[1] + " biomes)");
 				}
 				if (stepTicks == 80) {
 					check(saveServer(client), "the server wrote the generated chunks to disk");
@@ -6520,6 +6528,11 @@ public final class UiSnapshotter {
 	private static boolean chatInputFocused(Screen screen) {
 		EditBox input = chatInput(screen);
 		return input != null && screen.getFocused() == input && input.isFocused();
+	}
+
+	/** The corner of the chunk you're in, at a height where its section has blocks. */
+	private static BlockPos biomePatch(Minecraft client) {
+		return new BlockPos(client.player.getBlockX() >> 4 << 4, 31, client.player.getBlockZ() >> 4 << 4);
 	}
 
 	private static void chatClick(Screen screen, double x, double y) {

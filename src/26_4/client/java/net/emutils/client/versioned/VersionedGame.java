@@ -37,6 +37,11 @@ public final class VersionedGame {
 	/** Packed light coordinates for full brightness. */
 	public static final int FULL_BRIGHT = LightCoordsUtil.FULL_BRIGHT;
 
+	/** The key saved chunks keep how far they're generated under. */
+	public static final String CHUNK_STATUS_KEY = "status";
+	/** Saved chunk sections have a biome per block: 16 along each side, as a power of two. */
+	public static final int BIOME_AXIS_BITS = 4;
+
 	private VersionedGame() {
 	}
 

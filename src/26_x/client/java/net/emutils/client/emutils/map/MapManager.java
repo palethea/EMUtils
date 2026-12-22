@@ -8,24 +8,33 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.config.EMUtilsConfig;
 import net.emutils.client.emutils.util.EMUtilsPaths;
 import net.emutils.client.emutils.waypoint.WaypointManager;
+import net.emutils.client.versioned.VersionedGame;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 
@@ -937,6 +946,31 @@ public final class MapManager {
 	}
 
 	/** For UI snapshot checks: has the importer look for new chunks in the world's files now. */
+	/**
+	 * How many blocks of the chunk at {@code pos} have another biome when read from its saved form than in the world,
+	 * from {@code pos} down 16 blocks, and how many biomes are in there. On the server thread.
+	 */
+	public static int[] savedBiomesForSnapshot(ServerLevel level, BlockPos pos) {
+		LevelChunk chunk = level.getChunkAt(pos);
+		Registry<Biome> biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+		SavedChunk saved = SavedChunk.parse(SerializableChunkData.copyOf(level, chunk).write(), SharedConstants.getCurrentVersion().dataVersion().version(), level.getMinY(), level.getHeight(), MapSampler.SURFACE, biomes);
+		if (saved == null) {
+			return new int[] {-1, 0};
+		}
+		int wrong = 0;
+		Set<Integer> seen = new HashSet<>();
+		for (int y = pos.getY() - 15; y <= pos.getY(); y++) {
+			for (int i = 0; i < 256; i++) {
+				int x = i & 15;
+				int z = i >> 4;
+				int live = biomes.getId(VersionedGame.biome(chunk, chunk.getPos().getMinBlockX() + x, y, chunk.getPos().getMinBlockZ() + z).value());
+				seen.add(live);
+				wrong += saved.biome(x, y, z) == live ? 0 : 1;
+			}
+		}
+		return new int[] {wrong, seen.size()};
+	}
+
 	public static void rescanForSnapshot() {
 		if (world != null && world.importer != null) {
 			world.importer.rescanNow();
