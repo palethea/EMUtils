@@ -8,7 +8,11 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 public final class EMUtilsMixinPlugin implements IMixinConfigPlugin {
-	private static final Set<String> SUPPORTED_SODIUM_26_X = Set.of("26.2", "26.3");
+	/**
+	 * Versions whose Sodium needs no fog hook. Every other one gets it, so a new version whose Sodium changed fails
+	 * loudly in the compatibility tests instead of silently going without (#297).
+	 */
+	private static final Set<String> WITHOUT_SODIUM_FOG_HOOK = Set.of("1.21.11");
 
 	private String minecraftVersion = "unknown";
 
@@ -28,7 +32,7 @@ public final class EMUtilsMixinPlugin implements IMixinConfigPlugin {
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
 		if (mixinClassName.endsWith(".SodiumWorldRendererMixin")) {
-			return isSupportedSodiumTarget() && FabricLoader.getInstance().isModLoaded("sodium");
+			return !WITHOUT_SODIUM_FOG_HOOK.contains(minecraftVersion) && FabricLoader.getInstance().isModLoaded("sodium");
 		}
 		if (mixinClassName.endsWith(".IrisCommonUniformsMixin")) {
 			return FabricLoader.getInstance().isModLoaded("iris");
@@ -38,10 +42,6 @@ public final class EMUtilsMixinPlugin implements IMixinConfigPlugin {
 		}
 
 		return true;
-	}
-
-	private boolean isSupportedSodiumTarget() {
-		return SUPPORTED_SODIUM_26_X.contains(minecraftVersion);
 	}
 
 	@Override

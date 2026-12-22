@@ -49,11 +49,18 @@ public final class VersionedRenderTypes {
 		);
 	}
 
+	private static boolean blockOutlineShaded;
+
 	/**
 	 * Translucent position-color quads for the custom block outline's edges and fill. Vanilla's debug quads have
-	 * order-independent transparency pipelines for Improved Transparency, and Iris draws them with a shader pack on.
+	 * order-independent transparency pipelines for Improved Transparency. Iris for 26.3 has no program for them and
+	 * skips them with a shader pack on, so it gets told to use lightning's, which has the same vertices (#299).
 	 */
 	public static RenderType blockOutlineQuads() {
+		if (!blockOutlineShaded) {
+			blockOutlineShaded = true;
+			IrisCompat.shadeLikeVanilla(RenderPipelines.LIGHTNING, RenderPipelines.DEBUG_QUADS);
+		}
 		return net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads();
 	}
 }
