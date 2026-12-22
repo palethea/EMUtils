@@ -38,6 +38,7 @@ import net.emutils.client.emutils.profile.ProfileIcon;
 import net.emutils.client.emutils.profile.ProfileManager;
 import net.emutils.client.emutils.profile.gui.ProfilesScreen;
 import net.emutils.client.EMUtilsHudElements;
+import net.emutils.client.emutils.chat.ChatSearchBox;
 import net.emutils.client.emutils.compat.MinecraftClientCompat;
 import net.emutils.client.emutils.commandshortcuts.CommandShortcut;
 import net.emutils.client.emutils.commandshortcuts.gui.CommandShortcutsScreen;
@@ -207,6 +208,10 @@ import org.jspecify.annotations.Nullable;
 public final class UiSnapshotter {
 	private static final String ENABLED_PROPERTY = "emutils.uiSnapshot";
 	private static final int SETTLE_TICKS = 25;
+	/** Layout keycodes of keys that move focus: 26.3 and later read those from the event, not the key. */
+	private static final int SDL_KEYCODE_TAB = 9;
+	private static final int SDL_KEYCODE_UP = 0x40000052;
+	private static final int SDL_KEYCODE_DOWN = 0x40000051;
 
 	private static boolean enabled = Boolean.getBoolean(ENABLED_PROPERTY);
 	private static int worldTicks;
@@ -4785,24 +4790,57 @@ public final class UiSnapshotter {
 					chat.addRecentChat("hello from before");
 					client.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false));
 				}
-				if (stepTicks == 10) {
-					EditBox search = chatSearchBox(client);
-					check(search != null, "the chat screen has a search box");
-					if (search != null) {
-						search.setValue("apple");
+				if (stepTicks == 5 && MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.ChatScreen screen) {
+					// Keys and clicks that move focus between widgets leave it in the chat input (#296).
+					screen.keyPressed(new KeyEvent(InputConstants.KEY_UP, SDL_KEYCODE_UP, 0));
+					check(chatInputFocused(screen), "Up recalls a sent message and stays in the chat input");
+					screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, SDL_KEYCODE_DOWN, 0));
+					screen.keyPressed(new KeyEvent(InputConstants.KEY_TAB, SDL_KEYCODE_TAB, 0));
+					check(chatInputFocused(screen), "Tab stays in the chat input");
+					for (double[] spot : new double[][] {{0.5, 0.5}, {0.02, 0.9}, {0.5, 0.99}, {0.7, 0.96}, {0.98, 0.5}}) {
+						chatClick(screen, screen.width * spot[0], screen.height * spot[1]);
+						check(chatInputFocused(screen), "clicking chat at " + spot[0] + ", " + spot[1] + " stays in the chat input");
 					}
 				}
-				if (stepTicks == 15) {
+				if (stepTicks == 8) {
+					grab(client, "chat search button");
+				}
+				if (stepTicks == 10 && MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.ChatScreen screen) {
+					ChatSearchBox search = chatSearchBox(client);
+					check(search != null && !search.isOpen(), "the chat screen has a search button, closed");
+					if (search != null) {
+						chatClick(screen, search.getX() + 8, search.getY() + 8);
+						check(search.isOpen() && screen.getFocused() == search && !chatInput(screen).isFocused(), "clicking the search button opens the search box and types in it");
+						for (char letter : "apple".toCharArray()) {
+							screen.charTyped(VersionedInput.characterEvent(letter));
+						}
+						check(search.text().equals("apple") && chatInput(screen).getValue().isEmpty(), "typing goes to the search box");
+					}
+				}
+				if (stepTicks == 16) {
 					check(access.emutils$searchMatches() == 4, "searching chat for 'apple' finds the 4 messages with it (" + access.emutils$searchMatches() + ")");
 					grab(client, "chat search");
 				}
 				if (stepTicks == 20 && MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.ChatScreen screen) {
-					EditBox search = chatSearchBox(client);
+					ChatSearchBox search = chatSearchBox(client);
 					if (search != null) {
-						screen.setFocused(search);
-						screen.keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0));
-						check(search.getValue().isEmpty() && access.emutils$searchMatches() == 200, "Escape in the search box clears the search and shows all of chat again");
-						check(MinecraftClientCompat.screen(client) == screen, "Escape in the search box doesn't close chat");
+						chatClick(screen, screen.width / 2.0, screen.height / 2.0);
+						check(chatInputFocused(screen), "a click elsewhere goes from the search box back to the chat input");
+						check(search.isOpen() && access.emutils$searchMatches() == 4, "and keeps the search");
+						KeyEvent escape = new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0);
+						chatClick(screen, search.getX() + 40, search.getY() + 8);
+						screen.keyPressed(escape);
+						check(!search.isOpen() && access.emutils$searchMatches() == 200, "Escape in the search box closes it and shows all of chat again");
+						check(MinecraftClientCompat.screen(client) == screen && chatInputFocused(screen), "Escape in the search box doesn't close chat, and goes back to the chat input");
+						search.open();
+						check(screen.getFocused() == search, "opening the search again gives it the keyboard");
+						chatClick(screen, search.getX() + search.getWidth() - 6, search.getY() + 8);
+						check(!search.isOpen() && chatInputFocused(screen), "its X closes it and goes back to the chat input");
+						search.open();
+						chatClick(screen, screen.width / 2.0, screen.height / 2.0);
+						check(!search.isOpen() && chatInputFocused(screen), "a click elsewhere folds an empty search box back up");
+						screen.charTyped(VersionedInput.characterEvent('h'));
+						check(chatInput(screen).getValue().equals("h"), "typing goes to the chat input again");
 					}
 				}
 				if (stepTicks == 25) {
@@ -6471,11 +6509,29 @@ public final class UiSnapshotter {
 		return screen == null ? "no screen" : screen.getClass().getSimpleName();
 	}
 
+	private static @Nullable EditBox chatInput(Screen screen) {
+		for (var child : screen.children()) {
+			if (child instanceof EditBox box && box.getY() >= screen.height - 20) {
+				return box;
+			}
+		}
+		return null;
+	}
+
+	private static boolean chatInputFocused(Screen screen) {
+		EditBox input = chatInput(screen);
+		return input != null && screen.getFocused() == input && input.isFocused();
+	}
+
+	private static void chatClick(Screen screen, double x, double y) {
+		ScreenMouse.click(screen, new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)));
+	}
+
 	/** The chat screen's search box (#287), or null. */
-	private static @Nullable EditBox chatSearchBox(Minecraft client) {
+	private static @Nullable ChatSearchBox chatSearchBox(Minecraft client) {
 		if (MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.ChatScreen screen) {
 			for (var child : screen.children()) {
-				if (child instanceof EditBox box && box.getY() < screen.height - 20) {
+				if (child instanceof ChatSearchBox box) {
 					return box;
 				}
 			}
