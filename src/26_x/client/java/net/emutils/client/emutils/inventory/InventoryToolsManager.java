@@ -426,6 +426,11 @@ public final class InventoryToolsManager {
 		return true;
 	}
 
+	/** Locks or unlocks a slot of the player's inventory, as its key does; used by UI snapshots. */
+	public void toggleLockForSnapshot(int inventoryIndex) {
+		toggleLock(InventorySlotRef.forPlayerIndex(inventoryIndex));
+	}
+
 	public void drawSlotOverlay(GuiGraphicsExtractor context, AbstractContainerMenu handler, Slot slot, Inventory playerInventory) {
 		EMUtilsConfig config = EMUtilsClient.config();
 		if (config == null || !config.inventoryToolsEnabled()) {

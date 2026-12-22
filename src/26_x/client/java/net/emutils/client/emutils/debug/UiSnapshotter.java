@@ -4768,9 +4768,12 @@ public final class UiSnapshotter {
 					ScreenMouse.release(screen, new MouseButtonEvent(0, 0, left));
 				}
 				if (stepTicks == 65) {
-					client.gui.setScreen(null);
+					client.player.closeContainer();
 					command(client, "setblock " + sortChest.getX() + " " + sortChest.getY() + " " + sortChest.getZ() + " minecraft:air");
 					command(client, "clear @s");
+				}
+				// The server closes an open chest that's removed, which would close the next step's screen.
+				if (stepTicks == 75) {
 					next();
 				}
 			}
@@ -4973,6 +4976,64 @@ public final class UiSnapshotter {
 					client.level.destroyBlockProgress(BLOCK_OUTLINE_BREAKER, block, -1);
 					command(client, "setblock " + block.getX() + " " + block.getY() + " " + block.getZ() + " minecraft:air");
 					blockOutlineTarget = null;
+					next();
+				}
+			}
+			// What EMUtils adds to container slots (#297), which are widgets since 26.4: the shulker box preview and food
+			// values in their tooltips, and a locked slot's icon and refused clicks.
+			case 434 -> {
+				EMUtilsConfig config = EMUtilsClient.config();
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					config.setTweakShulkerTooltipPreview(true);
+					config.setFoodHud(true);
+					config.setFoodHudTooltips(true);
+					config.setFoodHudTooltipAlways(true);
+					command(client, "clear @s");
+					command(client, "item replace entity @s inventory.0 with minecraft:shulker_box[minecraft:container=[{slot:0,item:{id:\"minecraft:diamond\",count:3}},{slot:13,item:{id:\"minecraft:bread\",count:9}}]]");
+					command(client, "item replace entity @s inventory.1 with minecraft:cooked_beef 5");
+					command(client, "item replace entity @s inventory.2 with minecraft:emerald 7");
+				}
+				if (stepTicks == 10) {
+					client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));
+				}
+				if (stepTicks >= 12 && stepTicks < 45 && MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen screen) {
+					HandledScreenAccessor access = (HandledScreenAccessor) screen;
+					double guiScale = client.getWindow().getGuiScale();
+					int column = stepTicks < 25 ? 0 : stepTicks < 35 ? 1 : 2;
+					net.emutils.client.mixin.MouseAccess mouse = (net.emutils.client.mixin.MouseAccess) client.mouseHandler;
+					client.setLastInputType(net.minecraft.client.InputType.MOUSE);
+					mouse.emutils$setX((access.emutils$getLeftPos() + 8 + 9 + column * 18) * guiScale);
+					mouse.emutils$setY((access.emutils$getTopPos() + 84 + 9) * guiScale);
+					Slot hovered = VersionedScreens.hoveredSlot(screen);
+					if (stepTicks == 24) {
+						check(hovered != null && hovered.getItem().is(Items.SHULKER_BOX), "the slot under the mouse is the shulker box's");
+						grab(client, "slot tooltip shulker preview");
+					}
+					if (stepTicks == 34) {
+						grab(client, "slot tooltip food values");
+						// The emeralds' slot: the third of the main inventory.
+						EMUtilsClient.inventoryTools().toggleLockForSnapshot(11);
+					}
+					if (stepTicks == 40) {
+						grab(client, "slot locked");
+						MouseButtonEvent click = new MouseButtonEvent(access.emutils$getLeftPos() + 53, access.emutils$getTopPos() + 93, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+						ScreenMouse.click(screen, click);
+						ScreenMouse.release(screen, click);
+						check(screen.getMenu().getCarried().isEmpty() && client.player.getInventory().getItem(11).is(Items.EMERALD), "a locked slot can't be picked up from");
+						EMUtilsClient.inventoryTools().toggleLockForSnapshot(11);
+						ScreenMouse.click(screen, click);
+						check(screen.getMenu().getCarried().is(Items.EMERALD), "an unlocked one can");
+						ScreenMouse.release(screen, click);
+						ScreenMouse.click(screen, click);
+						ScreenMouse.release(screen, click);
+					}
+				}
+				if (stepTicks == 50) {
+					client.gui.setScreen(null);
+					config.resetFoodHudDefaults();
+					command(client, "clear @s");
 					next();
 				}
 			}
