@@ -34,6 +34,7 @@ import net.emutils.client.emutils.hud.layout.HudLayoutConfig;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
 import net.emutils.client.emutils.hud.layout.HudLayoutMode;
 import net.emutils.client.emutils.inventory.BoundSlotColor;
+import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
 import net.emutils.client.emutils.inventory.SlotLockColor;
 import net.emutils.client.emutils.screenshot.ScreenshotGallerySort;
@@ -538,7 +539,9 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	private Boolean hoverTransferEnabled = Boolean.TRUE;
 	private Boolean hoverTransferGlobal = Boolean.FALSE;
 	private Boolean sortButtonsEnabled = Boolean.TRUE;
+	private String sortMode = InventorySortMode.NAME.name();
 	private String sortSpeed = InventorySortSpeed.NORMAL.name();
+	private Boolean hideButtonsInMenus = Boolean.TRUE;
 	private Boolean quickStackEnabled = Boolean.TRUE;
 	private Boolean inventorySearch = Boolean.TRUE;
 	private Boolean inventorySearchDim = Boolean.TRUE;
@@ -2967,6 +2970,24 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		save();
 	}
 
+	public InventorySortMode sortMode() {
+		return InventorySortMode.fromName(sortMode);
+	}
+
+	public void setSortMode(InventorySortMode mode) {
+		sortMode = (mode == null ? InventorySortMode.NAME : mode).name();
+		save();
+	}
+
+	public boolean hideButtonsInMenus() {
+		return hideButtonsInMenus == null || hideButtonsInMenus;
+	}
+
+	public void setHideButtonsInMenus(boolean enabled) {
+		hideButtonsInMenus = enabled;
+		save();
+	}
+
 	public InventorySortSpeed sortSpeed() {
 		return InventorySortSpeed.fromName(sortSpeed);
 	}
@@ -4590,7 +4611,9 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		hoverTransferEnabled = Boolean.TRUE;
 		hoverTransferGlobal = Boolean.FALSE;
 		sortButtonsEnabled = Boolean.TRUE;
+		sortMode = InventorySortMode.NAME.name();
 		sortSpeed = InventorySortSpeed.NORMAL.name();
+		hideButtonsInMenus = Boolean.TRUE;
 		quickStackEnabled = Boolean.TRUE;
 		quickStackSpeed = InventorySortSpeed.NORMAL.name();
 		autoRefillEnabled = Boolean.FALSE;
@@ -5153,6 +5176,12 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		}
 		if (sortButtonsEnabled == null) {
 			sortButtonsEnabled = Boolean.TRUE;
+		}
+		if (sortMode == null) {
+			sortMode = InventorySortMode.NAME.name();
+		}
+		if (hideButtonsInMenus == null) {
+			hideButtonsInMenus = Boolean.TRUE;
 		}
 		if (sortSpeed == null) {
 			sortSpeed = InventorySortSpeed.NORMAL.name();

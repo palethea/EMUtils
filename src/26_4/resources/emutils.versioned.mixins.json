@@ -9,6 +9,7 @@
 		"CreativeSlotsMixin",
 		"ContainerSlotsMixin",
 		"CommandBoxAccessor",
+		"BackgroundMouseMixin",
 		"BackgroundWindowMixin",
 		"BackgroundWindowShowMixin",
 		"CameraRenderStateMixin",

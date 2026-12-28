@@ -6,6 +6,7 @@
 		"HoveredSlotAccessor",
 		"CreativeSlotsMixin",
 		"ContainerSlotsMixin",
+		"BackgroundMouseMixin",
 		"BackgroundWindowMixin",
 		"CameraRenderStateMixin",
 		"ChatAddMessageMixin",

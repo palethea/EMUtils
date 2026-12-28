@@ -794,6 +794,8 @@ public final class EMUtilsTexts {
         "emutils.option.sort_buttons";
     public static final String OPTION_SORT_SPEED =
         "emutils.option.sort_speed";
+    public static final String OPTION_SORT_MODE = "emutils.option.sort_mode";
+    public static final String OPTION_HIDE_BUTTONS_IN_MENUS = "emutils.option.hide_buttons_in_menus";
     public static final String INVENTORY_SEARCH_HINT = "emutils.inventory.search.hint";
     public static final String OPTION_INVENTORY_SEARCH = "emutils.option.inventory_search";
     public static final String OPTION_INVENTORY_SEARCH_DIM = "emutils.option.inventory_search_dim";

@@ -11,4 +11,7 @@ public interface HandledScreenAccessor {
 
 	@Accessor("topPos")
 	int emutils$getTopPos();
+
+	@Accessor("titleLabelY")
+	int emutils$getTitleLabelY();
 }

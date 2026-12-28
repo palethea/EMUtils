@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.function.Function;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.capes.CapeSource;
+import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
 import net.emutils.client.emutils.tweaks.FreeCameraHudMode;
 import net.emutils.client.emutils.tweaks.AutoToolEnchantment;
@@ -1033,6 +1034,13 @@ public final class HubSettingsRegistry {
 		rows.add(divider());
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_SORT_BUTTONS, config::sortButtonsEnabled, config::setSortButtonsEnabled));
 		rows.add(HubSettingRow.Cycle.ofEnum(
+			EMUtilsTexts.OPTION_SORT_MODE,
+			config::sortMode,
+			config::setSortMode,
+			InventorySortMode.class,
+			value -> Component.translatable(value.nameKey())
+		));
+		rows.add(HubSettingRow.Cycle.ofEnum(
 			EMUtilsTexts.OPTION_SORT_SPEED,
 			config::sortSpeed,
 			config::setSortSpeed,
@@ -1048,6 +1056,8 @@ public final class HubSettingsRegistry {
 			InventorySortSpeed.class,
 			value -> Component.translatable(value.labelKey())
 		));
+		rows.add(divider());
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_HIDE_BUTTONS_IN_MENUS, config::hideButtonsInMenus, config::setHideButtonsInMenus));
 		rows.add(divider());
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_AUTO_REFILL, config::autoRefillEnabled, config::setAutoRefillEnabled));
 		rows.add(divider());

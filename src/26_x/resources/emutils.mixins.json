@@ -55,6 +55,7 @@
 		"MultiPlayerGameModeBeaconMixin",
 		"MultiPlayerGameModeFastPlaceMixin",
 		"MultiPlayerGameModePlaceBelowMixin",
+		"MultiPlayerGameModeServerMenusMixin",
 		"MouseAccess",
 		"MouseMixin",
 		"OptionsMenuBlurMixin",

@@ -13,13 +13,18 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.accessor.KeyBindingAccess;
+import net.emutils.client.emutils.compat.MinecraftClientCompat;
 import net.emutils.client.emutils.config.EMUtilsConfig;
 import net.emutils.client.mixin.CreativeSlotAccess;
+import net.emutils.client.mixin.HandledScreenAccessor;
+import net.emutils.client.versioned.VersionedChat;
 import net.emutils.client.versioned.VersionedInput;
-import net.emutils.client.versioned.VersionedRenderTypes;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -29,8 +34,10 @@ import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -44,25 +51,13 @@ public final class InventoryToolsManager {
 	private static final int SLOT_SIZE = 16;
 	private static final int LINE_COLOR = 0xFF00E5FF;
 	private static final int BORDER_ALPHA_MASK = 0xFF000000;
-	private static final int SORT_BUTTON_SIZE = 16;
-	private static final int SORT_BUTTON_GAP = 1;
-	private static final int SORT_BUTTON_OFFSET = 10;
-	private static final int SORT_TITLE_BAR_HEIGHT = 14;
+	private static final int BUTTON_GAP = 1;
+	/** Between a long title and the first button. */
+	private static final int TITLE_GAP = 3;
 	private static final int SORT_NORMAL_OPERATION_LIMIT = 512;
 	private static final int QUICK_STACK_LEGIT_MIN_DELAY_TICKS = 3;
 	private static final int QUICK_STACK_LEGIT_MAX_DELAY_TICKS = 5;
-	private static final int SORT_ICON_SIZE = 12;
-	private static final int SORT_ICON_TEXTURE_SIZE = 64;
 	private static final int PLAYER_STORAGE_SLOT_COUNT = 36;
-	private static final int SORT_BUTTON_BORDER = 0xFF5A5A5A;
-	private static final int SORT_BUTTON_FILL = 0xFFBEBEBE;
-	private static final int SORT_BUTTON_FILL_HOVERED = 0xFFD0D0D0;
-	private static final int SORT_BUTTON_FILL_DISABLED = 0xFF9B9B9B;
-	private static final int SORT_BUTTON_HIGHLIGHT = 0xFFF2F2F2;
-	private static final int SORT_BUTTON_SHADOW = 0xFF7A7A7A;
-	private static final Identifier SORT_NAME_ICON = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "textures/gui/inventory/sort_name.png");
-	private static final Identifier SORT_CATEGORY_ICON = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "textures/gui/inventory/sort_category.png");
-	private static final Identifier SORT_QUANTITY_ICON = Identifier.fromNamespaceAndPath(EMUtilsClient.MOD_ID, "textures/gui/inventory/sort_quantity.png");
 
 	private final Set<InventorySlotRef> lockedSlots = new HashSet<>();
 	private final Map<InventorySlotRef, InventorySlotRef> boundSlots = new HashMap<>();
@@ -113,6 +108,7 @@ public final class InventoryToolsManager {
 
 	public void tick(Minecraft client) {
 		cursorManager.tick(client);
+		ServerMenus.tick(client);
 		runQueuedSort(client);
 		runQueuedQuickStack(client);
 
@@ -477,87 +473,107 @@ public final class InventoryToolsManager {
 		);
 	}
 
-	public void drawSortButtons(
+	/** Draws the sort and quick stack buttons in the container's title rows (#307). */
+	public void drawContainerButtons(
 		Minecraft client,
 		GuiGraphicsExtractor context,
-		AbstractContainerMenu handler,
+		AbstractContainerScreen<?> screen,
 		Inventory playerInventory,
 		int screenX,
 		int screenY,
 		int mouseX,
 		int mouseY
 	) {
-		boolean sortButtonsAvailable = sortButtonsAvailable(client, handler, playerInventory);
-		boolean quickStackAvailable = quickStackAvailable(client, handler, playerInventory);
-		if (!sortButtonsAvailable && !quickStackAvailable) {
-			return;
-		}
-
+		AbstractContainerMenu handler = screen.getMenu();
 		boolean enabled = handler.getCarried().isEmpty() && !inventoryActionRunning();
-		Component tooltip = null;
-		if (sortButtonsAvailable) {
-			for (SortButton sortButton : sortButtons(handler, playerInventory)) {
-				boolean hovered = sortButton.contains(mouseX, mouseY);
-				drawSortButton(context, sortButton, screenX, screenY, enabled, hovered);
-				if (hovered) {
-					tooltip = Component.translatable(sortButton.mode().labelKey());
-				}
+		for (ContainerButton button : containerButtons(client, screen, playerInventory)) {
+			boolean hovered = button.contains(mouseX, mouseY);
+			String[] icon = button.quickStack() ? ContainerButtonIcons.QUICK_STACK : ContainerButtonIcons.SORT;
+			ContainerButtonIcons.draw(context, icon, screenX + button.x(), screenY + button.y(), enabled, hovered);
+			if (hovered && enabled) {
+				context.setTooltipForNextFrame(client.font, buttonTooltip(button), Optional.empty(), screenX + mouseX, screenY + mouseY, null);
 			}
-		}
-
-		QuickStackButton quickStackButton = quickStackButton(handler, playerInventory, sortButtonsAvailable);
-		if (quickStackButton != null && quickStackAvailable) {
-			boolean hovered = quickStackButton.contains(mouseX, mouseY);
-			drawQuickStackButton(context, quickStackButton, screenX, screenY, enabled, hovered);
-			if (hovered) {
-				tooltip = Component.translatable("emutils.inventory.quick_stack");
-			}
-		}
-
-		if (tooltip != null) {
-			context.setTooltipForNextFrame(
-				client.font,
-				List.of(tooltip),
-				Optional.empty(),
-				screenX + mouseX,
-				screenY + mouseY,
-				null
-			);
 		}
 	}
 
-	public boolean handleSortButtonMouseClicked(
+	private static List<Component> buttonTooltip(ContainerButton button) {
+		if (button.quickStack()) {
+			return List.of(Component.translatable("emutils.inventory.quick_stack"));
+		}
+		InventorySortMode mode = EMUtilsClient.config().sortMode();
+		return List.of(
+			Component.translatable(mode.labelKey()),
+			Component.translatable("emutils.inventory.sort.switch", Component.translatable(mode.next().nameKey())).withStyle(ChatFormatting.GRAY)
+		);
+	}
+
+	/** A left click sorts or quick stacks, and a right click on a sort button switches what it sorts by. */
+	public boolean handleContainerButtonClicked(
 		Minecraft client,
-		AbstractContainerMenu handler,
+		AbstractContainerScreen<?> screen,
 		int button,
 		double mouseX,
 		double mouseY,
 		Inventory playerInventory
 	) {
-		// Each version's own left button: 0 on 26.2, 1 on 26.3 (#177).
-		if (button != InputConstants.MOUSE_BUTTON_LEFT || !handler.getCarried().isEmpty() || inventoryActionRunning()) {
+		// Each version's own buttons: left is 0 on 26.2, 1 on 26.3 (#177).
+		boolean left = button == InputConstants.MOUSE_BUTTON_LEFT;
+		boolean right = button == InputConstants.MOUSE_BUTTON_RIGHT;
+		AbstractContainerMenu handler = screen.getMenu();
+		if (!left && !right || !handler.getCarried().isEmpty() || inventoryActionRunning()) {
 			return false;
 		}
 
-		boolean sortButtonsAvailable = sortButtonsAvailable(client, handler, playerInventory);
-		if (sortButtonsAvailable) {
-			for (SortButton sortButton : sortButtons(handler, playerInventory)) {
-				if (sortButton.contains(mouseX, mouseY)) {
-					startSort(client, handler, playerInventory, sortButton.target(), sortButton.mode());
-					return true;
-				}
+		for (ContainerButton containerButton : containerButtons(client, screen, playerInventory)) {
+			if (!containerButton.contains(mouseX, mouseY)) {
+				continue;
 			}
-		}
-
-		QuickStackButton quickStackButton = quickStackButton(handler, playerInventory, sortButtonsAvailable);
-		if (quickStackButton != null
-			&& quickStackAvailable(client, handler, playerInventory)
-			&& quickStackButton.contains(mouseX, mouseY)) {
-			startQuickStack(client, handler, playerInventory);
+			EMUtilsConfig config = EMUtilsClient.config();
+			if (left && containerButton.quickStack()) {
+				startQuickStack(client, handler, playerInventory);
+			} else if (left) {
+				startSort(client, handler, playerInventory, containerButton.target(), config.sortMode());
+			} else if (!containerButton.quickStack()) {
+				config.setSortMode(config.sortMode().next());
+			} else {
+				return true;
+			}
+			AbstractWidget.playButtonClickSound(client.getSoundManager());
 			return true;
 		}
 
 		return false;
+	}
+
+	/** The container's title, cut with "..." where it would run into the buttons in its row. */
+	public Component titleBesideButtons(Minecraft client, AbstractContainerScreen<?> screen, Component title, int titleX) {
+		if (client.player == null) {
+			return title;
+		}
+		int left = Integer.MAX_VALUE;
+		for (ContainerButton button : containerButtons(client, screen, client.player.getInventory())) {
+			if (button.target() == SortTarget.CONTAINER) {
+				left = Math.min(left, button.x() + ContainerButtonIcons.PADDING);
+			}
+		}
+		int width = left - TITLE_GAP - titleX;
+		if (left == Integer.MAX_VALUE || client.font.width(title) <= width) {
+			return title;
+		}
+		MutableComponent cut = cutToWidth(client.font, title, width - client.font.width(CommonComponents.ELLIPSIS));
+		if (cut.getString().endsWith(" ")) {
+			cut = cutToWidth(client.font, title, client.font.width(cut) - client.font.width(" "));
+		}
+		return cut.append(CommonComponents.ELLIPSIS);
+	}
+
+	private static MutableComponent cutToWidth(Font font, Component text, int width) {
+		MutableComponent cut = Component.empty();
+		VersionedChat.visit(font.substrByWidth(text, width), (style, part) -> {
+			cut.append(Component.literal(part).withStyle(style));
+			return Optional.empty();
+		}, Style.EMPTY);
+		return cut;
 	}
 
 	private void startQuickStack(Minecraft client, AbstractContainerMenu handler, Inventory playerInventory) {
@@ -589,6 +605,7 @@ public final class InventoryToolsManager {
 			|| client.gameMode == null
 			|| client.player.containerMenu != quickStackTask.handler()
 			|| !isStorageContainerScreen(client)
+			|| inServerMenu(client)
 			|| !quickStackTask.handler().getCarried().isEmpty()) {
 			quickStackTask = null;
 			return;
@@ -682,7 +699,7 @@ public final class InventoryToolsManager {
 		if (sortTask == null) {
 			return;
 		}
-		if (client.player == null || client.gameMode == null || !isSortableContainerScreen(client) || !sortTask.handler().getCarried().isEmpty()) {
+		if (client.player == null || client.gameMode == null || !isSortableContainerScreen(client) || inServerMenu(client) || !sortTask.handler().getCarried().isEmpty()) {
 			sortTask = null;
 			return;
 		}
@@ -1037,39 +1054,46 @@ public final class InventoryToolsManager {
 	}
 
 	/**
-	 * The middle of the container's sort button for {@code mode}, relative to the screen's panel, or null
-	 * if there's none; for the UI snapshot checks.
+	 * The middle of the container's sort button, relative to the screen's panel, or null if there's none;
+	 * for the UI snapshot checks.
 	 */
-	public int @Nullable [] containerSortButtonForSnapshot(AbstractContainerMenu handler, Inventory playerInventory, InventorySortMode mode) {
-		for (SortButton button : sortButtons(handler, playerInventory)) {
-			if (button.target() == SortTarget.CONTAINER && button.mode() == mode) {
-				return new int[] {button.x() + SORT_BUTTON_SIZE / 2, button.y() + SORT_BUTTON_SIZE / 2};
+	public int @Nullable [] containerSortButtonForSnapshot(Minecraft client, AbstractContainerScreen<?> screen) {
+		if (client.player != null) {
+			for (ContainerButton button : containerButtons(client, screen, client.player.getInventory())) {
+				if (button.target() == SortTarget.CONTAINER && !button.quickStack()) {
+					return new int[] {button.x() + ContainerButtonIcons.SIZE / 2, button.y() + ContainerButtonIcons.SIZE / 2};
+				}
 			}
 		}
 		return null;
 	}
 
-	private List<SortButton> sortButtons(AbstractContainerMenu handler, Inventory playerInventory) {
-		List<SortButton> buttons = new ArrayList<>();
-		addSortButtons(buttons, handler, playerInventory, SortTarget.CONTAINER);
-		addSortButtons(buttons, handler, playerInventory, SortTarget.PLAYER);
+	/**
+	 * The buttons this screen gets, relative to its panel: at the right end of the container's title row, and of the
+	 * inventory's. Their icons end where the slots do, so they line up like the titles do on the left.
+	 */
+	private List<ContainerButton> containerButtons(Minecraft client, AbstractContainerScreen<?> screen, Inventory playerInventory) {
+		AbstractContainerMenu handler = screen.getMenu();
+		boolean sort = sortButtonsAvailable(client, handler, playerInventory);
+		boolean quickStack = quickStackAvailable(client, handler, playerInventory);
+		Bounds container = boundsFor(handler, playerInventory, SortTarget.CONTAINER);
+		Bounds player = boundsFor(handler, playerInventory, SortTarget.PLAYER);
+		if (!sort && !quickStack || container == null || player == null) {
+			return List.of();
+		}
+
+		List<ContainerButton> buttons = new ArrayList<>();
+		int right = player.right() + ContainerButtonIcons.PADDING - ContainerButtonIcons.SIZE;
+		int titleY = ((HandledScreenAccessor) screen).emutils$getTitleLabelY() - ContainerButtonIcons.PADDING;
+		if (sort) {
+			buttons.add(new ContainerButton(SortTarget.CONTAINER, false, right, titleY));
+			// Right below the container's last row, whose border is a pixel wide.
+			buttons.add(new ContainerButton(SortTarget.PLAYER, false, right, container.bottom() + 2));
+		}
+		if (quickStack) {
+			buttons.add(new ContainerButton(SortTarget.CONTAINER, true, sort ? right - ContainerButtonIcons.SIZE - BUTTON_GAP : right, titleY));
+		}
 		return buttons;
-	}
-
-	private void addSortButtons(List<SortButton> buttons, AbstractContainerMenu handler, Inventory playerInventory, SortTarget target) {
-		Bounds bounds = boundsFor(handler, playerInventory, target);
-		if (bounds == null) {
-			return;
-		}
-
-		int totalHeight = InventorySortMode.values().length * SORT_BUTTON_SIZE + (InventorySortMode.values().length - 1) * SORT_BUTTON_GAP;
-		int x = bounds.right() + SORT_BUTTON_OFFSET;
-		int y = bounds.top() - SORT_TITLE_BAR_HEIGHT;
-		int index = 0;
-		for (InventorySortMode mode : InventorySortMode.values()) {
-			buttons.add(new SortButton(target, mode, x, y + index * (SORT_BUTTON_SIZE + SORT_BUTTON_GAP)));
-			index++;
-		}
 	}
 
 	@Nullable
@@ -1094,7 +1118,8 @@ public final class InventoryToolsManager {
 			&& client.player != null
 			&& client.gameMode != null
 			&& isSortableContainerScreen(client)
-			&& hasContainerSlots(handler, playerInventory);
+			&& hasContainerSlots(handler, playerInventory)
+			&& !inServerMenu(client);
 	}
 
 	private boolean quickStackAvailable(Minecraft client, AbstractContainerMenu handler, Inventory playerInventory) {
@@ -1105,25 +1130,12 @@ public final class InventoryToolsManager {
 			&& client.player != null
 			&& client.gameMode != null
 			&& isStorageContainerScreen(client)
-			&& hasContainerSlots(handler, playerInventory);
+			&& hasContainerSlots(handler, playerInventory)
+			&& !inServerMenu(client);
 	}
 
-	@Nullable
-	private QuickStackButton quickStackButton(
-		AbstractContainerMenu handler,
-		Inventory playerInventory,
-		boolean sortButtonsAvailable
-	) {
-		Bounds bounds = boundsFor(handler, playerInventory, SortTarget.CONTAINER);
-		if (bounds == null) {
-			return null;
-		}
-
-		int sortButtonCount = sortButtonsAvailable ? InventorySortMode.values().length : 0;
-		return new QuickStackButton(
-			bounds.right() + SORT_BUTTON_OFFSET,
-			bounds.top() - SORT_TITLE_BAR_HEIGHT + sortButtonCount * (SORT_BUTTON_SIZE + SORT_BUTTON_GAP)
-		);
+	private static boolean inServerMenu(Minecraft client) {
+		return MinecraftClientCompat.screen(client) instanceof AbstractContainerScreen<?> screen && ServerMenus.isMenu(client, screen);
 	}
 
 	private boolean inventoryActionRunning() {
@@ -1144,64 +1156,6 @@ public final class InventoryToolsManager {
 			return left.isEmpty() && right.isEmpty();
 		}
 		return left.getCount() == right.getCount() && ItemStack.isSameItemSameComponents(left, right);
-	}
-
-	private static void drawSortButton(GuiGraphicsExtractor context, SortButton button, int screenX, int screenY, boolean enabled, boolean hovered) {
-		int x = screenX + button.x();
-		int y = screenY + button.y();
-		drawInventoryActionButton(context, x, y, enabled, hovered);
-		drawSortIcon(context, button.mode(), x, y);
-	}
-
-	private static void drawQuickStackButton(GuiGraphicsExtractor context, QuickStackButton button, int screenX, int screenY, boolean enabled, boolean hovered) {
-		int x = screenX + button.x();
-		int y = screenY + button.y();
-		drawInventoryActionButton(context, x, y, enabled, hovered);
-
-		int iconColor = enabled ? 0xFF303030 : 0xFF666666;
-		context.fill(x + 7, y + 3, x + 9, y + 8, iconColor);
-		context.fill(x + 5, y + 6, x + 11, y + 8, iconColor);
-		context.fill(x + 6, y + 8, x + 10, y + 9, iconColor);
-		context.fill(x + 4, y + 10, x + 5, y + 13, iconColor);
-		context.fill(x + 11, y + 10, x + 12, y + 13, iconColor);
-		context.fill(x + 4, y + 12, x + 12, y + 13, iconColor);
-	}
-
-	private static void drawInventoryActionButton(GuiGraphicsExtractor context, int x, int y, boolean enabled, boolean hovered) {
-		int fill = enabled ? hovered ? SORT_BUTTON_FILL_HOVERED : SORT_BUTTON_FILL : SORT_BUTTON_FILL_DISABLED;
-		context.fill(x, y, x + SORT_BUTTON_SIZE, y + SORT_BUTTON_SIZE, SORT_BUTTON_BORDER);
-		context.fill(x + 1, y + 1, x + SORT_BUTTON_SIZE - 1, y + SORT_BUTTON_SIZE - 1, fill);
-		context.fill(x + 1, y + 1, x + SORT_BUTTON_SIZE - 1, y + 2, SORT_BUTTON_HIGHLIGHT);
-		context.fill(x + 1, y + 1, x + 2, y + SORT_BUTTON_SIZE - 1, SORT_BUTTON_HIGHLIGHT);
-		context.fill(x + 1, y + SORT_BUTTON_SIZE - 2, x + SORT_BUTTON_SIZE - 1, y + SORT_BUTTON_SIZE - 1, SORT_BUTTON_SHADOW);
-		context.fill(x + SORT_BUTTON_SIZE - 2, y + 1, x + SORT_BUTTON_SIZE - 1, y + SORT_BUTTON_SIZE - 1, SORT_BUTTON_SHADOW);
-	}
-
-	private static void drawSortIcon(GuiGraphicsExtractor context, InventorySortMode mode, int x, int y) {
-		int iconX = x + (SORT_BUTTON_SIZE - SORT_ICON_SIZE) / 2;
-		int iconY = y + (SORT_BUTTON_SIZE - SORT_ICON_SIZE) / 2;
-		context.blit(
-			VersionedRenderTypes.GUI_TEXTURED,
-			iconFor(mode),
-			iconX,
-			iconY,
-			0.0F,
-			0.0F,
-			SORT_ICON_SIZE,
-			SORT_ICON_SIZE,
-			SORT_ICON_TEXTURE_SIZE,
-			SORT_ICON_TEXTURE_SIZE,
-			SORT_ICON_TEXTURE_SIZE,
-			SORT_ICON_TEXTURE_SIZE
-		);
-	}
-
-	private static Identifier iconFor(InventorySortMode mode) {
-		return switch (mode) {
-			case NAME -> SORT_NAME_ICON;
-			case CATEGORY -> SORT_CATEGORY_ICON;
-			case QUANTITY -> SORT_QUANTITY_ICON;
-		};
 	}
 
 	private void toggleLock(InventorySlotRef ref) {
@@ -1248,6 +1202,7 @@ public final class InventoryToolsManager {
 	}
 
 	private void clearSessionState() {
+		ServerMenus.clear();
 		lockedSlots.clear();
 		boundSlots.clear();
 		dragState = null;
@@ -1461,21 +1416,12 @@ public final class InventoryToolsManager {
 		PLAYER
 	}
 
-	private record SortButton(SortTarget target, InventorySortMode mode, int x, int y) {
+	private record ContainerButton(SortTarget target, boolean quickStack, int x, int y) {
 		private boolean contains(double mouseX, double mouseY) {
 			return mouseX >= x
-				&& mouseX < x + SORT_BUTTON_SIZE
+				&& mouseX < x + ContainerButtonIcons.SIZE
 				&& mouseY >= y
-				&& mouseY < y + SORT_BUTTON_SIZE;
-		}
-	}
-
-	private record QuickStackButton(int x, int y) {
-		private boolean contains(double mouseX, double mouseY) {
-			return mouseX >= x
-				&& mouseX < x + SORT_BUTTON_SIZE
-				&& mouseY >= y
-				&& mouseY < y + SORT_BUTTON_SIZE;
+				&& mouseY < y + ContainerButtonIcons.SIZE;
 		}
 	}
 

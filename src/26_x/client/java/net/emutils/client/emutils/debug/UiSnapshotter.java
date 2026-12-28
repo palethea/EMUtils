@@ -71,6 +71,7 @@ import net.emutils.client.emutils.hud.layout.HudLayoutManager;
 import net.emutils.client.emutils.inventory.InventorySearch;
 import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
+import net.emutils.client.emutils.inventory.ServerMenus;
 import net.emutils.client.emutils.inventory.gui.MassDropItemsScreen;
 import net.emutils.client.emutils.map.MapBlockLook;
 import net.emutils.client.emutils.map.MapBlockLooks;
@@ -2566,6 +2567,7 @@ public final class UiSnapshotter {
 					config.setInventoryToolsEnabled(true);
 					config.setSortButtonsEnabled(true);
 					config.setSortSpeed(InventorySortSpeed.NORMAL);
+					config.setSortMode(InventorySortMode.NAME);
 					sortChest = client.player.blockPosition().offset(2, 0, 0);
 					String chest = sortChest.getX() + " " + sortChest.getY() + " " + sortChest.getZ();
 					clearAbove(client, sortChest);
@@ -2575,8 +2577,8 @@ public final class UiSnapshotter {
 					client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(sortChest), Direction.UP, sortChest, false));
 				}
 				if (stepTicks == 30 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
-					int[] button = EMUtilsClient.inventoryTools().containerSortButtonForSnapshot(screen.getMenu(), client.player.getInventory(), InventorySortMode.NAME);
-					check(button != null, "the chest has a sort by name button");
+					int[] button = EMUtilsClient.inventoryTools().containerSortButtonForSnapshot(client, screen);
+					check(button != null, "the chest has a sort button");
 					if (button != null) {
 						HandledScreenAccessor panel = (HandledScreenAccessor) screen;
 						MouseButtonInfo left = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
@@ -2588,7 +2590,7 @@ public final class UiSnapshotter {
 				}
 				if (stepTicks == 70 && MinecraftClientCompat.screen(client) instanceof ContainerScreen screen) {
 					ItemStack first = screen.getMenu().getSlot(0).getItem();
-					check(first.is(Items.APPLE), "a left click on the sort by name button sorts the chest, apples first (" + first + ")");
+					check(first.is(Items.APPLE), "a left click on the sort button sorts the chest by name, apples first (" + first + ")");
 				}
 				captureAfter(client, 72, "chest sorted by a left click on its sort button");
 				if (step != 314) {
@@ -5108,6 +5110,162 @@ public final class UiSnapshotter {
 					next();
 				}
 			}
+			// The sort and quick stack buttons (#307) in the title rows of every storage screen, at rest and lit up, with a
+			// title that is too long; then a right click, which switches what the button sorts by.
+			case 436 -> {
+				EMUtilsConfig config = EMUtilsClient.config();
+				String[] blocks = {"chest", "chest", "shulker_box", "hopper", "dispenser", "chest[facing=west,type=left]"};
+				String[] looks = {"chest", "chest with a long name", "shulker box", "hopper", "dispenser", "double chest"};
+				BlockPos block = client.player.blockPosition().offset(2, 0, 0);
+				String at = block.getX() + " " + block.getY() + " " + block.getZ();
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 3);
+					InventorySearch.setQueryForSnapshot("");
+					config.setInventoryToolsEnabled(true);
+					config.setSortButtonsEnabled(true);
+					config.setQuickStackEnabled(true);
+					config.setSortMode(InventorySortMode.NAME);
+					clearAbove(client, block);
+					clearAbove(client, block.south());
+					command(client, "clear @s");
+					command(client, "give @s minecraft:stone 20");
+				}
+				int look = (stepTicks - 5) / 30;
+				int t = (stepTicks - 5) % 30;
+				if (stepTicks >= 5 && look < blocks.length) {
+					if (t == 0) {
+						client.gui.setScreen(null);
+						command(client, "setblock " + at + " minecraft:air");
+						String name = look == 1 ? ",CustomName:\"Spare building blocks for the storage hall\"" : "";
+						command(client, "setblock " + at + " minecraft:" + blocks[look] + "{Items:[{Slot:0b,id:\"minecraft:stone\",count:8},{Slot:1b,id:\"minecraft:apple\",count:3}]" + name + "}");
+						if (look == 5) {
+							command(client, "setblock " + block.getX() + " " + block.getY() + " " + (block.getZ() - 1) + " minecraft:chest[facing=west,type=right]");
+							command(client, "setblock " + block.getX() + " " + block.getY() + " " + (block.getZ() + 1) + " minecraft:chest[facing=west,type=right]");
+						}
+					}
+					if (t == 10) {
+						client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(block), Direction.UP, block, false));
+					}
+					if (t >= 14 && MinecraftClientCompat.screen(client) instanceof AbstractContainerScreen<?> screen) {
+						int[] button = EMUtilsClient.inventoryTools().containerSortButtonForSnapshot(client, screen);
+						boolean sortable = look != 3 && look != 4;
+						if (t == 14) {
+							check((button != null) == sortable, "the " + looks[look] + " has " + (sortable ? "a" : "no") + " sort button");
+						}
+						pointAt(client, screen, t < 22 || button == null ? new int[] {-20, -20} : button);
+						if (t == 20) {
+							grab(client, "container buttons, " + looks[look]);
+						}
+						if (t == 27 && look == 0) {
+							grab(client, "container buttons, sort button lit up");
+							clickPanel(screen, button, InputConstants.MOUSE_BUTTON_RIGHT);
+							check(config.sortMode() == InventorySortMode.CATEGORY, "a right click on the sort button switches to sorting by category");
+							check(screen.getMenu().getSlot(0).getItem().is(Items.STONE), "and doesn't sort yet");
+							config.setSortMode(InventorySortMode.NAME);
+						}
+					}
+				}
+				if (stepTicks == 5 + blocks.length * 30) {
+					client.gui.setScreen(null);
+					for (int z = -1; z <= 1; z++) {
+						command(client, "setblock " + block.getX() + " " + block.getY() + " " + (block.getZ() + z) + " minecraft:air");
+					}
+					next();
+				}
+			}
+			// Server menus (#307) don't get the buttons: the server opens chests that hand their items out or put them back.
+			case 437 -> {
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					ServerMenus.judgeSingleplayerForSnapshot(true);
+					command(client, "clear @s");
+				}
+				// A menu with nameless glass panes, as most are.
+				if (stepTicks == 5) {
+					openFromServer(client, Component.literal("SkyBlock Menu"), true, true);
+				}
+				if (stepTicks == 15) {
+					check(hasSortButton(client, false), "a menu with filler panes has no sort button");
+					grab(client, "container buttons, none in a menu");
+				}
+				// One without them, which only shows by putting its item back.
+				if (stepTicks == 20) {
+					openFromServer(client, Component.literal("Rewards"), false, true);
+				}
+				if (stepTicks == 30) {
+					check(hasSortButton(client, false), "a screen that no block opened has no sort button at first");
+					clickFirstSlot(client);
+				}
+				if (stepTicks == 70) {
+					check(hasSortButton(client, false), "nor after the server put back the item you clicked");
+					check(client.player.containerMenu.getSlot(0).hasItem() && client.player.containerMenu.getCarried().isEmpty(), "the server did put it back");
+				}
+				// Storage that a command opens: the buttons come once an item could be taken.
+				if (stepTicks == 75) {
+					openFromServer(client, Component.literal("Vault 1"), false, false);
+				}
+				if (stepTicks == 85) {
+					check(hasSortButton(client, false), "a vault has no sort button until you have moved something");
+					clickFirstSlot(client);
+				}
+				if (stepTicks == 125) {
+					check(hasSortButton(client, true), "and gets it once the server let you take an item");
+					grab(client, "container buttons, in a vault");
+				}
+				if (stepTicks == 130) {
+					openFromServer(client, Component.literal("Vault 2"), false, false);
+				}
+				if (stepTicks == 140) {
+					check(hasSortButton(client, true), "the next vault has it right away");
+				}
+				// A chest in a claim you may look at but not take from.
+				if (stepTicks == 145) {
+					openFromServer(client, Component.translatable("container.chest"), false, true);
+				}
+				if (stepTicks == 155) {
+					check(hasSortButton(client, true), "a screen with vanilla's chest title has a sort button");
+					clickFirstSlot(client);
+				}
+				if (stepTicks == 195) {
+					check(hasSortButton(client, false), "until the server puts an item back");
+				}
+				if (stepTicks == 200) {
+					openFromServer(client, Component.translatable("container.chest"), false, false);
+				}
+				if (stepTicks == 210) {
+					check(hasSortButton(client, true), "the next chest has it again");
+					client.gui.setScreen(null);
+					ServerMenus.judgeSingleplayerForSnapshot(false);
+					command(client, "clear @s");
+					next();
+				}
+			}
+			// The settings of the shulker box panel (#305) and of the container buttons (#307).
+			case 438 -> {
+				if (stepTicks == 1) {
+					setGuiScale(client, 2);
+					SettingsScreen settings = new SettingsScreen(null);
+					client.gui.setScreen(settings);
+					settings.openSheet("shulker_preview");
+				}
+				if (stepTicks == 30) {
+					grab(client, "shulker preview sheet");
+					client.gui.setScreen(null);
+				}
+				if (stepTicks == 35) {
+					SettingsScreen settings = new SettingsScreen(null);
+					client.gui.setScreen(settings);
+					settings.openSheet("inventory");
+				}
+				if (stepTicks == 50 && MinecraftClientCompat.screen(client) instanceof SettingsScreen settings) {
+					settings.selectSheetSectionForSnapshot(1);
+				}
+				captureAfter(client, 70, "inventory tools sheet, moving tab");
+				if (step != 438) {
+					client.gui.setScreen(null);
+				}
+			}
 			// The big map tests (#239), in the kept world (-PemutilsTestWorld): generated once with Chunky, a
 			// 2048-block radius around 0, 0, then the map measured opening it from nothing, at Fastest, Normal and
 			// Fast. Normal runs never get here: their steps end before.
@@ -6316,6 +6474,59 @@ public final class UiSnapshotter {
 	}
 
 	/** How the search sees the first slot of the screen holding {@code item}, or NONE if there's none. */
+	/** Moves the mouse to a point on a container screen's panel. */
+	private static void pointAt(Minecraft client, AbstractContainerScreen<?> screen, int[] point) {
+		HandledScreenAccessor panel = (HandledScreenAccessor) screen;
+		double guiScale = client.getWindow().getGuiScale();
+		net.emutils.client.mixin.MouseAccess mouse = (net.emutils.client.mixin.MouseAccess) client.mouseHandler;
+		client.setLastInputType(net.minecraft.client.InputType.MOUSE);
+		mouse.emutils$setX((panel.emutils$getLeftPos() + point[0] + 0.5) * guiScale);
+		mouse.emutils$setY((panel.emutils$getTopPos() + point[1] + 0.5) * guiScale);
+	}
+
+	private static void clickPanel(AbstractContainerScreen<?> screen, int[] point, int button) {
+		HandledScreenAccessor panel = (HandledScreenAccessor) screen;
+		MouseButtonEvent click = new MouseButtonEvent(panel.emutils$getLeftPos() + point[0], panel.emutils$getTopPos() + point[1], new MouseButtonInfo(button, 0));
+		screen.mouseClicked(click, false);
+		screen.mouseReleased(click);
+	}
+
+	private static boolean hasSortButton(Minecraft client, boolean expected) {
+		return MinecraftClientCompat.screen(client) instanceof ContainerScreen screen
+			&& (EMUtilsClient.inventoryTools().containerSortButtonForSnapshot(client, screen) != null) == expected;
+	}
+
+	private static void clickFirstSlot(Minecraft client) {
+		client.gameMode.handleContainerInput(client.player.containerMenu.containerId, 0, 0, ContainerInput.PICKUP, client.player);
+	}
+
+	/** Has the server open a chest screen, as its plugins do, with or without filler panes; a menu undoes every click. */
+	private static void openFromServer(Minecraft client, Component title, boolean filler, boolean menu) {
+		IntegratedServer server = client.getSingleplayerServer();
+		java.util.UUID id = client.player.getUUID();
+		server.execute(() -> {
+			net.minecraft.world.SimpleContainer items = new net.minecraft.world.SimpleContainer(27);
+			for (int slot = 0; slot < 27; slot++) {
+				if (filler) {
+					ItemStack pane = new ItemStack(Items.IRON_BARS);
+					pane.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(" "));
+					items.setItem(slot, pane);
+				}
+			}
+			items.setItem(0, new ItemStack(Items.DIAMOND, 3));
+			items.setItem(13, new ItemStack(Items.NETHER_STAR));
+			server.getPlayerList().getPlayer(id).openMenu(new net.minecraft.world.SimpleMenuProvider(
+				(containerId, inventory, player) -> new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x3, containerId, inventory, items, 3) {
+					@Override
+					public void clicked(int slotId, int button, ContainerInput input, net.minecraft.world.entity.player.Player clicker) {
+						if (!menu) {
+							super.clicked(slotId, button, input, clicker);
+						}
+					}
+				}, title));
+		});
+	}
+
 	private static InventorySearch.Match searchMatch(AbstractContainerScreen<?> screen, Item item) {
 		for (Slot slot : screen.getMenu().slots) {
 			if (slot.getItem().is(item)) {

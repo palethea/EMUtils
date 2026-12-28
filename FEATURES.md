@@ -484,10 +484,12 @@ Protect important slots and move items faster.
 - Lock Bound Slots: protect bound slots from unsafe movement.
 - Hover Transfer: hold Shift + left click in a storage container, then hover items to move them in or out quickly while ignoring locked or bound items.
   - Global Hover Transfer: optionally allow hover transfer in normal inventory-style screens too, including the player inventory.
-- Sort Buttons: show three sort buttons beside storage containers and the player inventory for sorting by name, category, or quantity.
+- Sort Buttons: a small button in the title row of chests and shulker boxes, and of your inventory below them, that sorts the items.
+  - Sort By: name (default), category or quantity. Right-clicking a sort button switches it too.
 - Sort Speed: choose Normal sorting or Legit sorting that spaces operations out over ticks.
 - Quick Stack: use its container button or configurable keybind to move matching items from your inventory into a container that already holds the same item.
 - Quick Stack Speed: choose Normal transfers or Legit transfers that add a short varied delay between matching stacks.
+- Hide in Server Menus: leave the sort and quick stack buttons, and the Quick Stack key, out of server menus that look like a chest but where nothing can be moved, on by default. A menu is recognized by its nameless filler items, by not coming from a storage block or having a vanilla container name, and by the server putting back an item you click. Storage that a command opens, such as a vault, gets the buttons once you have moved an item in or out of it.
 - Auto Refill: refill the active hotbar slot with a matching block stack when block placement empties it.
 - Inventory Search: a search box in the EMUtils card look above chests, barrels, shulker boxes, hoppers, dispensers and your inventory. Items whose name, ID or lore contain every word you type are outlined in yellow. Ctrl+F jumps to the box, typing there never closes the screen or drops items, and Enter or a click elsewhere leaves it.
   - Dim Other Items: darken the items that don't match.
