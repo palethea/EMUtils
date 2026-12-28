@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -19,6 +20,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -36,6 +38,9 @@ public abstract class HandledScreenMixin<T extends AbstractContainerMenu> {
 	@Shadow
 	protected int imageWidth;
 
+	@Shadow
+	protected int titleLabelX;
+
 	@Inject(method = "extractContents", at = @At("TAIL"))
 	private void emutils$drawInventoryToolDragLine(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor context) {
 		int mouseX = VersionedScreens.mouseX(context);
@@ -49,8 +54,18 @@ public abstract class HandledScreenMixin<T extends AbstractContainerMenu> {
 		}
 		EMUtilsClient.inventoryTools().drawDragLine(context, hoveredSlot, leftPos, topPos, mouseX, mouseY);
 		if (inventory != null && client != null) {
-			EMUtilsClient.inventoryTools().drawSortButtons(client, context, menu, inventory, leftPos, topPos, mouseX - leftPos, mouseY - topPos);
+			EMUtilsClient.inventoryTools().drawContainerButtons(client, context, (AbstractContainerScreen<?>) (Object) this, inventory, leftPos, topPos, mouseX - leftPos, mouseY - topPos);
 		}
+	}
+
+	// The method is renderLabels on 1.21.11 and extractLabels since; exactly one of them exists.
+	@ModifyArg(
+		method = {"extractLabels", "renderLabels"},
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", ordinal = 0),
+		index = 1
+	)
+	private Component emutils$titleBesideButtons(Component title) {
+		return EMUtilsClient.inventoryTools().titleBesideButtons(Minecraft.getInstance(), (AbstractContainerScreen<?>) (Object) this, title, titleLabelX);
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
@@ -117,7 +132,7 @@ public abstract class HandledScreenMixin<T extends AbstractContainerMenu> {
 		}
 
 		Slot slot = emutils$slotAt(click.x(), click.y());
-		if (EMUtilsClient.inventoryTools().handleSortButtonMouseClicked(client, menu, click.button(), click.x() - leftPos, click.y() - topPos, inventory)) {
+		if (EMUtilsClient.inventoryTools().handleContainerButtonClicked(client, (AbstractContainerScreen<?>) (Object) this, click.button(), click.x() - leftPos, click.y() - topPos, inventory)) {
 			cir.setReturnValue(true);
 			return;
 		}

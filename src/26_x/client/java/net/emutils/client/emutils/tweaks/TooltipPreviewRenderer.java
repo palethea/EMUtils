@@ -3,12 +3,16 @@ package net.emutils.client.emutils.tweaks;
 import java.util.ArrayList;
 import java.util.List;
 import net.emutils.client.EMUtilsClient;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 public final class TooltipPreviewRenderer {
@@ -28,7 +32,17 @@ public final class TooltipPreviewRenderer {
 
 	public static ShulkerTooltipData createShulkerTooltipData(ItemStack stack) {
 		ItemContainerContents container = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-		return new ShulkerTooltipData(container);
+		DyeColor color = stack.getItem() instanceof BlockItem item && item.getBlock() instanceof ShulkerBoxBlock box ? box.getColor() : null;
+		return new ShulkerTooltipData(container, panelName(stack), color);
+	}
+
+	/** The name as in the tooltip, but without a common item's white, so the panel picks a color that is readable on it. */
+	private static Component panelName(ItemStack stack) {
+		if (stack.getRarity() != Rarity.COMMON) {
+			return stack.getStyledHoverName();
+		}
+		MutableComponent name = Component.empty().append(stack.getHoverName());
+		return stack.has(DataComponents.CUSTOM_NAME) ? name.withStyle(ChatFormatting.ITALIC) : name;
 	}
 
 	public static List<Component> stripContainerLines(List<Component> tooltip) {

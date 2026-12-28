@@ -34,8 +34,10 @@ import net.emutils.client.emutils.hud.layout.HudLayoutConfig;
 import net.emutils.client.emutils.hud.layout.HudLayoutManager;
 import net.emutils.client.emutils.hud.layout.HudLayoutMode;
 import net.emutils.client.emutils.inventory.BoundSlotColor;
+import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
 import net.emutils.client.emutils.inventory.SlotLockColor;
+import net.emutils.client.emutils.inventory.SlotLockStyle;
 import net.emutils.client.emutils.screenshot.ScreenshotGallerySort;
 import net.emutils.client.emutils.tweaks.AntiDurabilityUnit;
 import net.emutils.client.emutils.tweaks.AutoToolEnchantment;
@@ -423,6 +425,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	private Integer lightLevelRange = LIGHT_LEVEL_RANGE_DEFAULT;
 	private Boolean lightLevelSpawnableOnly = Boolean.FALSE;
 	private Boolean tweakShulkerTooltipPreview = Boolean.TRUE;
+	private Boolean shulkerPreviewColored = Boolean.TRUE;
 	private Boolean tweakBundleTooltipPreview = Boolean.TRUE;
 	private Boolean tweakClearWeather = Boolean.FALSE;
 	private Boolean tweakClearWeatherHideRain = Boolean.TRUE;
@@ -537,7 +540,9 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	private Boolean hoverTransferEnabled = Boolean.TRUE;
 	private Boolean hoverTransferGlobal = Boolean.FALSE;
 	private Boolean sortButtonsEnabled = Boolean.TRUE;
+	private String sortMode = InventorySortMode.NAME.name();
 	private String sortSpeed = InventorySortSpeed.NORMAL.name();
+	private Boolean hideButtonsInMenus = Boolean.TRUE;
 	private Boolean quickStackEnabled = Boolean.TRUE;
 	private Boolean inventorySearch = Boolean.TRUE;
 	private Boolean inventorySearchDim = Boolean.TRUE;
@@ -548,6 +553,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	private Boolean autoRefillEnabled = Boolean.FALSE;
 	private Boolean inventoryPreviewEnabled = Boolean.FALSE;
 	private Boolean preserveContainerCursor = Boolean.TRUE;
+	private String slotLockStyle = SlotLockStyle.TINT.name();
 	private String slotLockColor = SlotLockColor.RED.name();
 	private String boundSlotColor = BoundSlotColor.GRAY.name();
 	private Integer slotLockArgb;
@@ -1753,6 +1759,21 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		save();
 	}
 
+	public boolean shulkerPreviewColored() {
+		return shulkerPreviewColored == null || shulkerPreviewColored;
+	}
+
+	public void setShulkerPreviewColored(boolean enabled) {
+		shulkerPreviewColored = enabled;
+		save();
+	}
+
+	public void resetShulkerPreviewDefaults() {
+		tweakShulkerTooltipPreview = Boolean.TRUE;
+		shulkerPreviewColored = Boolean.TRUE;
+		save();
+	}
+
 	public boolean tweakBundleTooltipPreview() {
 		return tweakBundleTooltipPreview == null || tweakBundleTooltipPreview;
 	}
@@ -2951,6 +2972,24 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		save();
 	}
 
+	public InventorySortMode sortMode() {
+		return InventorySortMode.fromName(sortMode);
+	}
+
+	public void setSortMode(InventorySortMode mode) {
+		sortMode = (mode == null ? InventorySortMode.NAME : mode).name();
+		save();
+	}
+
+	public boolean hideButtonsInMenus() {
+		return hideButtonsInMenus == null || hideButtonsInMenus;
+	}
+
+	public void setHideButtonsInMenus(boolean enabled) {
+		hideButtonsInMenus = enabled;
+		save();
+	}
+
 	public InventorySortSpeed sortSpeed() {
 		return InventorySortSpeed.fromName(sortSpeed);
 	}
@@ -3002,6 +3041,15 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 
 	public void setPreserveContainerCursor(boolean enabled) {
 		preserveContainerCursor = enabled;
+		save();
+	}
+
+	public SlotLockStyle slotLockStyle() {
+		return SlotLockStyle.fromName(slotLockStyle);
+	}
+
+	public void setSlotLockStyle(SlotLockStyle style) {
+		slotLockStyle = (style == null ? SlotLockStyle.TINT : style).name();
 		save();
 	}
 
@@ -4397,6 +4445,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		lightLevelRange = LIGHT_LEVEL_RANGE_DEFAULT;
 		lightLevelSpawnableOnly = Boolean.FALSE;
 		tweakShulkerTooltipPreview = Boolean.TRUE;
+		shulkerPreviewColored = Boolean.TRUE;
 		tweakBundleTooltipPreview = Boolean.TRUE;
 		tweakClearWeather = Boolean.FALSE;
 		tweakClearWeatherHideRain = Boolean.TRUE;
@@ -4573,12 +4622,15 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		hoverTransferEnabled = Boolean.TRUE;
 		hoverTransferGlobal = Boolean.FALSE;
 		sortButtonsEnabled = Boolean.TRUE;
+		sortMode = InventorySortMode.NAME.name();
 		sortSpeed = InventorySortSpeed.NORMAL.name();
+		hideButtonsInMenus = Boolean.TRUE;
 		quickStackEnabled = Boolean.TRUE;
 		quickStackSpeed = InventorySortSpeed.NORMAL.name();
 		autoRefillEnabled = Boolean.FALSE;
 		inventoryPreviewEnabled = Boolean.FALSE;
 		preserveContainerCursor = Boolean.TRUE;
+		slotLockStyle = SlotLockStyle.TINT.name();
 		slotLockColor = SlotLockColor.RED.name();
 		boundSlotColor = BoundSlotColor.GRAY.name();
 		slotLockArgb = null;
@@ -4909,6 +4961,9 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		if (tweakShulkerTooltipPreview == null) {
 			tweakShulkerTooltipPreview = Boolean.TRUE;
 		}
+		if (shulkerPreviewColored == null) {
+			shulkerPreviewColored = Boolean.TRUE;
+		}
 		if (tweakBundleTooltipPreview == null) {
 			tweakBundleTooltipPreview = Boolean.TRUE;
 		}
@@ -5134,6 +5189,12 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		if (sortButtonsEnabled == null) {
 			sortButtonsEnabled = Boolean.TRUE;
 		}
+		if (sortMode == null) {
+			sortMode = InventorySortMode.NAME.name();
+		}
+		if (hideButtonsInMenus == null) {
+			hideButtonsInMenus = Boolean.TRUE;
+		}
 		if (sortSpeed == null) {
 			sortSpeed = InventorySortSpeed.NORMAL.name();
 		}
@@ -5152,6 +5213,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		if (preserveContainerCursor == null) {
 			preserveContainerCursor = Boolean.TRUE;
 		}
+		slotLockStyle = slotLockStyle().name();
 		slotLockColor = slotLockColor().name();
 		boundSlotColor = boundSlotColor().name();
 		inventoryPreviewOpacity = inventoryPreviewOpacity();

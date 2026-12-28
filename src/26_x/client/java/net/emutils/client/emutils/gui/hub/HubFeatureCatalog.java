@@ -77,7 +77,9 @@ public final class HubFeatureCatalog {
 				new HubSettingRow.Toggle(EMUtilsTexts.OPTION_LIGHT_LEVEL_SPAWNABLE_ONLY, config::lightLevelSpawnableOnly, config::setLightLevelSpawnableOnly)
 			), config::resetLightLevelDefaults).keys("key.emutils.light_level_overlay"),
 			leaf("own_nametag", HubFeature.Group.RENDER, EMUtilsTexts.OPTION_TWEAK_OWN_NAMETAG, EMUtilsTexts.HUB_FEATURE_OWN_NAMETAG_DESC, HubFeature.Icon.TAG, toggle(config::tweakOwnNametag, config::setTweakOwnNametag), () -> config.setTweakOwnNametag(false)),
-			leaf("shulker_preview", HubFeature.Group.RENDER, EMUtilsTexts.OPTION_TWEAK_SHULKER_TOOLTIP_PREVIEW, EMUtilsTexts.HUB_FEATURE_SHULKER_PREVIEW_DESC, HubFeature.Icon.BOX, toggle(config::tweakShulkerTooltipPreview, config::setTweakShulkerTooltipPreview), () -> config.setTweakShulkerTooltipPreview(true)),
+			leaf("shulker_preview", HubFeature.Group.RENDER, EMUtilsTexts.OPTION_TWEAK_SHULKER_TOOLTIP_PREVIEW, EMUtilsTexts.HUB_FEATURE_SHULKER_PREVIEW_DESC, HubFeature.Icon.BOX, toggle(config::tweakShulkerTooltipPreview, config::setTweakShulkerTooltipPreview), List.of(
+				new HubSettingRow.Toggle(EMUtilsTexts.OPTION_SHULKER_PREVIEW_COLORED, config::shulkerPreviewColored, config::setShulkerPreviewColored)
+			), config::resetShulkerPreviewDefaults),
 			leaf("bundle_preview", HubFeature.Group.RENDER, EMUtilsTexts.OPTION_TWEAK_BUNDLE_TOOLTIP_PREVIEW, EMUtilsTexts.HUB_FEATURE_BUNDLE_PREVIEW_DESC, HubFeature.Icon.PACKAGE_OPEN, toggle(config::tweakBundleTooltipPreview, config::setTweakBundleTooltipPreview), () -> config.setTweakBundleTooltipPreview(true)),
 			categoryFeature("block_outline", HubCategory.BLOCK_OUTLINE, HubFeature.Group.RENDER, EMUtilsTexts.HUB_BLOCK_OUTLINE, EMUtilsTexts.HUB_FEATURE_BLOCK_OUTLINE_DESC, HubFeature.Icon.SQUARE, toggle(config::blockOutline, config::setBlockOutline)),
 			categoryFeature("zoom", HubCategory.ZOOM, HubFeature.Group.RENDER, EMUtilsTexts.HUB_ZOOM, EMUtilsTexts.HUB_FEATURE_ZOOM_DESC, HubFeature.Icon.ZOOM, toggle(config::zoomEnabled, config::setZoomEnabled)).keys("key.emutils.zoom"),

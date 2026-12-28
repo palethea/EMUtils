@@ -637,6 +637,7 @@ public final class EMUtilsTexts {
         "emutils.option.beacon_radius_outline";
     public static final String OPTION_TWEAK_SHULKER_TOOLTIP_PREVIEW =
         "emutils.option.tweak_shulker_tooltip_preview";
+    public static final String OPTION_SHULKER_PREVIEW_COLORED = "emutils.option.shulker_preview_colored";
     public static final String OPTION_TWEAK_BUNDLE_TOOLTIP_PREVIEW =
         "emutils.option.tweak_bundle_tooltip_preview";
     public static final String OPTION_TWEAK_CLEAR_WEATHER =
@@ -777,6 +778,7 @@ public final class EMUtilsTexts {
         "emutils.option.slot_locking";
     public static final String OPTION_SLOT_BINDING =
         "emutils.option.slot_binding";
+    public static final String OPTION_SLOT_LOCK_STYLE = "emutils.option.slot_lock_style";
     public static final String OPTION_SLOT_LOCK_COLOR =
         "emutils.option.slot_lock_color";
     public static final String OPTION_BOUND_SLOT_COLOR =
@@ -793,6 +795,8 @@ public final class EMUtilsTexts {
         "emutils.option.sort_buttons";
     public static final String OPTION_SORT_SPEED =
         "emutils.option.sort_speed";
+    public static final String OPTION_SORT_MODE = "emutils.option.sort_mode";
+    public static final String OPTION_HIDE_BUTTONS_IN_MENUS = "emutils.option.hide_buttons_in_menus";
     public static final String INVENTORY_SEARCH_HINT = "emutils.inventory.search.hint";
     public static final String OPTION_INVENTORY_SEARCH = "emutils.option.inventory_search";
     public static final String OPTION_INVENTORY_SEARCH_DIM = "emutils.option.inventory_search_dim";

@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.function.Function;
 import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.capes.CapeSource;
+import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
+import net.emutils.client.emutils.inventory.SlotLockStyle;
 import net.emutils.client.emutils.tweaks.FreeCameraHudMode;
 import net.emutils.client.emutils.tweaks.AutoToolEnchantment;
 import net.emutils.client.emutils.tweaks.AutoToolMode;
@@ -876,6 +878,7 @@ public final class HubSettingsRegistry {
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_TWEAK_OWN_NAMETAG, config::tweakOwnNametag, config::setTweakOwnNametag));
 		rows.add(divider());
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_TWEAK_SHULKER_TOOLTIP_PREVIEW, config::tweakShulkerTooltipPreview, config::setTweakShulkerTooltipPreview));
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_SHULKER_PREVIEW_COLORED, config::shulkerPreviewColored, config::setShulkerPreviewColored));
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_TWEAK_BUNDLE_TOOLTIP_PREVIEW, config::tweakBundleTooltipPreview, config::setTweakBundleTooltipPreview));
 		return rows;
 	}
@@ -1013,6 +1016,13 @@ public final class HubSettingsRegistry {
 		// Tabs, since the tools have grown many settings (#46).
 		rows.add(new HubSettingRow.Section(EMUtilsTexts.UI_INVENTORY_SECTION_SLOTS));
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_SLOT_LOCKING, config::slotLockingEnabled, config::setSlotLockingEnabled));
+		rows.add(HubSettingRow.Cycle.ofEnum(
+			EMUtilsTexts.OPTION_SLOT_LOCK_STYLE,
+			config::slotLockStyle,
+			config::setSlotLockStyle,
+			SlotLockStyle.class,
+			value -> Component.translatable(value.labelKey())
+		));
 		rows.add(new HubSettingRow.Rgb(
 			EMUtilsTexts.OPTION_SLOT_LOCK_COLOR,
 			config::slotLockOverlayColor,
@@ -1032,6 +1042,13 @@ public final class HubSettingsRegistry {
 		rows.add(divider());
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_SORT_BUTTONS, config::sortButtonsEnabled, config::setSortButtonsEnabled));
 		rows.add(HubSettingRow.Cycle.ofEnum(
+			EMUtilsTexts.OPTION_SORT_MODE,
+			config::sortMode,
+			config::setSortMode,
+			InventorySortMode.class,
+			value -> Component.translatable(value.nameKey())
+		));
+		rows.add(HubSettingRow.Cycle.ofEnum(
 			EMUtilsTexts.OPTION_SORT_SPEED,
 			config::sortSpeed,
 			config::setSortSpeed,
@@ -1047,6 +1064,8 @@ public final class HubSettingsRegistry {
 			InventorySortSpeed.class,
 			value -> Component.translatable(value.labelKey())
 		));
+		rows.add(divider());
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_HIDE_BUTTONS_IN_MENUS, config::hideButtonsInMenus, config::setHideButtonsInMenus));
 		rows.add(divider());
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_AUTO_REFILL, config::autoRefillEnabled, config::setAutoRefillEnabled));
 		rows.add(divider());
