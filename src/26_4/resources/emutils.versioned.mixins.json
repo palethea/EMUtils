@@ -25,6 +25,7 @@
 		"MinecraftPickAccessor",
 		"MouseCursorMixin",
 		"PauseScreenSettingsIconMixin",
+		"ShulkerPanelTooltipMixin",
 		"TitleScreenMixin",
 		"UnderwaterOverlayMixin",
 		"WeatherTickMixin",

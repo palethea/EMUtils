@@ -5057,6 +5057,53 @@ public final class UiSnapshotter {
 					next();
 				}
 			}
+			// The shulker box preview in each box's color (#305): one row per nine boxes, then one with a long name and lore,
+			// one with the item IDs of F3+H, and one with a search running.
+			case 435 -> {
+				EMUtilsConfig config = EMUtilsClient.config();
+				String[] boxes = {"black", "gray", "light_gray", "white", "blue", "cyan", "light_blue", "lime", "yellow", "orange", "brown", "red", "purple", "magenta", "pink", "green", "", "long", "advanced", "search"};
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					config.setTweakShulkerTooltipPreview(true);
+					config.setInventorySearch(true);
+					config.setInventorySearchShulkers(true);
+					command(client, "clear @s");
+					String contents = "minecraft:container=[{slot:1,item:{id:\"minecraft:copper_ingot\",count:17}},{slot:11,item:{id:\"minecraft:emerald\",count:12}},{slot:14,item:{id:\"minecraft:gold_ingot\",count:24}},{slot:16,item:{id:\"minecraft:diamond_pickaxe\",count:1,components:{\"minecraft:damage\":400}}},{slot:26,item:{id:\"minecraft:netherite_scrap\",count:15}}]";
+					for (int i = 0; i < boxes.length; i++) {
+						boolean dyed = i < 16;
+						String id = dyed ? boxes[i] + "_shulker_box" : i == 17 ? "yellow_shulker_box" : "shulker_box";
+						String extra = i == 17 ? ",minecraft:custom_name=\"Spare building blocks for the storage hall\",minecraft:lore=[\"Lore under the panel\",\"A second line of lore\"]" : "";
+						command(client, "item replace entity @s inventory." + i + " with minecraft:" + id + "[" + contents + extra + "]");
+					}
+				}
+				if (stepTicks == 10) {
+					client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));
+				}
+				int box = (stepTicks - 12) / 8;
+				if (stepTicks >= 12 && box < boxes.length && MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen screen) {
+					HandledScreenAccessor access = (HandledScreenAccessor) screen;
+					double guiScale = client.getWindow().getGuiScale();
+					client.options.advancedItemTooltips = boxes[box].equals("advanced");
+					InventorySearch.setQueryForSnapshot(boxes[box].equals("search") ? "emerald" : "");
+					net.emutils.client.mixin.MouseAccess mouse = (net.emutils.client.mixin.MouseAccess) client.mouseHandler;
+					client.setLastInputType(net.minecraft.client.InputType.MOUSE);
+					mouse.emutils$setX((access.emutils$getLeftPos() + 8 + 9 + box % 9 * 18) * guiScale);
+					mouse.emutils$setY((access.emutils$getTopPos() + 84 + 9 + box / 9 * 18) * guiScale);
+					if ((stepTicks - 12) % 8 == 7) {
+						Slot hovered = VersionedScreens.hoveredSlot(screen);
+						check(hovered != null && hovered.getItem().has(net.minecraft.core.component.DataComponents.CONTAINER), "the mouse is over shulker box " + box);
+						grab(client, "shulker panel " + (boxes[box].isEmpty() ? "undyed" : boxes[box].replace('_', ' ')));
+					}
+				}
+				if (stepTicks == 12 + boxes.length * 8) {
+					client.options.advancedItemTooltips = false;
+					InventorySearch.setQueryForSnapshot("");
+					client.gui.setScreen(null);
+					command(client, "clear @s");
+					next();
+				}
+			}
 			// The big map tests (#239), in the kept world (-PemutilsTestWorld): generated once with Chunky, a
 			// 2048-block radius around 0, 0, then the map measured opening it from nothing, at Fastest, Normal and
 			// Fast. Normal runs never get here: their steps end before.
