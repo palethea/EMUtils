@@ -778,6 +778,7 @@ public final class EMUtilsTexts {
         "emutils.option.slot_locking";
     public static final String OPTION_SLOT_BINDING =
         "emutils.option.slot_binding";
+    public static final String OPTION_SLOT_LOCK_STYLE = "emutils.option.slot_lock_style";
     public static final String OPTION_SLOT_LOCK_COLOR =
         "emutils.option.slot_lock_color";
     public static final String OPTION_BOUND_SLOT_COLOR =

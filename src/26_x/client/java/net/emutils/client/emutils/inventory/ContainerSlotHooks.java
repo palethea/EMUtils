@@ -57,6 +57,14 @@ public final class ContainerSlotHooks {
 		return vanilla;
 	}
 
+	/** Draws in a slot before its item is, with the pose at the container's top left corner. */
+	public static void drawBehindItem(GuiGraphicsExtractor context, AbstractContainerMenu menu, Slot slot) {
+		Inventory inventory = playerInventory();
+		if (inventory != null) {
+			EMUtilsClient.inventoryTools().drawSlotTint(context, menu, slot, inventory);
+		}
+	}
+
 	/** Draws over a slot that was just drawn, with the pose at the container's top left corner. */
 	public static void drawSlot(Screen screen, GuiGraphicsExtractor context, AbstractContainerMenu menu, Slot slot) {
 		InventorySearch.drawSlot(screen, context, slot);

@@ -72,6 +72,7 @@ import net.emutils.client.emutils.inventory.InventorySearch;
 import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
 import net.emutils.client.emutils.inventory.ServerMenus;
+import net.emutils.client.emutils.inventory.SlotLockStyle;
 import net.emutils.client.emutils.inventory.gui.MassDropItemsScreen;
 import net.emutils.client.emutils.map.MapBlockLook;
 import net.emutils.client.emutils.map.MapBlockLooks;
@@ -5263,6 +5264,64 @@ public final class UiSnapshotter {
 				}
 				captureAfter(client, 70, "inventory tools sheet, moving tab");
 				if (step != 438) {
+					client.gui.setScreen(null);
+				}
+			}
+			// Every look of a locked slot (#309): with a box, food, a stack, a worn tool and nothing in it, an empty armor
+			// slot and a hotbar slot, next to a bound pair, which keeps its outline. The mouse is on the locked emeralds.
+			case 439 -> {
+				EMUtilsConfig config = EMUtilsClient.config();
+				int[] locked = {9, 10, 11, 12, 13, 39, 0};
+				if (stepTicks == 1) {
+					client.gui.setScreen(null);
+					setGuiScale(client, 2);
+					command(client, "clear @s");
+					command(client, "item replace entity @s inventory.0 with minecraft:shulker_box");
+					command(client, "item replace entity @s inventory.1 with minecraft:cooked_beef 5");
+					command(client, "item replace entity @s inventory.2 with minecraft:emerald 7");
+					command(client, "item replace entity @s inventory.3 with minecraft:diamond_pickaxe[minecraft:damage=900]");
+					command(client, "item replace entity @s inventory.9 with minecraft:stone 64");
+					command(client, "item replace entity @s hotbar.0 with minecraft:oak_log 32");
+					command(client, "item replace entity @s hotbar.1 with minecraft:torch 16");
+					for (int index : locked) {
+						EMUtilsClient.inventoryTools().toggleLockForSnapshot(index);
+					}
+					EMUtilsClient.inventoryTools().toggleBindingForSnapshot(18, 1);
+				}
+				if (stepTicks == 10) {
+					client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));
+				}
+				if (stepTicks >= 12 && stepTicks < 60 && MinecraftClientCompat.screen(client) instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen screen) {
+					HandledScreenAccessor access = (HandledScreenAccessor) screen;
+					double guiScale = client.getWindow().getGuiScale();
+					net.emutils.client.mixin.MouseAccess mouse = (net.emutils.client.mixin.MouseAccess) client.mouseHandler;
+					client.setLastInputType(net.minecraft.client.InputType.MOUSE);
+					mouse.emutils$setX((access.emutils$getLeftPos() + 53) * guiScale);
+					mouse.emutils$setY((access.emutils$getTopPos() + 93) * guiScale);
+				}
+				SlotLockStyle[] styles = SlotLockStyle.values();
+				for (int i = 0; i < styles.length; i++) {
+					if (stepTicks == 12 + i * 10) {
+						config.setSlotLockStyle(styles[i]);
+					}
+					if (stepTicks == 20 + i * 10) {
+						grab(client, "locked slots " + styles[i].name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+					}
+				}
+				if (stepTicks == 60) {
+					config.setSlotLockStyle(SlotLockStyle.TINT);
+					for (int index : locked) {
+						EMUtilsClient.inventoryTools().toggleLockForSnapshot(index);
+					}
+					EMUtilsClient.inventoryTools().toggleBindingForSnapshot(18, 1);
+					client.gui.setScreen(null);
+					command(client, "clear @s");
+					SettingsScreen settings = new SettingsScreen(null);
+					client.gui.setScreen(settings);
+					settings.openSheet("inventory");
+				}
+				captureAfter(client, 90, "inventory tools sheet, slots tab");
+				if (step != 439) {
 					client.gui.setScreen(null);
 				}
 			}

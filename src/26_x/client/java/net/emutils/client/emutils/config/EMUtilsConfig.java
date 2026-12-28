@@ -37,6 +37,7 @@ import net.emutils.client.emutils.inventory.BoundSlotColor;
 import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
 import net.emutils.client.emutils.inventory.SlotLockColor;
+import net.emutils.client.emutils.inventory.SlotLockStyle;
 import net.emutils.client.emutils.screenshot.ScreenshotGallerySort;
 import net.emutils.client.emutils.tweaks.AntiDurabilityUnit;
 import net.emutils.client.emutils.tweaks.AutoToolEnchantment;
@@ -552,6 +553,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	private Boolean autoRefillEnabled = Boolean.FALSE;
 	private Boolean inventoryPreviewEnabled = Boolean.FALSE;
 	private Boolean preserveContainerCursor = Boolean.TRUE;
+	private String slotLockStyle = SlotLockStyle.TINT.name();
 	private String slotLockColor = SlotLockColor.RED.name();
 	private String boundSlotColor = BoundSlotColor.GRAY.name();
 	private Integer slotLockArgb;
@@ -3042,6 +3044,15 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		save();
 	}
 
+	public SlotLockStyle slotLockStyle() {
+		return SlotLockStyle.fromName(slotLockStyle);
+	}
+
+	public void setSlotLockStyle(SlotLockStyle style) {
+		slotLockStyle = (style == null ? SlotLockStyle.TINT : style).name();
+		save();
+	}
+
 	public SlotLockColor slotLockColor() {
 		return SlotLockColor.fromName(slotLockColor);
 	}
@@ -4619,6 +4630,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		autoRefillEnabled = Boolean.FALSE;
 		inventoryPreviewEnabled = Boolean.FALSE;
 		preserveContainerCursor = Boolean.TRUE;
+		slotLockStyle = SlotLockStyle.TINT.name();
 		slotLockColor = SlotLockColor.RED.name();
 		boundSlotColor = BoundSlotColor.GRAY.name();
 		slotLockArgb = null;
@@ -5201,6 +5213,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		if (preserveContainerCursor == null) {
 			preserveContainerCursor = Boolean.TRUE;
 		}
+		slotLockStyle = slotLockStyle().name();
 		slotLockColor = slotLockColor().name();
 		boundSlotColor = boundSlotColor().name();
 		inventoryPreviewOpacity = inventoryPreviewOpacity();

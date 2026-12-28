@@ -45,17 +45,6 @@ final class ContainerButtonIcons {
 			context.fill(x, y, x + SIZE, y + SIZE, FILL_HOVERED);
 		}
 		int color = lit ? COLOR_HOVERED : enabled ? COLOR : COLOR_DISABLED;
-		for (int row = 0; row < icon.length; row++) {
-			String pixels = icon[row];
-			int start = pixels.indexOf('#');
-			while (start >= 0) {
-				int end = start;
-				while (end < pixels.length() && pixels.charAt(end) == '#') {
-					end++;
-				}
-				context.fill(x + PADDING + start, y + PADDING + row, x + PADDING + end, y + PADDING + row + 1, color);
-				start = pixels.indexOf('#', end);
-			}
-		}
+		PixelIcon.draw(context, icon, x + PADDING, y + PADDING, color);
 	}
 }

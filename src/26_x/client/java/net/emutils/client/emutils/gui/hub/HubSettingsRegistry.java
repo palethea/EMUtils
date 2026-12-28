@@ -10,6 +10,7 @@ import net.emutils.client.EMUtilsClient;
 import net.emutils.client.emutils.capes.CapeSource;
 import net.emutils.client.emutils.inventory.InventorySortMode;
 import net.emutils.client.emutils.inventory.InventorySortSpeed;
+import net.emutils.client.emutils.inventory.SlotLockStyle;
 import net.emutils.client.emutils.tweaks.FreeCameraHudMode;
 import net.emutils.client.emutils.tweaks.AutoToolEnchantment;
 import net.emutils.client.emutils.tweaks.AutoToolMode;
@@ -1015,6 +1016,13 @@ public final class HubSettingsRegistry {
 		// Tabs, since the tools have grown many settings (#46).
 		rows.add(new HubSettingRow.Section(EMUtilsTexts.UI_INVENTORY_SECTION_SLOTS));
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_SLOT_LOCKING, config::slotLockingEnabled, config::setSlotLockingEnabled));
+		rows.add(HubSettingRow.Cycle.ofEnum(
+			EMUtilsTexts.OPTION_SLOT_LOCK_STYLE,
+			config::slotLockStyle,
+			config::setSlotLockStyle,
+			SlotLockStyle.class,
+			value -> Component.translatable(value.labelKey())
+		));
 		rows.add(new HubSettingRow.Rgb(
 			EMUtilsTexts.OPTION_SLOT_LOCK_COLOR,
 			config::slotLockOverlayColor,

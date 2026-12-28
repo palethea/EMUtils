@@ -51,6 +51,17 @@ public final class InventoryToolsManager {
 	private static final int SLOT_SIZE = 16;
 	private static final int LINE_COLOR = 0xFF00E5FF;
 	private static final int BORDER_ALPHA_MASK = 0xFF000000;
+	/** How strongly the Tint style colors a locked slot: enough to spot it, with the slot still showing through. */
+	private static final int LOCK_TINT_ALPHA = 0x52000000;
+	private static final int LOCK_CORNER = 5;
+	private static final String[] LOCK_ICON = {
+		".###.",
+		".#.#.",
+		".#.#.",
+		"#####",
+		"#####",
+		"#####"
+	};
 	private static final int BUTTON_GAP = 1;
 	/** Between a long title and the first button. */
 	private static final int TITLE_GAP = 3;
@@ -427,6 +438,17 @@ public final class InventoryToolsManager {
 		toggleLock(InventorySlotRef.forPlayerIndex(inventoryIndex));
 	}
 
+	/** Binds two slots of the player's inventory, or takes the first one's binding off; used by UI snapshots. */
+	public void toggleBindingForSnapshot(int inventoryIndex, int hotbarIndex) {
+		InventorySlotRef ref = InventorySlotRef.forPlayerIndex(inventoryIndex);
+		if (isBound(ref)) {
+			unbind(ref);
+		} else {
+			bind(ref, InventorySlotRef.forPlayerIndex(hotbarIndex));
+		}
+		persist();
+	}
+
 	public void drawSlotOverlay(GuiGraphicsExtractor context, AbstractContainerMenu handler, Slot slot, Inventory playerInventory) {
 		EMUtilsConfig config = EMUtilsClient.config();
 		if (config == null || !config.inventoryToolsEnabled()) {
@@ -443,8 +465,25 @@ public final class InventoryToolsManager {
 		int color = config.slotLockOverlayColor() | BORDER_ALPHA_MASK;
 		if (bound) {
 			drawBoundRing(context, slot.x, slot.y, config.boundSlotOverlayColor());
-		} else if (locked) {
-			drawLockIcon(context, slot.x + 10, slot.y + 1, color);
+		} else if (config.slotLockStyle() == SlotLockStyle.SMALL_LOCK) {
+			PixelIcon.draw(context, LOCK_ICON, slot.x + 1, slot.y + 1, color);
+		} else if (config.slotLockStyle() == SlotLockStyle.CORNER) {
+			for (int row = 0; row < LOCK_CORNER; row++) {
+				context.fill(slot.x, slot.y + row, slot.x + LOCK_CORNER - row, slot.y + row + 1, color);
+			}
+		}
+	}
+
+	/** Colors a locked slot before its item is drawn, for the Tint style (#309). */
+	public void drawSlotTint(GuiGraphicsExtractor context, AbstractContainerMenu handler, Slot slot, Inventory playerInventory) {
+		EMUtilsConfig config = EMUtilsClient.config();
+		if (config == null || !config.inventoryToolsEnabled() || config.slotLockStyle() != SlotLockStyle.TINT) {
+			return;
+		}
+
+		InventorySlotRef ref = InventorySlotRef.from(handler, slot, playerInventory);
+		if (isLocked(ref) && !(isBound(ref) && config.slotBindingEnabled())) {
+			context.fill(slot.x, slot.y, slot.x + SLOT_SIZE, slot.y + SLOT_SIZE, config.slotLockOverlayColor() & ~BORDER_ALPHA_MASK | LOCK_TINT_ALPHA);
 		}
 	}
 
@@ -1385,13 +1424,6 @@ public final class InventoryToolsManager {
 		context.fill(x, y + SLOT_SIZE - 1, x + SLOT_SIZE, y + SLOT_SIZE, color);
 		context.fill(x, y, x + 1, y + SLOT_SIZE, color);
 		context.fill(x + SLOT_SIZE - 1, y, x + SLOT_SIZE, y + SLOT_SIZE, color);
-	}
-
-	private static void drawLockIcon(GuiGraphicsExtractor context, int x, int y, int color) {
-		context.fill(x + 2, y, x + 5, y + 1, color);
-		context.fill(x + 1, y + 1, x + 2, y + 4, color);
-		context.fill(x + 5, y + 1, x + 6, y + 4, color);
-		context.fill(x, y + 4, x + 7, y + 9, color);
 	}
 
 	private static void drawLine(GuiGraphicsExtractor context, int startX, int startY, int endX, int endY, int color) {

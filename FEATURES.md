@@ -478,7 +478,11 @@ Improve chat reading, searching, copying, and notifications, and keep more of it
 Protect important slots and move items faster.
 
 - Slot Locking: lock inventory slots per world or server.
-- Lock Color: choose the locked-slot overlay color.
+- Lock Style: how a locked slot looks.
+  - Tint: the slot is lightly colored behind the item, so nothing is covered (default).
+  - Small Lock: a small padlock in the top left corner.
+  - Corner: a small colored corner.
+- Lock Color: choose the color that marks locked slots.
 - Bound Slot Color: choose the bound-slot overlay color.
 - Slot Binding: bind hotbar-safe slot swaps.
 - Lock Bound Slots: protect bound slots from unsafe movement.

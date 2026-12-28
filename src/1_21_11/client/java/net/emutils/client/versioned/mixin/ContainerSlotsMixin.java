@@ -49,6 +49,11 @@ public abstract class ContainerSlotsMixin<T extends AbstractContainerMenu> {
 		return hoveredSlot == null ? ItemStack.EMPTY : hoveredSlot.getItem();
 	}
 
+	@Inject(method = "extractSlot", at = @At("HEAD"))
+	private void emutils$drawBehindItem(GuiGraphicsExtractor context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+		ContainerSlotHooks.drawBehindItem(context, menu, slot);
+	}
+
 	@Inject(method = "extractSlot", at = @At("TAIL"))
 	private void emutils$drawSlot(GuiGraphicsExtractor context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
 		ContainerSlotHooks.drawSlot((Screen) (Object) this, context, menu, slot);
