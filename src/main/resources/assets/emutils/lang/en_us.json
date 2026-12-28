@@ -567,6 +567,8 @@
   "emutils.hub.feature.light_level_overlay.desc": "Show cached MiniHUD-style block light numbers and spawn-risk markers on nearby floors.",
   "emutils.option.tweak_shulker_tooltip_preview": "Shulker Preview",
   "emutils.option.tweak_shulker_tooltip_preview.desc": "Show shulker box contents in its tooltip.",
+  "emutils.option.shulker_preview_colored": "Match Box Color",
+  "emutils.option.shulker_preview_colored.desc": "Draw the preview in the shulker box's own color. Off uses the plain gray look of a chest.",
   "emutils.option.tweak_bundle_tooltip_preview": "Bundle Preview",
   "emutils.option.tweak_bundle_tooltip_preview.desc": "Show bundle contents in its tooltip.",
   "emutils.option.tweak_clear_weather": "Clear Weather",

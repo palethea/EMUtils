@@ -30,6 +30,7 @@
 		"NauseaBlendMixin",
 		"NauseaSpinMixin",
 		"PauseScreenSettingsIconMixin",
+		"ShulkerPanelTooltipMixin",
 		"TitleScreenMixin",
 		"UnderwaterOverlayMixin",
 		"WeatherTickMixin",

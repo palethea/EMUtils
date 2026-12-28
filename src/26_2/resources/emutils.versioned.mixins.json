@@ -23,6 +23,7 @@
 		"MouseCursorMixin",
 		"PauseScreenSettingsIconMixin",
 		"RenderPipelinesAccessor",
+		"ShulkerPanelTooltipMixin",
 		"TitleScreenMixin",
 		"UnderwaterOverlayMixin",
 		"WeatherTickMixin",

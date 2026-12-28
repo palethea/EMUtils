@@ -876,6 +876,7 @@ public final class HubSettingsRegistry {
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_TWEAK_OWN_NAMETAG, config::tweakOwnNametag, config::setTweakOwnNametag));
 		rows.add(divider());
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_TWEAK_SHULKER_TOOLTIP_PREVIEW, config::tweakShulkerTooltipPreview, config::setTweakShulkerTooltipPreview));
+		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_SHULKER_PREVIEW_COLORED, config::shulkerPreviewColored, config::setShulkerPreviewColored));
 		rows.add(new HubSettingRow.Toggle(EMUtilsTexts.OPTION_TWEAK_BUNDLE_TOOLTIP_PREVIEW, config::tweakBundleTooltipPreview, config::setTweakBundleTooltipPreview));
 		return rows;
 	}

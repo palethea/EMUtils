@@ -5058,10 +5058,10 @@ public final class UiSnapshotter {
 				}
 			}
 			// The shulker box preview in each box's color (#305): one row per nine boxes, then one with a long name and lore,
-			// one with the item IDs of F3+H, and one with a search running.
+			// one with the item IDs of F3+H, one with a search running, and two in the plain chest look.
 			case 435 -> {
 				EMUtilsConfig config = EMUtilsClient.config();
-				String[] boxes = {"black", "gray", "light_gray", "white", "blue", "cyan", "light_blue", "lime", "yellow", "orange", "brown", "red", "purple", "magenta", "pink", "green", "", "long", "advanced", "search"};
+				String[] boxes = {"black", "gray", "light_gray", "white", "blue", "cyan", "light_blue", "lime", "yellow", "orange", "brown", "red", "purple", "magenta", "pink", "green", "", "long", "advanced", "search", "plain", "plain long"};
 				if (stepTicks == 1) {
 					client.gui.setScreen(null);
 					setGuiScale(client, 2);
@@ -5072,8 +5072,8 @@ public final class UiSnapshotter {
 					String contents = "minecraft:container=[{slot:1,item:{id:\"minecraft:copper_ingot\",count:17}},{slot:11,item:{id:\"minecraft:emerald\",count:12}},{slot:14,item:{id:\"minecraft:gold_ingot\",count:24}},{slot:16,item:{id:\"minecraft:diamond_pickaxe\",count:1,components:{\"minecraft:damage\":400}}},{slot:26,item:{id:\"minecraft:netherite_scrap\",count:15}}]";
 					for (int i = 0; i < boxes.length; i++) {
 						boolean dyed = i < 16;
-						String id = dyed ? boxes[i] + "_shulker_box" : i == 17 ? "yellow_shulker_box" : "shulker_box";
-						String extra = i == 17 ? ",minecraft:custom_name=\"Spare building blocks for the storage hall\",minecraft:lore=[\"Lore under the panel\",\"A second line of lore\"]" : "";
+						String id = dyed ? boxes[i] + "_shulker_box" : i == 17 || i == 21 ? "yellow_shulker_box" : "shulker_box";
+						String extra = i == 17 || i == 21 ? ",minecraft:custom_name=\"Spare building blocks for the storage hall\",minecraft:lore=[\"Lore under the panel\",\"A second line of lore\"]" : "";
 						command(client, "item replace entity @s inventory." + i + " with minecraft:" + id + "[" + contents + extra + "]");
 					}
 				}
@@ -5085,6 +5085,9 @@ public final class UiSnapshotter {
 					HandledScreenAccessor access = (HandledScreenAccessor) screen;
 					double guiScale = client.getWindow().getGuiScale();
 					client.options.advancedItemTooltips = boxes[box].equals("advanced");
+					if (stepTicks % 8 == 4) {
+						config.setShulkerPreviewColored(!boxes[box].startsWith("plain"));
+					}
 					InventorySearch.setQueryForSnapshot(boxes[box].equals("search") ? "emerald" : "");
 					net.emutils.client.mixin.MouseAccess mouse = (net.emutils.client.mixin.MouseAccess) client.mouseHandler;
 					client.setLastInputType(net.minecraft.client.InputType.MOUSE);
@@ -5097,6 +5100,7 @@ public final class UiSnapshotter {
 					}
 				}
 				if (stepTicks == 12 + boxes.length * 8) {
+					config.resetShulkerPreviewDefaults();
 					client.options.advancedItemTooltips = false;
 					InventorySearch.setQueryForSnapshot("");
 					client.gui.setScreen(null);

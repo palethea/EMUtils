@@ -9,7 +9,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.DyeColor;
 import org.jspecify.annotations.Nullable;
 
-/** The shulker box preview's panel (#305): in the box's color, with its name in a tab on top. */
+/** The shulker box preview's panel (#305): in the box's color or a chest's gray, with its name in a tab on top. */
 final class ShulkerBoxPanel {
 	static final int WIDTH = ShulkerStylePanelRenderer.WIDTH;
 	/** Where the panel's slot grid starts, below the top of its body. */
@@ -22,6 +22,9 @@ final class ShulkerBoxPanel {
 	private static final int LINE_HEIGHT = 10;
 	/** Longer names wrap, so the tab never reaches the panel's rounded corner. */
 	private static final int MAX_NAME_WIDTH = WIDTH - 2 * (TAB_LEFT + NAME_PADDING);
+
+	/** The color of vanilla's container titles, which have no shadow. */
+	private static final int CHEST_LABEL = 0xFF404040;
 
 	private ShulkerBoxPanel() {
 	}
@@ -38,8 +41,8 @@ final class ShulkerBoxPanel {
 		return bodyTop(nameLines) + BODY_HEIGHT;
 	}
 
-	static void draw(GuiGraphicsExtractor context, Font font, int x, int y, List<FormattedCharSequence> name, @Nullable DyeColor color) {
-		Palette palette = Palette.of(color);
+	static void draw(GuiGraphicsExtractor context, Font font, int x, int y, List<FormattedCharSequence> name, @Nullable DyeColor color, boolean colored) {
+		Palette palette = colored ? Palette.of(color) : Palette.CHEST;
 		int body = y + bodyTop(name.size());
 		drawBody(context, x, body, palette);
 		int nameWidth = 0;
@@ -53,7 +56,7 @@ final class ShulkerBoxPanel {
 			}
 		}
 		for (int line = 0; line < name.size(); line++) {
-			context.text(font, name.get(line), x + TAB_LEFT + NAME_PADDING, y + NAME_TOP + line * LINE_HEIGHT, 0xFFFFFFFF, true);
+			context.text(font, name.get(line), x + TAB_LEFT + NAME_PADDING, y + NAME_TOP + line * LINE_HEIGHT, colored ? 0xFFFFFFFF : CHEST_LABEL, colored);
 		}
 	}
 
@@ -102,6 +105,8 @@ final class ShulkerBoxPanel {
 	}
 
 	private record Palette(int outline, int light, int face, int shade, int slotShade, int slot, int slotLight) {
+		/** The colors of vanilla's container screens. */
+		private static final Palette CHEST = new Palette(0xFF000000, 0xFFFFFFFF, 0xFFC6C6C6, 0xFF555555, 0xFF373737, 0xFF8B8B8B, 0xFFFFFFFF);
 		private static final Palette UNDYED = new Palette(0xFF704C70, 0xFFAB7AAB, 0xFF976797, 0xFF835A83, 0xFF775177, 0xFF8B5F8B, 0xFFA675A6);
 		private static final Palette BLACK = new Palette(0xFF0B0C0E, 0xFF1F1F21, 0xFF171719, 0xFF0F0F12, 0xFF0C0D0F, 0xFF111114, 0xFF1D1D1F);
 		private static final Palette GRAY = new Palette(0xFF252527, 0xFF404345, 0xFF37393B, 0xFF2B2C2E, 0xFF272829, 0xFF2F3032, 0xFF3E4041);

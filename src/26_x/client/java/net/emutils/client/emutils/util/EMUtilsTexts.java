@@ -637,6 +637,7 @@ public final class EMUtilsTexts {
         "emutils.option.beacon_radius_outline";
     public static final String OPTION_TWEAK_SHULKER_TOOLTIP_PREVIEW =
         "emutils.option.tweak_shulker_tooltip_preview";
+    public static final String OPTION_SHULKER_PREVIEW_COLORED = "emutils.option.shulker_preview_colored";
     public static final String OPTION_TWEAK_BUNDLE_TOOLTIP_PREVIEW =
         "emutils.option.tweak_bundle_tooltip_preview";
     public static final String OPTION_TWEAK_CLEAR_WEATHER =

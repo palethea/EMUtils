@@ -31,18 +31,6 @@ public abstract class ShulkerPanelTooltipMixin {
 
 	@WrapOperation(method = "tooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil;extractTooltipBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIILnet/minecraft/resources/Identifier;)V"))
 	private void emutils$frameBelowShulkerPanel(GuiGraphicsExtractor context, int x, int y, int width, int height, @Nullable Identifier style, Operation<Void> original, @Local(argsOnly = true) Font font, @Local(argsOnly = true) List<ClientTooltipComponent> lines) {
-		if (!(lines.getFirst() instanceof ShulkerTooltipComponent panel)) {
-			original.call(context, x, y, width, height, style);
-			return;
-		}
-		if (lines.size() == 1) {
-			return;
-		}
-		int linesWidth = 0;
-		for (ClientTooltipComponent line : lines.subList(1, lines.size())) {
-			linesWidth = Math.max(linesWidth, line.getWidth(font));
-		}
-		int linesTop = panel.getHeight(font) + 2;
-		original.call(context, x, y + linesTop, linesWidth, height - linesTop, style);
+		ShulkerTooltipComponent.drawFrame(font, lines, x, y, width, height, (frameX, frameY, frameWidth, frameHeight) -> original.call(context, frameX, frameY, frameWidth, frameHeight, style));
 	}
 }

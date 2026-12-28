@@ -57,7 +57,8 @@ Small rendering changes, each its own card in Render, so you don't need separate
   - Range: how many blocks around you are scanned (8 to 32, default 24).
   - Only Spawnable Spots: only mark spots at block light 0, where hostile mobs can spawn.
 - Own Nametag: show your own nametag in third person.
-- Shulker Preview: preview shulker contents in item tooltips. On 26.4 it is a panel in the box's own color, with its name in a tab on top.
+- Shulker Preview: preview shulker contents in item tooltips, in a panel with the box's name in a tab on top.
+  - Match Box Color: draw the panel in the box's own color, on by default. Off uses the plain gray look of a chest.
 - Bundle Preview: preview bundle contents in item tooltips.
 
 ### Block Outline

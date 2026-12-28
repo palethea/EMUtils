@@ -423,6 +423,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 	private Integer lightLevelRange = LIGHT_LEVEL_RANGE_DEFAULT;
 	private Boolean lightLevelSpawnableOnly = Boolean.FALSE;
 	private Boolean tweakShulkerTooltipPreview = Boolean.TRUE;
+	private Boolean shulkerPreviewColored = Boolean.TRUE;
 	private Boolean tweakBundleTooltipPreview = Boolean.TRUE;
 	private Boolean tweakClearWeather = Boolean.FALSE;
 	private Boolean tweakClearWeatherHideRain = Boolean.TRUE;
@@ -1750,6 +1751,21 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 
 	public void setTweakShulkerTooltipPreview(boolean enabled) {
 		tweakShulkerTooltipPreview = enabled;
+		save();
+	}
+
+	public boolean shulkerPreviewColored() {
+		return shulkerPreviewColored == null || shulkerPreviewColored;
+	}
+
+	public void setShulkerPreviewColored(boolean enabled) {
+		shulkerPreviewColored = enabled;
+		save();
+	}
+
+	public void resetShulkerPreviewDefaults() {
+		tweakShulkerTooltipPreview = Boolean.TRUE;
+		shulkerPreviewColored = Boolean.TRUE;
 		save();
 	}
 
@@ -4397,6 +4413,7 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		lightLevelRange = LIGHT_LEVEL_RANGE_DEFAULT;
 		lightLevelSpawnableOnly = Boolean.FALSE;
 		tweakShulkerTooltipPreview = Boolean.TRUE;
+		shulkerPreviewColored = Boolean.TRUE;
 		tweakBundleTooltipPreview = Boolean.TRUE;
 		tweakClearWeather = Boolean.FALSE;
 		tweakClearWeatherHideRain = Boolean.TRUE;
@@ -4908,6 +4925,9 @@ public final class EMUtilsConfig implements HudLayoutConfig {
 		}
 		if (tweakShulkerTooltipPreview == null) {
 			tweakShulkerTooltipPreview = Boolean.TRUE;
+		}
+		if (shulkerPreviewColored == null) {
+			shulkerPreviewColored = Boolean.TRUE;
 		}
 		if (tweakBundleTooltipPreview == null) {
 			tweakBundleTooltipPreview = Boolean.TRUE;
